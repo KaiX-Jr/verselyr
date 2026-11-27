@@ -1,7 +1,7 @@
 /target/
 /dist/
 /backups/
-/Lyrica-v0.2.0-alpha/
+/Stanza-v0.2.0-alpha/
 *.AppImage
 *.docx
 OPENCODE_HANDOFF.md

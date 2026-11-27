@@ -3,8 +3,8 @@ use std::sync::Arc;
 
 use gtk4::cairo;
 use gtk4::pango;
-use lyrica_core::model::{LyricLine, LyricPalette, LyricTrack, LyricWord, RgbColor};
-use lyrica_core::palette::ArtworkData;
+use stanza_core::model::{LyricLine, LyricPalette, LyricTrack, LyricWord, RgbColor};
+use stanza_core::palette::ArtworkData;
 
 use crate::styles::{LyricFont, LyricStyle};
 
@@ -83,7 +83,7 @@ pub fn export_lyric_card_png(
             let sig = if t.artist.is_empty() {
                 t.title.clone()
             } else {
-                format!("{} — {}   ·   Lyrica", t.artist, t.title)
+                format!("{} — {}   ·   Stanza", t.artist, t.title)
             };
             let foot = create_styled_layout(&cr, LyricFont::Sans, 14.0, pango::Weight::Medium);
             foot.set_text(&sig);
@@ -4654,7 +4654,7 @@ fn glib_escape(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use lyrica_core::model::{LyricSource, TimingMode};
+    use stanza_core::model::{LyricSource, TimingMode};
 
     fn sample_track() -> LyricTrack {
         let mk = |text: &str, start_ms: u64, end_ms: u64| LyricWord {
@@ -4713,7 +4713,7 @@ mod tests {
         let cell_h = 270i32;
         let rows = LyricStyle::ALL.len().div_ceil(cols) as i32;
 
-        let audit_path = std::env::var("LYRICA_RENDER_AUDIT").ok();
+        let audit_path = std::env::var("STANZA_RENDER_AUDIT").ok();
         let sheet = if audit_path.is_some() {
             Some(cairo::ImageSurface::create(cairo::Format::ARgb32, cell_w * cols as i32, cell_h * rows).unwrap())
         } else {
@@ -4746,7 +4746,7 @@ mod tests {
                 };
                 draw_lyrics(&cr, cell_w as f64, cell_h as f64, Some(&track), pos, &cfg);
             }
-            if let Ok(ref out_dir) = std::env::var("LYRICA_EXPORT_SHOWCASE") {
+            if let Ok(ref out_dir) = std::env::var("STANZA_EXPORT_SHOWCASE") {
                 if matches!(
                     style,
                     LyricStyle::NativeDesign

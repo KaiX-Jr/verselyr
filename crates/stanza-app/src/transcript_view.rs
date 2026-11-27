@@ -11,7 +11,7 @@ use gtk4::{
     Align, Box as GtkBox, Button, DrawingArea, EventControllerScroll, GestureClick, Overlay,
     ScrolledWindow,
 };
-use lyrica_core::model::{LyricPalette, LyricTrack, RgbColor};
+use stanza_core::model::{LyricPalette, LyricTrack, RgbColor};
 use tokio::sync::mpsc;
 
 use crate::crisp_label::CrispLabel;

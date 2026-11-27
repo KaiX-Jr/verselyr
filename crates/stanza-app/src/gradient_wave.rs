@@ -8,8 +8,8 @@ use glow::HasContext;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::GLArea;
-use lyrica_core::model::{LyricPalette, RgbColor};
-use lyrica_core::palette::ArtworkData;
+use stanza_core::model::{LyricPalette, RgbColor};
+use stanza_core::palette::ArtworkData;
 
 use crate::engine::AppState;
 use crate::kokonut_bg::KokonutBgEngine;

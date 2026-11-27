@@ -7,20 +7,20 @@ use crossterm::terminal::{self, ClearType};
 use crossterm::{cursor, execute, style::Color, style::SetForegroundColor, style::ResetColor};
 use serde::Deserialize;
 
-use lyrica_core::cache::LyricCache;
-use lyrica_core::clock::PlaybackClock;
-use lyrica_core::model::{
+use stanza_core::cache::LyricCache;
+use stanza_core::clock::PlaybackClock;
+use stanza_core::model::{
     LyricLine, LyricPalette, LyricSource, LyricTrack, PlaybackStatus, PlayerChecklist, RgbColor,
     TimingMode,
 };
-use lyrica_core::mpris::MprisMonitor;
-use lyrica_core::providers::{LookupRequest, LyricsResolver};
-use lyrica_core::visuals::WordVisualResolver;
+use stanza_core::mpris::MprisMonitor;
+use stanza_core::providers::{LookupRequest, LyricsResolver};
+use stanza_core::visuals::WordVisualResolver;
 
 const DEMO_TRACK_JSON: &str = include_str!("../../../assets/demo_track.json");
 
 #[derive(Parser)]
-#[command(name = "lyrica-cli", about = "Headless synced-lyrics engine & terminal preview")]
+#[command(name = "stanza-cli", about = "Headless synced-lyrics engine & terminal preview")]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -278,7 +278,7 @@ async fn run_watch() -> Result<(), Box<dyn std::error::Error>> {
                     if snap.track.artwork_url != active_art {
                         active_art = snap.track.artwork_url.clone();
                         if let Some(url) = &active_art {
-                            if let Some(p) = lyrica_core::palette::palette_from_artwork_url(
+                            if let Some(p) = stanza_core::palette::palette_from_artwork_url(
                                 resolver.http_client(),
                                 url,
                             )
@@ -341,7 +341,7 @@ fn render_frame(
     )?;
 
     let check = |ok: bool| if ok { "✓" } else { "·" };
-    write!(out, "Lyrica Headless Preview\r\n")?;
+    write!(out, "Stanza Headless Preview\r\n")?;
     write!(
         out,
         "  [{}] Player: {}   [{}] Metadata: {}\r\n",

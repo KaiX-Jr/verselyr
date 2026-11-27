@@ -25,7 +25,7 @@ use gtk4::{
     GestureClick, Image, Orientation, Overlay, PolicyType, Scale, ScrolledWindow, Stack,
     StackTransitionType, Switch, ToggleButton, Widget,
 };
-use lyrica_core::model::{LyricPalette, RgbColor};
+use stanza_core::model::{LyricPalette, RgbColor};
 
 use crate::ambient::create_ambient_view;
 use crate::crisp_label::{crisp_button, crisp_toggle_button, CrispLabel};
@@ -40,16 +40,16 @@ use crate::style_gallery::create_style_gallery;
 use crate::styles::{BackgroundPreset, LyricColorTheme, LyricFont, LyricStyle};
 use crate::transcript_view::create_synced_transcript;
 
-const APP_ID: &str = "xyz.lyrica.App";
+const APP_ID: &str = "xyz.stanza.App";
 
 const APP_CSS: &str = r#"
-window.lyrica-main {
+window.stanza-main {
     background-color: #0e1014;
     color: #f5f6f8;
     font-family: "Inter", "Adwaita Sans", sans-serif;
 }
-window.lyrica-main button:focus-visible,
-window.lyrica-main switch:focus-visible {
+window.stanza-main button:focus-visible,
+window.stanza-main switch:focus-visible {
     outline: 2px solid rgba(245, 246, 248, 0.45);
     outline-offset: 2px;
 }
@@ -350,11 +350,11 @@ fn build_ui(app: &Application) {
 
     let main_win = ApplicationWindow::builder()
         .application(app)
-        .title(concat!("Lyrica v", env!("CARGO_PKG_VERSION")))
+        .title(concat!("Stanza v", env!("CARGO_PKG_VERSION")))
         .default_width(init_win_size.0)
         .default_height(init_win_size.1)
         .build();
-    main_win.add_css_class("lyrica-main");
+    main_win.add_css_class("stanza-main");
 
     let window_stack = Overlay::new();
     let wave_area = create_gradient_wave_area(Arc::clone(&state));
@@ -826,17 +826,17 @@ fn build_ui(app: &Application) {
                     .as_ref()
                     .map(|t| t.title.clone())
                     .filter(|s| !s.is_empty())
-                    .unwrap_or_else(|| "lyrica".to_string());
+                    .unwrap_or_else(|| "stanza".to_string());
                 let clean: String = raw_name
                     .chars()
                     .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
                     .collect();
                 let sec = pos / 1000;
-                (cfg, trk, pos, format!("Lyrica-{}-{:02}m{:02}s.png", clean.trim_matches('-'), sec / 60, sec % 60))
+                (cfg, trk, pos, format!("Stanza-{}-{:02}m{:02}s.png", clean.trim_matches('-'), sec / 60, sec % 60))
             };
             let base = gtk4::glib::user_special_dir(gtk4::glib::UserDirectory::Pictures)
                 .unwrap_or_else(gtk4::glib::home_dir);
-            let out_path = base.join("Lyrica").join(slug);
+            let out_path = base.join("Stanza").join(slug);
             let res = export_lyric_card_png(&out_path, trk_opt.as_ref(), pos, &cfg);
             let mut guard = state.lock().unwrap();
             match res {

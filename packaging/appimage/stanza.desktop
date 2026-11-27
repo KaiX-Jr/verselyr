@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Lyrica
+Name=Stanza
 Comment=Real-time word-by-word kinetic lyrics visualizer with shader backgrounds
-Exec=lyrica
-Icon=lyrica
+Exec=stanza
+Icon=stanza
 Terminal=false
 Categories=AudioVideo;Audio;Player;

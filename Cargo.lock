@@ -1212,54 +1212,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
-name = "lyrica-app"
-version = "0.2.0"
-dependencies = [
- "directories",
- "glow",
- "gtk4",
- "image",
- "lyrica-core",
- "pangocairo",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "lyrica-cli"
-version = "0.2.0"
-dependencies = [
- "clap",
- "crossterm",
- "lyrica-core",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "lyrica-core"
-version = "0.2.0"
-dependencies = [
- "directories",
- "image",
- "regex",
- "reqwest",
- "serde",
- "serde_json",
- "sha2",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "zbus",
-]
-
-[[package]]
 name = "matchers"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1992,6 +1944,54 @@ name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
+
+[[package]]
+name = "stanza-app"
+version = "0.2.0"
+dependencies = [
+ "directories",
+ "glow",
+ "gtk4",
+ "image",
+ "pangocairo",
+ "serde",
+ "serde_json",
+ "stanza-core",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "stanza-cli"
+version = "0.2.0"
+dependencies = [
+ "clap",
+ "crossterm",
+ "serde",
+ "serde_json",
+ "stanza-core",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "stanza-core"
+version = "0.2.0"
+dependencies = [
+ "directories",
+ "image",
+ "regex",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "zbus",
+]
 
 [[package]]
 name = "strsim"

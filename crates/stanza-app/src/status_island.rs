@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use gtk4::pango;
 use gtk4::prelude::*;
 use gtk4::{Box as GtkBox, Button, DrawingArea, GestureClick, Orientation};
-use lyrica_core::model::{LyricPalette, PlaybackStatus, RgbColor};
+use stanza_core::model::{LyricPalette, PlaybackStatus, RgbColor};
 use tokio::sync::mpsc;
 
 use crate::crisp_label::{crisp_button, CrispLabel};

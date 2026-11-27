@@ -1,4 +1,4 @@
-# Lyrica Design System (`DESIGN.md`)
+# Stanza Design System (`DESIGN.md`)
 
 Inspired by [Spotify DESIGN.md](https://github.com/VoltAgent/awesome-design-md) ("content-first darkness") and [Linear DESIGN.md](https://github.com/VoltAgent/awesome-design-md) (achromatic charcoal craft tokens, hairline hierarchy, restrained weights), verified against **unslop**.
 

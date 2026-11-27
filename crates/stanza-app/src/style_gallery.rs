@@ -6,7 +6,7 @@ use gtk4::prelude::*;
 use gtk4::{
     Align, Box as GtkBox, Button, DrawingArea, FlowBox, Orientation, ScrolledWindow,
 };
-use lyrica_core::model::{LyricPalette, LyricTrack, RgbColor};
+use stanza_core::model::{LyricPalette, LyricTrack, RgbColor};
 
 use crate::crisp_label::{crisp_button, set_button_crisp_label, CrispLabel};
 use crate::renderer::{draw_lyrics, RenderConfig};
