@@ -1,0 +1,23 @@
+# Verselyr
+
+> Real-time, word-by-word synced lyrics visualizer for Linux desktops written in Rust, GTK 4, and OpenGL 3.3 Core.
+
+- Website: https://kaix-jr.github.io/verselyr/
+- GitHub Repository: https://github.com/KaiX-Jr/verselyr
+- Latest Release (`v0.2.0-alpha`): https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha
+- Discussions: https://github.com/KaiX-Jr/verselyr/discussions/1
+- License: MIT
+
+## Core Capabilities
+- MPRIS2 integration over D-Bus for Spotify, YouTube Music (`ytm-rs`), MPD, VLC, Firefox, and Chromium on Wayland and X11.
+- Word-by-word NetEase YRC lyrics with LRCLib synced fallback, length-weighted interpolation, and automatic profanity uncensoring.
+- Drift-locked monotonic playback clock handling stalled MPRIS position updates cleanly.
+- 35 live kinetic typography and analog deck styles (`Vinyl Spin`, `Cassette`, `Polaroid`, `Audio Spectrum`, `Native Design`, `Messages Thread`, `Karaoke Sweep`, `Kinetic Poster`, `Synced Transcript`, and more).
+- 15 OpenGL 3.3 / physics background shaders (`Border glow`, `Album glow`, `Rain glass`, `Fluid ink`, `Water caustics`, metaballs, atmospheric waves).
+- PipeWire/PulseAudio monitor-only audio reactivity (`parec @DEFAULT_MONITOR@`).
+- Persistent preferences and per-song timing offsets (`~/.config/verselyr/settings.json`), instant clipboard quote copy (`C`), and `1600x900` PNG card export (`P` -> `~/Pictures/Verselyr/`).
+
+## Workspace Crates
+- `crates/verselyr-core`: MPRIS2 watcher, playback clock, NetEase YRC & LRCLib providers, cover art/palette extractor, SQLite-free disk cache.
+- `crates/verselyr-app`: GTK 4 window, OpenGL 3.3 Core shader backgrounds, Cairo/Pango renderers, Status Island UI.
+- `crates/verselyr-cli`: Headless terminal diagnostics and synced lyrics preview CLI.

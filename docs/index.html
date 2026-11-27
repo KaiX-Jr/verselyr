@@ -7,6 +7,7 @@
   <meta name="description" content="Verselyr is a native Linux word-by-word synced lyrics visualizer built with Rust, GTK 4, and OpenGL 3.3 Core. Works with Spotify, YouTube Music, MPD, VLC, and browsers over MPRIS2 on Wayland and X11." />
   <meta name="keywords" content="verselyr, linux lyrics app, synced lyrics linux, spotify lyrics linux, youtube music lyrics, mpris2 lyrics visualizer, gtk4 music visualizer, wayland lyrics, appimage" />
   <link rel="canonical" href="https://kaix-jr.github.io/verselyr/" />
+  <link rel="alternate" type="text/plain" title="LLMs summary" href="llms.txt" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
 
   <meta property="og:type" content="website" />
@@ -26,6 +27,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Verselyr",
+    "alternateName": ["Verselyr Lyrics", "verselyr-app", "verselyr-cli"],
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Linux x86_64 (Ubuntu, Arch Linux, Fedora, Debian, Wayland, X11)",
     "softwareVersion": "0.2.0-alpha",
@@ -33,6 +35,17 @@
     "url": "https://kaix-jr.github.io/verselyr/",
     "downloadUrl": "https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage",
     "codeRepository": "https://github.com/KaiX-Jr/verselyr",
+    "sameAs": [
+      "https://github.com/KaiX-Jr/verselyr",
+      "https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha",
+      "https://github.com/KaiX-Jr/verselyr/discussions/1"
+    ],
+    "author": {
+      "@type": "Person",
+      "name": "Swapnoneel Mondal",
+      "alternateName": "KaiX-Jr",
+      "url": "https://github.com/KaiX-Jr"
+    },
     "screenshot": "https://kaix-jr.github.io/verselyr/assets/hero-dark.png",
     "description": "Real-time, word-by-word kinetic lyrics visualizer for Linux desktops with 35 visual styles, 15 GPU/physics shaders, PipeWire monitor audio reactivity, and AppImage packaging.",
     "offers": {
@@ -40,6 +53,38 @@
       "price": "0",
       "priceCurrency": "USD"
     }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is Verselyr?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Verselyr is an open-source native Linux lyrics visualizer written in Rust, GTK 4, and OpenGL 3.3 Core. It attaches to MPRIS2 media sessions and displays word-by-word synced lyrics across 35 kinetic typography and analog deck styles."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which Linux music players work with Verselyr?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Verselyr supports any player exposing D-Bus MPRIS2 metadata, including Spotify, YouTube Music (such as ytm-rs), MPD, VLC, Firefox, and Chromium on Wayland and X11."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where can I download Verselyr?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Portable Linux x86_64 AppImage builds and source code are published at https://github.com/KaiX-Jr/verselyr and https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha."
+        }
+      }
+    ]
   }
   </script>
 
@@ -365,6 +410,7 @@
         <a href="#showcase">Showcase</a>
         <a href="#sync">How it syncs</a>
         <a href="#install">Download</a>
+        <a href="./kage/">Kage</a>
         <a href="https://github.com/KaiX-Jr/verselyr">GitHub</a>
       </nav>
       <a class="nav-cta" href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage">Get AppImage</a>
@@ -529,7 +575,8 @@ sha256sum -c SHA256SUMS.txt
     <span>Verselyr &middot; MIT License</span>
     <span>
       <a href="https://github.com/KaiX-Jr/verselyr">Repository</a> &middot;
-      <a href="https://github.com/KaiX-Jr/verselyr/releases">Releases</a>
+      <a href="https://github.com/KaiX-Jr/verselyr/releases">Releases</a> &middot;
+      <a href="./kage/">Kage</a>
     </span>
   </footer>
 
@@ -548,4 +595,3 @@ sha256sum -c SHA256SUMS.txt
   </script>
 </body>
 </html>
-
