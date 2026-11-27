@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+HERE="$(dirname "$(readlink -f "$0")")"
+if [ -n "${GSK_RENDERER_OVERRIDE:-}" ]; then
+  export GSK_RENDERER="$GSK_RENDERER_OVERRIDE"
+fi
+exec "$HERE/usr/bin/lyrica" "$@"

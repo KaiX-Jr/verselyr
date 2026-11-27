@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lyrica
+Comment=Real-time word-by-word kinetic lyrics visualizer with shader backgrounds
+Exec=lyrica
+Icon=lyrica
+Terminal=false
+Categories=AudioVideo;Audio;Player;

@@ -1,0 +1,81 @@
+{
+  "title": "Midnight Signals (Demo)",
+  "artist": "Lyrica Preview",
+  "duration_ms": 20000,
+  "palette": {
+    "text": "#F5F7FA",
+    "highlight": "#FB6E90",
+    "secondary": "#8E9AAF"
+  },
+  "lines": [
+    {
+      "start_ms": 500,
+      "end_ms": 4800,
+      "words": [
+        { "text": "Neon", "start_ms": 500, "end_ms": 1100 },
+        { "text": " ", "start_ms": 1100, "end_ms": 1100, "is_whitespace": true },
+        { "text": "lights", "start_ms": 1100, "end_ms": 1900 },
+        { "text": " ", "start_ms": 1900, "end_ms": 1900, "is_whitespace": true },
+        { "text": "across", "start_ms": 1900, "end_ms": 2700 },
+        { "text": " ", "start_ms": 2700, "end_ms": 2700, "is_whitespace": true },
+        { "text": "the", "start_ms": 2700, "end_ms": 3100 },
+        { "text": " ", "start_ms": 3100, "end_ms": 3100, "is_whitespace": true },
+        { "text": "city", "start_ms": 3100, "end_ms": 3900 },
+        { "text": " ", "start_ms": 3900, "end_ms": 3900, "is_whitespace": true },
+        { "text": "sky", "start_ms": 3900, "end_ms": 4800 }
+      ]
+    },
+    {
+      "start_ms": 5200,
+      "end_ms": 9800,
+      "words": [
+        { "text": "Every", "start_ms": 5200, "end_ms": 5900 },
+        { "text": " ", "start_ms": 5900, "end_ms": 5900, "is_whitespace": true },
+        { "text": "star", "start_ms": 5900, "end_ms": 6700 },
+        { "text": " ", "start_ms": 6700, "end_ms": 6700, "is_whitespace": true },
+        { "text": "is", "start_ms": 6700, "end_ms": 7200 },
+        { "text": " ", "start_ms": 7200, "end_ms": 7200, "is_whitespace": true },
+        { "text": "beating", "start_ms": 7200, "end_ms": 8200 },
+        { "text": " ", "start_ms": 8200, "end_ms": 8200, "is_whitespace": true },
+        { "text": "right", "start_ms": 8200, "end_ms": 8900 },
+        { "text": " ", "start_ms": 8900, "end_ms": 8900, "is_whitespace": true },
+        { "text": "on", "start_ms": 8900, "end_ms": 9300 },
+        { "text": " ", "start_ms": 9300, "end_ms": 9300, "is_whitespace": true },
+        { "text": "time", "start_ms": 9300, "end_ms": 9800 }
+      ]
+    },
+    {
+      "start_ms": 10200,
+      "end_ms": 15200,
+      "words": [
+        { "text": "Wait", "start_ms": 10200, "end_ms": 10900 },
+        { "text": " ", "start_ms": 10900, "end_ms": 10900, "is_whitespace": true },
+        { "text": "another", "start_ms": 10900, "end_ms": 12000 },
+        { "text": " ", "start_ms": 12000, "end_ms": 12000, "is_whitespace": true },
+        { "text": "minute", "start_ms": 12000, "end_ms": 13100 },
+        { "text": " ", "start_ms": 13100, "end_ms": 13100, "is_whitespace": true },
+        { "text": "by", "start_ms": 13100, "end_ms": 13700 },
+        { "text": " ", "start_ms": 13700, "end_ms": 13700, "is_whitespace": true },
+        { "text": "the", "start_ms": 13700, "end_ms": 14200 },
+        { "text": " ", "start_ms": 14200, "end_ms": 14200, "is_whitespace": true },
+        { "text": "rain", "start_ms": 14200, "end_ms": 15200 }
+      ]
+    },
+    {
+      "start_ms": 15600,
+      "end_ms": 19500,
+      "words": [
+        { "text": "Music", "start_ms": 15600, "end_ms": 16500 },
+        { "text": " ", "start_ms": 16500, "end_ms": 16500, "is_whitespace": true },
+        { "text": "carries", "start_ms": 16500, "end_ms": 17500 },
+        { "text": " ", "start_ms": 17500, "end_ms": 17500, "is_whitespace": true },
+        { "text": "us", "start_ms": 17500, "end_ms": 18100 },
+        { "text": " ", "start_ms": 18100, "end_ms": 18100, "is_whitespace": true },
+        { "text": "home", "start_ms": 18100, "end_ms": 18800 },
+        { "text": " ", "start_ms": 18800, "end_ms": 18800, "is_whitespace": true },
+        { "text": "tonight", "start_ms": 18800, "end_ms": 19500 }
+      ]
+    }
+  ]
+}
+

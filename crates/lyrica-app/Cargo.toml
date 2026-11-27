@@ -1,0 +1,23 @@
+[package]
+name = "lyrica-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "lyrica"
+path = "src/main.rs"
+
+[dependencies]
+lyrica-core = { path = "../lyrica-core" }
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+gtk4.workspace = true
+pangocairo.workspace = true
+glow.workspace = true
+image.workspace = true
+directories.workspace = true
+
