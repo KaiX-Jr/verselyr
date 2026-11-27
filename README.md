@@ -1,137 +1,166 @@
 <div align="center">
 
-<img src="packaging/appimage/lyrica.svg" width="64" height="64" alt="Lyrica" />
+<br />
+
+<img src="packaging/appimage/lyrica.svg" width="68" height="68" alt="Lyrica" />
 
 <h1>Lyrica</h1>
 
-<p>A native Linux desktop lyrics visualizer synced word by word with your music player</p>
+<p>Real-time, word-by-word kinetic lyrics visualizer for Linux desktops</p>
 
 <p>
-  <a href="https://github.com/KaiX-Jr/lyrica/releases/tag/v0.2.0-alpha"><strong>Download v0.2.0-alpha AppImage</strong></a>
+  <a href="https://github.com/KaiX-Jr/lyrica/releases/tag/v0.2.0-alpha"><img src="docs/assets/badge-release.svg" alt="v0.2.0-alpha release" /></a>
+  <img src="docs/assets/badge-platform.svg" alt="Linux x86_64" />
+  <img src="docs/assets/badge-stack.svg" alt="Rust · GTK 4 · OpenGL 3.3" />
+  <a href="LICENSE"><img src="docs/assets/badge-license.svg" alt="MIT License" /></a>
+</p>
+
+<p>
+  <a href="https://github.com/KaiX-Jr/lyrica/releases/download/v0.2.0-alpha/Lyrica-0.2.0-x86_64.AppImage"><strong>Download AppImage (5.4 MB)</strong></a>
   &nbsp;&middot;&nbsp;
-  <a href="#styles">35 styles</a>
+  <a href="#showcase">Showcase</a>
   &nbsp;&middot;&nbsp;
-  <a href="#backgrounds">15 shader backgrounds</a>
+  <a href="#how-it-works">Pipeline</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#styles">35 Styles</a>
   &nbsp;&middot;&nbsp;
   <a href="#keyboard-controls">Controls</a>
 </p>
 
 <br />
 
-<img src="docs/showcase/vinyl-spin.png" alt="Lyrica Vinyl Spin view showing spinning record, album label, tonearm, and word-by-word lyrics" width="100%" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.png" />
+  <img src="docs/assets/hero-dark.png" alt="Lyrica desktop window running Vinyl Spin over Border glow with Liquid Glass top bar and Status Island open" width="100%" />
+</picture>
 
 </div>
 
 <br />
 
-Lyrica connects directly to any **MPRIS2** player on your Linux session (Spotify, YouTube Music, MPD, VLC, Chromium, Firefox), pulls millisecond word timings and high-resolution cover art, extracts colors from the active album, and draws every syllable at display refresh rate using GTK 4, OpenGL 3.3 Core shaders, and Cairo/Pango vector typography.
+Lyrica attaches to any **MPRIS2** session on your Linux desktop (**Spotify**, **YouTube Music / `ytm-rs`**, **MPD**, **VLC**, **Firefox**, **Chromium**), resolves millisecond word timestamps and cover artwork automatically, and renders 35 kinetic typography and analog deck styles at display refresh rate.
 
-## Why it feels alive
+> [!TIP]
+> No music player running right now? Launch the AppImage and enable **Demo track** under **Aesthetics**, or press <kbd>T</kbd> to audition all 35 styles live against the bundled preview track.
 
-- **Word-by-word vocal sync:** Queries NetEase YRC timestamps first for per-word timing, falls back to LRCLib synced lines with length-weighted word interpolation, and restores censored tokens (`b***`, `****in'`) when clean reference lyrics exist.
-- **Frozen-clock drift compensation:** Uses an anchored playback clock (`350 ms` drift tolerance) so players that stop updating `Position` mid-song (including `ytm-rs`) continue gliding at 60 fps.
-- **Desktop audio monitoring without microphone access:** Captures `@DEFAULT_MONITOR@` via PipeWire/PulseAudio (`parec`) so *Audio Spectrum*, *Border glow*, and album shaders react to playback transients rather than room noise.
-- **Artwork & ink palette extraction:** Upgrades album thumbnails from Apple Music and Spotify, runs k-means clustering to derive readable `text`, `highlight`, and `secondary` ink colors, and tints a 2-second vocal afterglow across recently sung words.
-- **Liquid Glass stage & progressive top blur:** Top chrome fades away after 3 seconds of pointer inactivity while an edge-anchored progressive blur softens lines scrolling toward the bar.
-- **Wayland glyph reliability:** UI controls, menus, and buttons render through custom Cairo/Pango nodes (`CrispLabel`) so text stays intact across hybrid AMD/NVIDIA Wayland compositors.
+<a id="showcase"></a>
 
-## Visual directions
+## Visual showcase
 
 <table>
   <tr>
-    <td width="50%">
-      <img src="docs/showcase/native-design.png" alt="Native Design Apple OS card style" />
-      <sub><strong>Native Design</strong> &mdash; Cycling Apple Maps, Wallet confirm sheets, Cash card with iMessage pop bubble, and Sync pills synced line by line</sub>
+    <td width="50%" valign="top">
+      <img src="docs/showcase/native-design.png" alt="Native Design Apple OS card showcase" />
+      <br />
+      <strong>Native Design</strong><br />
+      <sub>Apple Maps pins, stacked Wallet confirm sheets, iridescent Cash cards with popping iMessage bubbles, and Sync pills cycling in time with each line</sub>
     </td>
-    <td width="50%">
-      <img src="docs/showcase/messages-thread.png" alt="Messages Thread dark conversation style" />
-      <sub><strong>Messages Thread</strong> &mdash; Grouped dark conversation bubbles with Bezier tails, typing indicator, delivery receipt, and word Tapbacks</sub>
+    <td width="50%" valign="top">
+      <img src="docs/showcase/messages-thread.png" alt="Messages Thread conversation showcase" />
+      <br />
+      <strong>Messages Thread</strong><br />
+      <sub>Dark translucent iMessage window with grouped gradient bubbles, sculpted Bezier tails, typing dots, delivery receipt, and word-triggered Tapbacks</sub>
     </td>
   </tr>
   <tr>
-    <td width="50%">
-      <img src="docs/showcase/cassette.png" alt="Cassette tape deck lyric style" />
-      <sub><strong>Cassette</strong> &mdash; Dual rotating hub reels proportional to track progress with a live tabular counter</sub>
+    <td width="50%" valign="top">
+      <img src="docs/showcase/cassette.png" alt="Cassette analog deck lyric showcase" />
+      <br />
+      <strong>Cassette</strong><br />
+      <sub>Translucent shell with continuously turning sprocket hubs, tape spool balance driven by song progress, and a tabular LCD counter</sub>
     </td>
-    <td width="50%">
-      <img src="docs/showcase/audio-spectrum.png" alt="Audio Spectrum visualizer style" />
-      <sub><strong>Audio Spectrum</strong> &mdash; 36-bar symmetric desktop-audio equalizer anchored underneath kinetic lyrics</sub>
+    <td width="50%" valign="top">
+      <img src="docs/showcase/audio-spectrum.png" alt="Audio Spectrum visualizer showcase" />
+      <br />
+      <strong>Audio Spectrum</strong><br />
+      <sub>36-bar symmetric PipeWire equalizer dancing underneath crisp centered word-synced phrases</sub>
     </td>
   </tr>
 </table>
 
 <details>
-<summary>More style renders (Polaroid, Karaoke Sweep, Kinetic Poster, Codestyle, Constellation)</summary>
+<summary>Explore more rendered styles (Polaroid, Karaoke Sweep, Kinetic Poster, Codestyle, Visual, Constellation)</summary>
 <br />
 <table>
   <tr>
-    <td width="50%">
-      <img src="docs/showcase/polaroid.png" alt="Polaroid instant frame style" />
-      <sub><strong>Polaroid</strong> &mdash; Archival print frame holding cover artwork and synced bottom mat text</sub>
+    <td width="50%" valign="top">
+      <img src="docs/showcase/polaroid.png" alt="Polaroid archival print style" />
+      <sub><strong>Polaroid</strong> &mdash; Tilted archival print frame holding cover art and synced caption text</sub>
     </td>
-    <td width="50%">
+    <td width="50%" valign="top">
       <img src="docs/showcase/karaoke-sweep.png" alt="Karaoke Sweep syllable fill style" />
-      <sub><strong>Karaoke Sweep</strong> &mdash; Left-to-right clipped syllable color sweep with spring upward lift</sub>
+      <sub><strong>Karaoke Sweep</strong> &mdash; Smooth left-to-right clipped syllable color sweep with spring lift</sub>
     </td>
   </tr>
   <tr>
-    <td width="50%">
-      <img src="docs/showcase/kinetic-poster.png" alt="Kinetic Poster editorial layout" />
-      <sub><strong>Kinetic Poster</strong> &mdash; Swiss editorial 3-word grid with active-word punch and line progress rule</sub>
+    <td width="50%" valign="top">
+      <img src="docs/showcase/kinetic-poster.png" alt="Kinetic Poster editorial style" />
+      <sub><strong>Kinetic Poster</strong> &mdash; Swiss editorial 3-word stack with active beat punch and hairline rule</sub>
     </td>
-    <td width="50%">
-      <img src="docs/showcase/codestyle.png" alt="Codestyle TypeScript editor lyric scene" />
-      <sub><strong>Codestyle</strong> &mdash; Multi-line editor gutter with syntax colors, word icons, and blinking caret</sub>
+    <td width="50%" valign="top">
+      <img src="docs/showcase/codestyle.png" alt="Codestyle TypeScript editor scene" />
+      <sub><strong>Codestyle</strong> &mdash; Syntax-highlighted code canvas with line numbers, cue marks, and caret</sub>
     </td>
   </tr>
   <tr>
-    <td width="50%">
-      <img src="docs/showcase/visual.png" alt="Visual stacked word cards with cue marks" />
-      <sub><strong>Visual</strong> &mdash; Balanced stacked phrase typography with inline outlined vector cue icons</sub>
+    <td width="50%" valign="top">
+      <img src="docs/showcase/visual.png" alt="Visual word stack with cue marks" />
+      <sub><strong>Visual</strong> &mdash; Balanced stacked typography paired with inline outlined vector glyphs</sub>
     </td>
-    <td width="50%">
+    <td width="50%" valign="top">
       <img src="docs/showcase/constellation.png" alt="Constellation star path scene" />
-      <sub><strong>Constellation</strong> &mdash; Twinkling night starfield tracing connected word nodes per line</sub>
+      <sub><strong>Constellation</strong> &mdash; Twinkling night sky linking sequential word nodes across each phrase</sub>
     </td>
   </tr>
 </table>
 </details>
 
+<a id="how-it-works"></a>
+
+## How sync & graphics work
+
+```mermaid
+flowchart LR
+    A["MPRIS2 Session<br/>Spotify · ytm-rs · MPD · Browser"] --> B["Drift-Locked Clock<br/>350 ms threshold + saved per-song nudge"]
+    A --> C["Lyrics & Artwork Resolver<br/>NetEase YRC → LRCLib → Apple/Spotify Cover"]
+    D["PipeWire Monitor<br/>@DEFAULT_MONITOR@ audio level"] --> E["OpenGL 3.3 + Cairo Stage<br/>15 Shaders · 35 Styles · 60 fps"]
+    B --> E
+    C --> E
+```
+
+- **Syllable timing with smart fallback:** Fetches NetEase YRC millisecond word arrays first; when unavailable, falls back to LRCLib synced LRC with length-weighted word timing interpolation and automatically uncensors masked tokens (`b***`, `****in'`) from clean reference lines.
+- **Frozen-player position recovery:** Players like `ytm-rs` often report stale `Position` values between seeks; Lyrica keeps advancing smoothly from its monotonic anchor whenever player samples stall.
+- **Monitor-only audio reactivity:** Reads desktop audio output directly from `@DEFAULT_MONITOR@` (`parec`) so *Audio Spectrum*, *Border glow*, and album shaders respond to kick/vocal dynamics without opening your microphone.
+- **Automatic palette & afterglow:** Runs k-means extraction over upgraded cover artwork to pick readable `text`, `highlight`, and `secondary` ink colors, applying a subtle 2-second highlight afterglow across sung words.
+- **Wayland glyph & progressive glass reliability:** Renders chrome labels through custom `CrispLabel` Cairo nodes (preventing Wayland GL atlas glyph drops) and pairs auto-hiding Liquid Glass capsules with a 2-band progressive top blur (`ProgressiveBlurBox`).
+
 <a id="styles"></a>
 
-## Styles
+## Styles, shaders & typography
 
-Open the visual gallery with <kbd>T</kbd> or press <kbd>S</kbd> to toggle **Auto-Shuffle**, which rotates across 25 stage styles every 5 seconds until you lock one.
+Press <kbd>T</kbd> to open the live visual drawer or <kbd>S</kbd> to enable **Auto-Shuffle**, rotating across 25 stage styles every 5 seconds until locked.
 
-| Family | Included styles |
+| Category | Options |
 | --- | --- |
-| Visualizers | Vinyl Spin, Cassette, Polaroid, Audio Spectrum |
-| OS & Messages | Native Design, Messages Thread |
-| Editorial | Editorial Split, Liner Notes, Kinetic Poster |
-| Typography | Stage Scroll, Karaoke Sweep, Liquid Morph, Cinema Fade, Pulse Ribbon, Neon Pulse, Depth Tunnel, Spotlight, Glitch Text, Split Flap, Dynamic Text, Shimmer Text, Typewriter, Matrix Text, Sliced Text, Synced Transcript |
-| Kinetic Type & Scenes | Ship, Fisheye, Visual, Fisheye Visual, Harmonic Wave, Codestyle, Codestyle Visual, Branches, Web, Constellation |
-
-Click any word inside **Synced Transcript** (<kbd>L</kbd>) to seek your active player directly to that moment.
-
-<a id="backgrounds"></a>
-
-## Backgrounds, typography & ink
-
-| Setting | Options |
-| --- | --- |
-| Audio & Perimeter Shaders | `Border glow` (rotating squircle rim aura), `Album glow`, `Silk drift`, `Starfield`, `Halo rings`, `Ambient frame` |
-| Interactive Physics Shaders | `Rain glass` (drag to wipe condensation droplets), `Fluid ink` (pointer velocity splashes), `Water caustics` (click ripples), `Metaballs · Crimson`, `Metaballs · Album` |
-| Atmospheric Surfaces | `Wave · Rose`, `Wave · Cyan`, `Wave · Aurora`, `Ink dark` |
-| Fonts (12) | Inter Display, Inter Sans, Inter Light, Adwaita Sans, Space Grotesk, Nimbus Condensed, Noto Serif, Fraunces Serif, Century Schoolbook, Chancery Script, JetBrains Mono, Maple Mono |
-| Ink Themes | `Album` (extracted from cover), `Paper`, `Amber`, `Ice`, plus `Custom` (manual Lyric, Highlight & Secondary pickers) |
+| **Visualizers (4)** | `Vinyl Spin`, `Cassette`, `Polaroid`, `Audio Spectrum` |
+| **OS & Messages (2)** | `Native Design`, `Messages Thread` |
+| **Editorial (3)** | `Editorial Split`, `Liner Notes`, `Kinetic Poster` |
+| **Typography (16)** | `Stage Scroll`, `Karaoke Sweep`, `Liquid Morph`, `Cinema Fade`, `Pulse Ribbon`, `Neon Pulse`, `Depth Tunnel`, `Spotlight`, `Glitch Text`, `Split Flap`, `Dynamic Text`, `Shimmer Text`, `Typewriter`, `Matrix Text`, `Sliced Text`, `Synced Transcript` |
+| **Motion Scenes (10)** | `Ship`, `Fisheye`, `Visual`, `Fisheye Visual`, `Harmonic Wave`, `Codestyle`, `Codestyle Visual`, `Branches`, `Web`, `Constellation` |
+| **Audio & Edge Shaders (6)** | `Border glow` (rotating perimeter rim), `Album glow`, `Silk drift`, `Starfield`, `Halo rings`, `Ambient frame` |
+| **Interactive Physics (5)** | `Rain glass` (wipe droplets), `Fluid ink` (Navier-Stokes splats), `Water caustics` (ripples), `Metaballs · Crimson`, `Metaballs · Album` |
+| **Atmospheric Waves (4)** | `Wave · Rose`, `Wave · Cyan`, `Wave · Aurora`, `Ink dark` |
+| **Typefaces (12)** | Inter Display, Inter Sans, Inter Light, Adwaita Sans, Space Grotesk, Nimbus Condensed, Noto Serif, Fraunces Serif, Century Schoolbook, Chancery Script, JetBrains Mono, Maple Mono |
+| **Ink Directions (5)** | `Album` (cover-derived), `Paper`, `Amber`, `Ice`, `Custom` |
 
 ## Playback, sync & sharing
 
-Click the top-right **Status Island** pill to expand full controls without cluttering the lyric canvas:
+Click the top-right **Status Island** pill to expand full playback and export controls:
 
-- **Interactive timeline & transport:** Click anywhere along the progress bar to seek (`MPRIS2 SetPosition` / `Seek`), or control `Previous`, `Play / Pause`, and `Next`.
-- **Per-song timing sync:** Adjust offset in `±0.25 s` or `±1.0 s` steps (`-10 s` to `+10 s`); offsets are remembered per track across sessions.
-- **Instant export:** Copy the active lyric line with song credit (<kbd>C</kbd>) or render a `1600x900` PNG card (<kbd>P</kbd>) directly to `~/Pictures/Lyrica/`.
+- **Scrubbable timeline & transport:** Click anywhere along the progress bar to seek (`MPRIS2 SetPosition` / `Seek`), or trigger `Previous`, `Play / Pause`, and `Next`.
+- **Per-song timing memory:** Fine-tune lyrics sync in `±0.25 s` or `±1.0 s` steps (`-10 s` to `+10 s`); each song's offset persists automatically in `~/.config/lyrica/settings.json`.
+- **One-key PNG card & quote export:** Copy the current lyric line with artist/title credit (<kbd>C</kbd>) or export a `1600x900` PNG card (<kbd>P</kbd>) straight to `~/Pictures/Lyrica/`.
 
 <a id="keyboard-controls"></a>
 
@@ -139,20 +168,20 @@ Click the top-right **Status Island** pill to expand full controls without clutt
 
 | Key | Action |
 | --- | --- |
-| <kbd>Space</kbd> | Play or pause the active player (or Demo mode) |
+| <kbd>Space</kbd> | Play or pause active player (or Demo track) |
 | <kbd>Ctrl</kbd> + <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> | Previous or next track |
-| <kbd>T</kbd> | Open or close the Styles gallery |
-| <kbd>L</kbd> | Toggle scrollable Synced Transcript (click words to seek) |
+| <kbd>T</kbd> | Open or close Styles gallery |
+| <kbd>L</kbd> | Toggle scrollable Synced Transcript (click any word to seek) |
 | <kbd>S</kbd> | Toggle automatic Style Shuffle |
 | <kbd>C</kbd> | Copy active lyric line and track credit to clipboard |
-| <kbd>P</kbd> | Export a `1600x900` PNG card to `~/Pictures/Lyrica/` |
-| <kbd>R</kbd> | Refresh lyrics from NetEase / LRCLib |
+| <kbd>P</kbd> | Export `1600x900` PNG card to `~/Pictures/Lyrica/` |
+| <kbd>R</kbd> | Force refresh lyrics from NetEase / LRCLib |
 | <kbd>[</kbd> / <kbd>]</kbd> / <kbd>0</kbd> | Nudge lyric timing `-1.0 s` / `+1.0 s` / reset offset |
 | <kbd>F</kbd> / <kbd>F11</kbd> / <kbd>Esc</kbd> | Toggle or exit pure lyrics fullscreen |
 
-## Download & run
+## Quick start (Linux x86_64)
 
-Get the latest standalone Linux x86_64 executable from [Releases](https://github.com/KaiX-Jr/lyrica/releases/tag/v0.2.0-alpha):
+Download `Lyrica-0.2.0-x86_64.AppImage` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/KaiX-Jr/lyrica/releases/tag/v0.2.0-alpha):
 
 ```bash
 chmod +x Lyrica-0.2.0-x86_64.AppImage
@@ -160,15 +189,23 @@ sha256sum -c SHA256SUMS.txt
 ./Lyrica-0.2.0-x86_64.AppImage
 ```
 
-**Requirements:** Linux x86_64 with GTK 4, OpenGL 3.3+, and D-Bus MPRIS2 (optional `parec` / PipeWire-Pulse for live audio reactivity). Double-click any MPRIS2 track to start; if no player is running, toggle **Demo track** inside **Aesthetics** or browse every style immediately inside **Styles** (<kbd>T</kbd>).
+> [!NOTE]
+> Requires a Linux desktop with GTK 4, OpenGL 3.3+, and D-Bus MPRIS2 (optional `parec` / PipeWire-Pulse for live audio reactivity). Double-clicking the AppImage integrates smoothly into app launchers alongside [`packaging/appimage/lyrica.desktop`](packaging/appimage/lyrica.desktop).
 
-## Local files
+## Project layout
 
-| Purpose | Path |
+```text
+crates/
+├── lyrica-core/   # MPRIS2 watcher, drift-locked clock, NetEase YRC + LRCLib, artwork & palette cache
+├── lyrica-app/    # GTK 4 window, OpenGL 3.3 core & physics shaders, Cairo/Pango renderers, Status Island
+└── lyrica-cli/    # Standalone terminal diagnostics and lyric lookup utility
+```
+
+| Local Path | Purpose |
 | --- | --- |
-| Saved preferences & per-song offsets | `~/.config/lyrica/settings.json` |
-| Cached track lyrics | `~/.cache/lyrica/lyrics/` |
-| Exported `1600x900` PNG cards | `~/Pictures/Lyrica/` |
+| `~/.config/lyrica/settings.json` | Saved style, font, shader preset, ink palette, window size & per-song offsets |
+| `~/.cache/lyrica/lyrics/` | Offline cached YRC / LRC track payloads |
+| `~/Pictures/Lyrica/` | Exported `1600x900` PNG lyric cards (<kbd>P</kbd>) |
 
 ## License
 
