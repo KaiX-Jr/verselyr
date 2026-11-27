@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900">
+  <defs>
+    <radialGradient id="disc" cx=".42" cy=".32" r=".63">
+      <stop stop-color="#262329" />
+      <stop offset=".58" stop-color="#121319" />
+      <stop offset=".92" stop-color="#090a10" />
+      <stop offset="1" stop-color="#19171b" />
+    </radialGradient>
+    <linearGradient id="edge" x1=".12" y1=".8" x2=".82" y2=".1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#23242e" />
+      <stop offset=".43" stop-color="#15161c" />
+      <stop offset=".75" stop-color="#5e403b" />
+      <stop offset="1" stop-color="#e69d77" />
+    </linearGradient>
+    <linearGradient id="reflection" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#95a1c2" stop-opacity="0" />
+      <stop offset=".47" stop-color="#9fafa9" stop-opacity=".14" />
+      <stop offset=".69" stop-color="#ce907b" stop-opacity=".35" />
+      <stop offset=".91" stop-color="#feb184" stop-opacity=".63" />
+      <stop offset="1" stop-color="#ee8b5c" stop-opacity=".13" />
+    </linearGradient>
+    <radialGradient id="label" cx=".73" cy=".26" r=".92">
+      <stop stop-color="#ffe1bd" />
+      <stop offset=".42" stop-color="#dc976e" />
+      <stop offset="1" stop-color="#783d33" />
+    </radialGradient>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".56" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer><feFuncA type="linear" slope=".32" /></feComponentTransfer>
+      <feComposite in2="SourceGraphic" operator="in" />
+      <feBlend in2="SourceGraphic" mode="multiply" />
+    </filter>
+    <clipPath id="vinyl"><circle cx="450" cy="450" r="410" /></clipPath>
+    <g id="groove-arc" fill="none" stroke="#959db3">
+      <circle r="150" /><circle r="155" /><circle r="160" /><circle r="165" />
+      <circle r="170" /><circle r="175" /><circle r="180" /><circle r="185" />
+      <circle r="190" /><circle r="195" /><circle r="200" /><circle r="205" />
+    </g>
+  </defs>
+
+  <circle cx="450" cy="454" r="413" fill="#08090d" />
+  <circle cx="450" cy="450" r="410" fill="url(#disc)" stroke="url(#edge)" stroke-width="3" />
+  <g clip-path="url(#vinyl)">
+    <g transform="translate(450 450)" opacity=".13">
+      <use href="#groove-arc" />
+      <g transform="scale(1.43)"><use href="#groove-arc" /></g>
+      <g transform="scale(1.96)"><use href="#groove-arc" /></g>
+    </g>
+    <g fill="none" stroke="#4b4653">
+      <circle cx="450" cy="450" r="398" stroke-opacity=".62" />
+      <circle cx="450" cy="450" r="364" stroke-opacity=".44" />
+      <circle cx="450" cy="450" r="293" stroke-opacity=".55" />
+      <circle cx="450" cy="450" r="243" stroke-opacity=".44" />
+      <circle cx="450" cy="450" r="209" stroke-opacity=".75" />
+      <circle cx="450" cy="450" r="138" stroke-opacity=".65" />
+    </g>
+    <path fill="url(#reflection)" d="M450 450 732 56l169 131ZM450 450 114 839 0 654Z" />
+    <path fill="url(#reflection)" opacity=".48" d="M450 450 866 255l34 100ZM450 450 55 688 8 553Z" />
+    <path d="M593 116a363 363 0 0 1 193 184M619 84a400 400 0 0 1 200 183M187 723a385 385 0 0 1-73-99" fill="none" stroke="#f9ac83" stroke-opacity=".33" />
+    <path d="M663 150a358 358 0 0 1 103 126M159 686a371 371 0 0 1-42-73" fill="none" stroke="#ffd6ae" stroke-opacity=".4" />
+  </g>
+
+  <circle cx="450" cy="450" r="126" fill="url(#label)" filter="url(#paper)" />
+  <circle cx="450" cy="450" r="119" fill="none" stroke="#f8c59d" stroke-opacity=".5" />
+  <circle cx="450" cy="450" r="109" fill="none" stroke="#593029" stroke-opacity=".58" />
+  <g fill="#3b2726" text-anchor="middle" font-family="sans-serif">
+    <text x="450" y="395" font-size="12" font-weight="600" letter-spacing="3">VERSELYR</text>
+    <text x="450" y="504" font-size="13" font-weight="600" letter-spacing="2">MIDNIGHT SIGNALS</text>
+    <text x="450" y="526" font-size="8" font-weight="600" letter-spacing="2.5">A SIDE</text>
+  </g>
+  <path d="M366 474h168M366 421h168" stroke="#482926" stroke-opacity=".64" />
+  <path d="M405 448h22l6-8 8 17 9-19 8 16 7-6h30" fill="none" stroke="#4c302b" stroke-opacity=".82" stroke-width="2" />
+  <circle cx="450" cy="450" r="5" fill="#1c171a" />
+</svg>
