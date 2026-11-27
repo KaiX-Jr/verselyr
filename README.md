@@ -1,126 +1,66 @@
-<div align="center">
+# Verselyr
 
-<br />
+**Word-by-word lyrics for Linux.** Verselyr follows the song playing in Spotify, YouTube Music, MPD, or another MPRIS player.
 
-<img src="packaging/appimage/verselyr.svg" width="68" height="68" alt="Verselyr" />
-
-<h1>Verselyr</h1>
-
-<p>Real-time, word-by-word kinetic lyrics visualizer for Linux desktops</p>
-
-<p>
-  <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha"><img src="docs/assets/badge-release.svg" alt="v0.2.0-alpha release" /></a>
-  <img src="docs/assets/badge-platform.svg" alt="Linux x86_64" />
-  <img src="docs/assets/badge-stack.svg" alt="Rust · GTK 4 · OpenGL 3.3" />
-  <a href="LICENSE"><img src="docs/assets/badge-license.svg" alt="MIT License" /></a>
-</p>
-
-<p>
-  <a href="https://kaix-jr.github.io/verselyr/"><strong>Website</strong></a>
-  &nbsp;&middot;&nbsp;
-  <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage"><strong>Download AppImage (5.4 MB)</strong></a>
-  &nbsp;&middot;&nbsp;
-  <a href="#showcase">Showcase</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#how-it-works">Pipeline</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#styles">35 Styles</a>
-  &nbsp;&middot;&nbsp;
-  <a href="#keyboard-controls">Controls</a>
-</p>
-
-<br />
+**[Download AppImage][appimage]** for Linux x86_64 · [Setup](#quick-start) · [Visual styles](#showcase) · [Website](https://kaix-jr.github.io/verselyr/)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.png" />
-  <img src="docs/assets/hero-dark.png" alt="Verselyr desktop window running Vinyl Spin over Border glow with Liquid Glass top bar and Status Island open" width="100%" />
+  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/showcase/kinetic-poster-demo.webp" />
+  <img src="docs/showcase/kinetic-poster-demo-still.webp" width="100%" alt="Verselyr's Kinetic Poster style highlights words from the demo track against the Wave Cyan background." />
 </picture>
 
-</div>
+[appimage]: https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage
 
-<br />
+<a id="quick-start"></a>
 
-Verselyr is a native Linux lyrics app built with Rust, GTK 4, and OpenGL 3.3 Core for Ubuntu, Arch Linux, Fedora, and Debian (Wayland and X11). It attaches to any **MPRIS2** session (**Spotify**, **YouTube Music / `ytm-rs`**, **MPD**, **VLC**, **Firefox**, **Chromium**), resolves millisecond word timestamps and cover artwork automatically, and renders 35 kinetic typography and analog deck styles at display refresh rate.
+## Quick start (Linux x86_64)
 
-> [!TIP]
-> No music player running right now? Launch the AppImage and enable **Demo track** under **Aesthetics**, or press <kbd>T</kbd> to audition all 35 styles live against the bundled preview track.
+Download `Verselyr-0.2.0-x86_64.AppImage` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha). In the download folder:
+
+```bash
+app=Verselyr-0.2.0-x86_64.AppImage
+sha256sum -c SHA256SUMS.txt &&
+  chmod +x "$app" &&
+  "./$app"
+```
+
+Open Verselyr while a track is playing. Spotify, YouTube Music (`ytm-rs`), MPD, VLC, Firefox, and Chromium work when they expose a D-Bus MPRIS2 session.
+
+No player running? Turn on **Demo track** under **Aesthetics**.
+
+Verselyr runs on Wayland and X11 with GTK 4 and OpenGL 3.3+. Audio-reactive styles use `parec` with PipeWire-Pulse or PulseAudio.
 
 <a id="showcase"></a>
 
 ## Visual showcase
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/showcase/native-design.png" alt="Native Design Apple OS card showcase" />
-      <br />
-      <strong>Native Design</strong><br />
-      <sub>Apple Maps pins, stacked Wallet confirm sheets, iridescent Cash cards with popping iMessage bubbles, and Sync pills cycling in time with each line</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/showcase/messages-thread.png" alt="Messages Thread conversation showcase" />
-      <br />
-      <strong>Messages Thread</strong><br />
-      <sub>Dark translucent iMessage window with grouped gradient bubbles, sculpted Bezier tails, typing dots, delivery receipt, and word-triggered Tapbacks</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/showcase/cassette.png" alt="Cassette analog deck lyric showcase" />
-      <br />
-      <strong>Cassette</strong><br />
-      <sub>Translucent shell with continuously turning sprocket hubs, tape spool balance driven by song progress, and a tabular LCD counter</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/showcase/audio-spectrum.png" alt="Audio Spectrum visualizer showcase" />
-      <br />
-      <strong>Audio Spectrum</strong><br />
-      <sub>36-bar symmetric PipeWire equalizer dancing underneath crisp centered word-synced phrases</sub>
-    </td>
-  </tr>
-</table>
+Press <kbd>T</kbd> to switch among [35 styles](#styles) while the track plays. Here’s the same demo in Vinyl Spin and Messages Thread.
+
+<p>
+  <a href="docs/showcase/vinyl-spin-live.webp"><img src="docs/showcase/vinyl-spin-live.webp" width="49%" alt="Vinyl Spin: a record turns beside the current lyric." /></a>
+  <a href="docs/showcase/messages-thread-live.webp"><img src="docs/showcase/messages-thread-live.webp" width="49%" alt="Messages Thread: successive lyric lines appear as chat bubbles." /></a>
+</p>
 
 <details>
-<summary>Explore more rendered styles (Polaroid, Karaoke Sweep, Kinetic Poster, Codestyle, Visual, Constellation)</summary>
-<br />
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/showcase/polaroid.png" alt="Polaroid archival print style" />
-      <sub><strong>Polaroid</strong> &mdash; Tilted archival print frame holding cover art and synced caption text</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/showcase/karaoke-sweep.png" alt="Karaoke Sweep syllable fill style" />
-      <sub><strong>Karaoke Sweep</strong> &mdash; Smooth left-to-right clipped syllable color sweep with spring lift</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/showcase/kinetic-poster.png" alt="Kinetic Poster editorial style" />
-      <sub><strong>Kinetic Poster</strong> &mdash; Swiss editorial 3-word stack with active beat punch and hairline rule</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/showcase/codestyle.png" alt="Codestyle TypeScript editor scene" />
-      <sub><strong>Codestyle</strong> &mdash; Syntax-highlighted code canvas with line numbers, cue marks, and caret</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/showcase/visual.png" alt="Visual word stack with cue marks" />
-      <sub><strong>Visual</strong> &mdash; Balanced stacked typography paired with inline outlined vector glyphs</sub>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/showcase/constellation.png" alt="Constellation star path scene" />
-      <sub><strong>Constellation</strong> &mdash; Twinkling night sky linking sequential word nodes across each phrase</sub>
-    </td>
-  </tr>
-</table>
+<summary>Desktop controls and more screenshots</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.png" />
+  <img src="docs/assets/hero-dark.png" alt="The Verselyr window with playback, seeking, and lyric timing controls open." width="100%" />
+</picture>
+
+- **Decks and audio:** [Cassette](docs/showcase/cassette.png), [Polaroid](docs/showcase/polaroid.png), [Audio Spectrum](docs/showcase/audio-spectrum.png)
+- **Typography:** [Karaoke Sweep](docs/showcase/karaoke-sweep.png), [Visual](docs/showcase/visual.png), [Codestyle](docs/showcase/codestyle.png)
+- **Scenes:** [Constellation](docs/showcase/constellation.png), [Native Design](docs/showcase/native-design.png)
+
 </details>
 
 <a id="how-it-works"></a>
 
 ## How sync & graphics work
+
+Verselyr is written in Rust and draws the lyric stage with GTK 4, Cairo, and OpenGL 3.3.
 
 ```mermaid
 flowchart LR
@@ -180,19 +120,6 @@ Click the top-right **Status Island** pill to expand full playback and export co
 | <kbd>R</kbd> | Force refresh lyrics from NetEase / LRCLib |
 | <kbd>[</kbd> / <kbd>]</kbd> / <kbd>0</kbd> | Nudge lyric timing `-1.0 s` / `+1.0 s` / reset offset |
 | <kbd>F</kbd> / <kbd>F11</kbd> / <kbd>Esc</kbd> | Toggle or exit pure lyrics fullscreen |
-
-## Quick start (Linux x86_64)
-
-Download `Verselyr-0.2.0-x86_64.AppImage` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha):
-
-```bash
-chmod +x Verselyr-0.2.0-x86_64.AppImage
-sha256sum -c SHA256SUMS.txt
-./Verselyr-0.2.0-x86_64.AppImage
-```
-
-> [!NOTE]
-> Requires a Linux desktop with GTK 4, OpenGL 3.3+, and D-Bus MPRIS2 (optional `parec` / PipeWire-Pulse for live audio reactivity). Double-clicking the AppImage integrates smoothly into app launchers alongside [`packaging/appimage/verselyr.desktop`](packaging/appimage/verselyr.desktop).
 
 ## Project layout
 
