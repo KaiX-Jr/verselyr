@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stanza — Real-Time Linux Lyrics Visualizer for Spotify &amp; YouTube Music</title>
+  <meta name="description" content="Stanza is a native Linux word-by-word synced lyrics visualizer built with Rust, GTK 4, and OpenGL 3.3 Core. Works with Spotify, YouTube Music, MPD, VLC, and browsers over MPRIS2 on Wayland and X11." />
+  <meta name="keywords" content="stanza, linux lyrics app, synced lyrics linux, spotify lyrics linux, youtube music lyrics, mpris2 lyrics visualizer, gtk4 music visualizer, wayland lyrics, appimage" />
+  <link rel="canonical" href="https://kaix-jr.github.io/stanza/" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Stanza" />
+  <meta property="og:title" content="Stanza — Real-Time Linux Lyrics Visualizer" />
+  <meta property="og:description" content="Word-by-word synced lyrics, 35 kinetic &amp; analog styles, 15 OpenGL shaders, and desktop audio reactivity for Linux." />
+  <meta property="og:url" content="https://kaix-jr.github.io/stanza/" />
+  <meta property="og:image" content="https://kaix-jr.github.io/stanza/assets/hero-dark.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Stanza — Real-Time Linux Lyrics Visualizer" />
+  <meta name="twitter:description" content="Native Rust, GTK 4, and OpenGL 3.3 live lyrics display for Spotify, YouTube Music, MPD, and browsers." />
+  <meta name="twitter:image" content="https://kaix-jr.github.io/stanza/assets/hero-dark.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Stanza",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Linux x86_64 (Ubuntu, Arch Linux, Fedora, Debian, Wayland, X11)",
+    "softwareVersion": "0.2.0-alpha",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://kaix-jr.github.io/stanza/",
+    "downloadUrl": "https://github.com/KaiX-Jr/stanza/releases/download/v0.2.0-alpha/Stanza-0.2.0-x86_64.AppImage",
+    "codeRepository": "https://github.com/KaiX-Jr/stanza",
+    "screenshot": "https://kaix-jr.github.io/stanza/assets/hero-dark.png",
+    "description": "Real-time, word-by-word kinetic lyrics visualizer for Linux desktops with 35 visual styles, 15 GPU/physics shaders, PipeWire monitor audio reactivity, and AppImage packaging.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-deep: #090a0d;
+      --bg: #0e1014;
+      --surface: #14161c;
+      --surface-raised: #1c1f27;
+      --border: rgba(245, 246, 248, 0.08);
+      --border-strong: rgba(245, 246, 248, 0.16);
+      --text: #f5f6f8;
+      --text-2: #a3a8b6;
+      --text-3: #767c8c;
+      --accent: #fb6e90;
+      --accent-ink: #090a0d;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, kbd, .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid rgba(245, 246, 248, 0.48);
+      outline-offset: 2px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(14, 16, 20, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: var(--text-2);
+      font-size: 14px;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--text);
+      color: var(--accent-ink);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 140ms ease;
+    }
+    .nav-cta:hover { background: #e2e5ed; }
+
+    .hero {
+      padding: 56px 0 40px;
+    }
+    .hero-head {
+      max-width: 720px;
+      margin-bottom: 32px;
+    }
+    .meta-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-2);
+      margin-bottom: 16px;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      display: inline-block;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.12;
+      font-weight: 600;
+      letter-spacing: -0.028em;
+      margin-bottom: 16px;
+    }
+    .lead {
+      color: var(--text-2);
+      font-size: 17px;
+      max-width: 640px;
+      margin-bottom: 24px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--text);
+      color: var(--accent-ink);
+      font-weight: 500;
+      font-size: 14px;
+      transition: background-color 140ms ease;
+    }
+    .btn-primary:hover { background: #e2e5ed; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 500;
+      font-size: 14px;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .btn-secondary:hover { background: var(--surface-raised); border-color: var(--border-strong); }
+
+    .hero-frame {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-deep);
+    }
+    .hero-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    section { padding: 48px 0; border-top: 1px solid var(--border); }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    h2 {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .section-sub { color: var(--text-2); font-size: 14px; max-width: 560px; }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      background: var(--bg-deep);
+    }
+    .card-body { padding: 4px 8px 8px; }
+    .card-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+    .card-desc { font-size: 13px; color: var(--text-2); }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .tab-btn:hover { background: var(--surface-raised); color: var(--text); }
+    .tab-btn[aria-pressed="true"] {
+      background: var(--surface-raised);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .engine-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .spec-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+    .spec-box h3 { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+    .spec-box p { font-size: 14px; color: var(--text-2); }
+
+    .install-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    pre {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    kbd {
+      display: inline-block;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .shortcuts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .shortcut-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      color: var(--text-3);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    footer a:hover { color: var(--text); }
+
+    @media (max-width: 820px) {
+      .nav-links { display: none; }
+      .showcase-grid, .engine-grid, .install-box, .shortcuts { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <img src="assets/favicon.svg" width="24" height="24" alt="" />
+        <span>Stanza</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#showcase">Showcase</a>
+        <a href="#sync">How it syncs</a>
+        <a href="#install">Download</a>
+        <a href="https://github.com/KaiX-Jr/stanza">GitHub</a>
+      </nav>
+      <a class="nav-cta" href="https://github.com/KaiX-Jr/stanza/releases/download/v0.2.0-alpha/Stanza-0.2.0-x86_64.AppImage">Get AppImage</a>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" style="border-top: none;">
+      <div class="hero-head">
+        <div class="meta-row">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="mono">v0.2.0-alpha &middot; Linux x86_64 &middot; MIT</span>
+        </div>
+        <h1>Word-by-word lyrics on your Linux desktop</h1>
+        <p class="lead">Stanza syncs millisecond vocal timings with Spotify, YouTube Music, MPD, VLC, and browsers over MPRIS2, pairing 35 live typography and analog deck styles with 15 OpenGL 3.3 shaders.</p>
+        <div class="actions">
+          <a class="btn-primary" href="https://github.com/KaiX-Jr/stanza/releases/download/v0.2.0-alpha/Stanza-0.2.0-x86_64.AppImage">Download AppImage (5.4 MB)</a>
+          <a class="btn-secondary" href="https://github.com/KaiX-Jr/stanza">Browse source on GitHub</a>
+        </div>
+      </div>
+
+      <div class="hero-frame">
+        <img src="assets/hero-dark.png" alt="Stanza window running Vinyl Spin over Border glow with Liquid Glass top bar and Status Island open" />
+      </div>
+    </section>
+
+    <section id="showcase">
+      <div class="section-head">
+        <div>
+          <h2>35 visual styles, rendered live</h2>
+        </div>
+        <p class="section-sub">Press <kbd>T</kbd> to preview styles inside the app or press <kbd>S</kbd> to rotate automatically every 5 seconds.</p>
+      </div>
+
+      <div class="filter-tabs" role="group" aria-label="Filter style showcase">
+        <button class="tab-btn" type="button" data-filter="all" aria-pressed="true">Featured</button>
+        <button class="tab-btn" type="button" data-filter="os" aria-pressed="false">OS &amp; Messages</button>
+        <button class="tab-btn" type="button" data-filter="deck" aria-pressed="false">Analog &amp; Audio</button>
+        <button class="tab-btn" type="button" data-filter="type" aria-pressed="false">Kinetic Type</button>
+      </div>
+
+      <div class="showcase-grid" id="styleGrid">
+        <article class="card" data-group="os">
+          <img src="showcase/native-design.png" alt="Native Design Apple OS cards style" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">Native Design</div>
+            <div class="card-desc">Apple Maps pins, stacked Wallet confirm sheets, Pearl Cash cards with popping iMessage bubbles, and Sync pills cycling per line.</div>
+          </div>
+        </article>
+        <article class="card" data-group="os">
+          <img src="showcase/messages-thread.png" alt="Messages Thread conversation style" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">Messages Thread</div>
+            <div class="card-desc">Dark translucent iMessage thread with sculpted Bezier tails, typing dots, delivery receipt, and word-triggered Tapbacks.</div>
+          </div>
+        </article>
+        <article class="card" data-group="deck">
+          <img src="showcase/vinyl-spin.png" alt="Vinyl Spin rotating record deck style" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">Vinyl Spin</div>
+            <div class="card-desc">Rotating micro-groove platter displaying active album artwork in the center label alongside an articulated tonearm.</div>
+          </div>
+        </article>
+        <article class="card" data-group="deck">
+          <img src="showcase/cassette.png" alt="Cassette deck style" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">Cassette</div>
+            <div class="card-desc">Translucent tape shell with turning sprocket hubs, spool progress transfer, and a live tabular LCD time counter.</div>
+          </div>
+        </article>
+        <article class="card" data-group="deck">
+          <img src="showcase/audio-spectrum.png" alt="Audio Spectrum equalizer style" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">Audio Spectrum</div>
+            <div class="card-desc">36-bar symmetric desktop-audio equalizer driven via PipeWire/PulseAudio monitor capture without microphone access.</div>
+          </div>
+        </article>
+        <article class="card" data-group="deck">
+          <img src="showcase/polaroid.png" alt="Polaroid archival print style" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">Polaroid</div>
+            <div class="card-desc">Tilted archival print frame holding live cover artwork above word-highlighted caption lines.</div>
+          </div>
+        </article>
+        <article class="card" data-group="type">
+          <img src="showcase/karaoke-sweep.png" alt="Karaoke Sweep syllable fill style" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">Karaoke Sweep</div>
+            <div class="card-desc">Smooth left-to-right clipped syllable color sweep with subtle spring lift on active vocals.</div>
+          </div>
+        </article>
+        <article class="card" data-group="type">
+          <img src="showcase/kinetic-poster.png" alt="Kinetic Poster Swiss editorial style" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">Kinetic Poster</div>
+            <div class="card-desc">Swiss editorial 3-word stack with active beat emphasis, line progress rule, and tabular index.</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="sync">
+      <div class="section-head">
+        <h2>Engineered for real Linux audio sessions</h2>
+        <p class="section-sub">Works across Ubuntu, Arch Linux, Fedora, and Debian on Wayland and X11 compositors.</p>
+      </div>
+      <div class="engine-grid">
+        <div class="spec-box">
+          <h3>Word-level YRC &amp; explicit restoration</h3>
+          <p>Resolves millisecond word timings from NetEase YRC first, falls back to LRCLib synced lines with weighted interpolation, and restores censored words automatically when clean text is available.</p>
+        </div>
+        <div class="spec-box">
+          <h3>Drift-locked clock for stalled players</h3>
+          <p>Maintains a local monotonic anchor with a 350 ms resync threshold so players that freeze MPRIS position between seeks (such as <code>ytm-rs</code>) still animate smoothly at 60 fps.</p>
+        </div>
+        <div class="spec-box">
+          <h3>Interactive GPU shaders &amp; Border glow</h3>
+          <p>Switch between 15 backgrounds including <em>Border glow</em>, <em>Album glow</em>, wipeable <em>Rain glass</em>, Navier-Stokes <em>Fluid ink</em>, and click-ripple <em>Water caustics</em>.</p>
+        </div>
+        <div class="spec-box">
+          <h3>Per-song offsets &amp; 1600&times;900 PNG export</h3>
+          <p>Saves your chosen style, font, palette, and per-track timing nudges to <code>~/.config/stanza/settings.json</code>. Press <kbd>P</kbd> anytime to export a crisp PNG card to <code>~/Pictures/Stanza/</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="section-head">
+        <h2>Download &amp; shortcuts</h2>
+        <p class="section-sub">Single portable AppImage built for Linux x86_64 with GTK 4 and OpenGL 3.3+.</p>
+      </div>
+
+      <div class="install-box">
+        <div>
+          <h3 style="font-size: 16px; font-weight: 500; margin-bottom: 8px;">Run Stanza AppImage</h3>
+          <p style="font-size: 14px; color: var(--text-2); margin-bottom: 14px;">Download the latest release binary and checksum, verify, and launch directly with no build toolchain needed.</p>
+          <div class="actions">
+            <a class="btn-primary" href="https://github.com/KaiX-Jr/stanza/releases/tag/v0.2.0-alpha">v0.2.0-alpha Release</a>
+            <a class="btn-secondary" href="https://github.com/KaiX-Jr/stanza/releases/download/v0.2.0-alpha/SHA256SUMS.txt">SHA256SUMS</a>
+          </div>
+        </div>
+        <pre><code>chmod +x Stanza-0.2.0-x86_64.AppImage
+sha256sum -c SHA256SUMS.txt
+./Stanza-0.2.0-x86_64.AppImage</code></pre>
+      </div>
+
+      <div class="shortcuts">
+        <div class="shortcut-item"><span>Play / Pause</span><kbd>Space</kbd></div>
+        <div class="shortcut-item"><span>Styles gallery</span><kbd>T</kbd></div>
+        <div class="shortcut-item"><span>Synced transcript</span><kbd>L</kbd></div>
+        <div class="shortcut-item"><span>Auto-shuffle styles</span><kbd>S</kbd></div>
+        <div class="shortcut-item"><span>Copy active line</span><kbd>C</kbd></div>
+        <div class="shortcut-item"><span>Export PNG card</span><kbd>P</kbd></div>
+        <div class="shortcut-item"><span>Nudge sync &plusmn;1s</span><span><kbd>[</kbd> <kbd>]</kbd></span></div>
+        <div class="shortcut-item"><span>Reset song offset</span><kbd>0</kbd></div>
+        <div class="shortcut-item"><span>Fullscreen stage</span><kbd>F11</kbd></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>Stanza &middot; MIT License</span>
+    <span>
+      <a href="https://github.com/KaiX-Jr/stanza">Repository</a> &middot;
+      <a href="https://github.com/KaiX-Jr/stanza/releases">Releases</a>
+    </span>
+  </footer>
+
+  <script>
+    const buttons = document.querySelectorAll('.tab-btn');
+    const cards = document.querySelectorAll('#styleGrid .card');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        buttons.forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        cards.forEach(card => {
+          card.style.display = (filter === 'all' || card.dataset.group === filter) ? 'flex' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

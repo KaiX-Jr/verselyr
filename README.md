@@ -16,6 +16,8 @@
 </p>
 
 <p>
+  <a href="https://kaix-jr.github.io/stanza/"><strong>Website</strong></a>
+  &nbsp;&middot;&nbsp;
   <a href="https://github.com/KaiX-Jr/stanza/releases/download/v0.2.0-alpha/Stanza-0.2.0-x86_64.AppImage"><strong>Download AppImage (5.4 MB)</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="#showcase">Showcase</a>
@@ -39,7 +41,7 @@
 
 <br />
 
-Stanza attaches to any **MPRIS2** session on your Linux desktop (**Spotify**, **YouTube Music / `ytm-rs`**, **MPD**, **VLC**, **Firefox**, **Chromium**), resolves millisecond word timestamps and cover artwork automatically, and renders 35 kinetic typography and analog deck styles at display refresh rate.
+Stanza is a native Linux lyrics app built with Rust, GTK 4, and OpenGL 3.3 Core for Ubuntu, Arch Linux, Fedora, and Debian (Wayland and X11). It attaches to any **MPRIS2** session (**Spotify**, **YouTube Music / `ytm-rs`**, **MPD**, **VLC**, **Firefox**, **Chromium**), resolves millisecond word timestamps and cover artwork automatically, and renders 35 kinetic typography and analog deck styles at display refresh rate.
 
 > [!TIP]
 > No music player running right now? Launch the AppImage and enable **Demo track** under **Aesthetics**, or press <kbd>T</kbd> to audition all 35 styles live against the bundled preview track.
