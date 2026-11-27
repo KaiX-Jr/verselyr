@@ -99,7 +99,7 @@ fn artwork_http_client() -> &'static Client {
     static ARTWORK_CLIENT: OnceLock<Client> = OnceLock::new();
     ARTWORK_CLIENT.get_or_init(|| {
         Client::builder()
-            .user_agent("Mozilla/5.0 (X11; Linux x86_64) Stanza/0.1")
+            .user_agent("Mozilla/5.0 (X11; Linux x86_64) Verselyr/0.1")
             .redirect(Policy::none())
             .timeout(Duration::from_secs(8))
             .build()
@@ -397,7 +397,7 @@ pub async fn fetch_apple_music_artwork_url(
 }
 
 /// Query Spotify servers (upgraded `scdn.co` / `spotifycdn.com` CDN URL, `open.spotify.com/oembed`,
-/// or Spotify Web API search when `STANZA_SPOTIFY_CLIENT_ID` + `STANZA_SPOTIFY_CLIENT_SECRET` are set).
+/// or Spotify Web API search when `VERSELYR_SPOTIFY_CLIENT_ID` + `VERSELYR_SPOTIFY_CLIENT_SECRET` are set).
 pub async fn fetch_spotify_artwork_url(client: &Client, req: &ArtworkLookup) -> Option<String> {
     if let Some(mpris_url) = req.mpris_art_url.as_deref() {
         if mpris_url.contains("scdn.co/") || mpris_url.contains("spotifycdn.com/") {
@@ -469,10 +469,10 @@ pub async fn fetch_spotify_artwork_url(client: &Client, req: &ArtworkLookup) -> 
 }
 
 fn spotify_credentials() -> Option<(String, String)> {
-    let id = std::env::var("STANZA_SPOTIFY_CLIENT_ID")
+    let id = std::env::var("VERSELYR_SPOTIFY_CLIENT_ID")
         .or_else(|_| std::env::var("SPOTIFY_CLIENT_ID"))
         .ok()?;
-    let secret = std::env::var("STANZA_SPOTIFY_CLIENT_SECRET")
+    let secret = std::env::var("VERSELYR_SPOTIFY_CLIENT_SECRET")
         .or_else(|_| std::env::var("SPOTIFY_CLIENT_SECRET"))
         .ok()?;
     (!id.trim().is_empty() && !secret.trim().is_empty()).then_some((id, secret))
@@ -873,6 +873,6 @@ mod tests {
         assert!(!is_safe_local_art_path(Path::new("/etc/passwd")));
         assert!(!is_safe_local_art_path(Path::new("/proc/self/environ")));
         assert!(!is_safe_local_art_path(Path::new("/home/user/.ssh/id_rsa")));
-        assert!(is_safe_local_art_path(Path::new("/tmp/stanza-cover.jpg")));
+        assert!(is_safe_local_art_path(Path::new("/tmp/verselyr-cover.jpg")));
     }
 }

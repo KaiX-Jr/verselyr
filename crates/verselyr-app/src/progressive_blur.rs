@@ -18,7 +18,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for ProgressiveBlurBox {
-        const NAME: &'static str = "StanzaProgressiveBlurBox";
+        const NAME: &'static str = "VerselyrProgressiveBlurBox";
         type Type = super::ProgressiveBlurBox;
         type ParentType = Widget;
 

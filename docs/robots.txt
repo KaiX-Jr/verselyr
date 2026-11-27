@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kaix-jr.github.io/stanza/sitemap.xml
+Sitemap: https://kaix-jr.github.io/verselyr/sitemap.xml
+

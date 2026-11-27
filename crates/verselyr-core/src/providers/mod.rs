@@ -49,7 +49,7 @@ pub struct LyricsResolver {
 impl LyricsResolver {
     pub fn new(cache: Option<LyricCache>) -> Self {
         let client = Client::builder()
-            .user_agent("Mozilla/5.0 (X11; Linux x86_64) Stanza/0.1")
+            .user_agent("Mozilla/5.0 (X11; Linux x86_64) Verselyr/0.1")
             .timeout(std::time::Duration::from_secs(8))
             .build()
             .unwrap_or_else(|_| Client::new());

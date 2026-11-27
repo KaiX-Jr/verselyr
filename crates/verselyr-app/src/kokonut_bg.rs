@@ -1,8 +1,8 @@
 use std::f32::consts::TAU;
 
 use glow::HasContext;
-use stanza_core::model::LyricPalette;
-use stanza_core::palette::ArtworkData;
+use verselyr_core::model::LyricPalette;
+use verselyr_core::palette::ArtworkData;
 
 use crate::styles::BackgroundPreset;
 

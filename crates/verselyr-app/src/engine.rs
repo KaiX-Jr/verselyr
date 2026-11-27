@@ -5,16 +5,16 @@ use std::time::{Duration, Instant};
 use serde::Deserialize;
 use tokio::sync::mpsc;
 
-use stanza_core::cache::LyricCache;
-use stanza_core::clock::PlaybackClock;
-use stanza_core::model::{
+use verselyr_core::cache::LyricCache;
+use verselyr_core::clock::PlaybackClock;
+use verselyr_core::model::{
     LyricLine, LyricPalette, LyricSource, LyricTrack, PlaybackStatus, PlayerChecklist, RgbColor,
     TimingMode,
 };
-use stanza_core::mpris::MprisMonitor;
-use stanza_core::palette::{resolve_artwork_data, ArtworkData, ArtworkLookup};
-use stanza_core::providers::{LookupRequest, LyricsResolver};
-use stanza_core::visuals::WordVisualResolver;
+use verselyr_core::mpris::MprisMonitor;
+use verselyr_core::palette::{resolve_artwork_data, ArtworkData, ArtworkLookup};
+use verselyr_core::providers::{LookupRequest, LyricsResolver};
+use verselyr_core::visuals::WordVisualResolver;
 
 use crate::ambient::{monitor_audio, AmbientSettings};
 use crate::preferences::UserPreferences;

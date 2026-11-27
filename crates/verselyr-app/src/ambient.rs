@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use gtk4::cairo;
 use gtk4::prelude::*;
 use gtk4::{Box as GtkBox, DrawingArea, Expander, Orientation, Scale, Switch};
-use stanza_core::model::RgbColor;
+use verselyr_core::model::RgbColor;
 use tokio::io::AsyncReadExt;
 use tokio::process::Command;
 
@@ -351,7 +351,7 @@ async fn capture_output(state: &Mutex<AppState>, check: &mut tokio::time::Interv
             "--channels=1",
             "--latency-msec=40",
             "--process-time-msec=20",
-            "--client-name=Stanza",
+            "--client-name=Verselyr",
             "--stream-name=Ambient Light",
             "--property=node.dont-fallback=true",
             "--property=node.dont-reconnect=true",

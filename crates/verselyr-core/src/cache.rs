@@ -28,7 +28,7 @@ pub struct LyricCache {
 
 impl LyricCache {
     pub fn open_default() -> Option<Self> {
-        let dirs = ProjectDirs::from("xyz", "stanza", "stanza")?;
+        let dirs = ProjectDirs::from("xyz", "verselyr", "verselyr")?;
         let dir = dirs.cache_dir().join("lyrics");
         fs::create_dir_all(&dir).ok()?;
         Some(Self { dir })
@@ -145,7 +145,7 @@ mod tests {
 
     #[test]
     fn negative_miss_cache_hits_and_clears_consistently() {
-        let dir = std::env::temp_dir().join(format!("stanza-cache-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("verselyr-cache-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let cache = LyricCache::with_dir(dir.clone()).expect("temp cache dir");
 

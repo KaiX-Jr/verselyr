@@ -32,7 +32,7 @@ mod imp {
 
     #[glib::object_subclass]
     impl ObjectSubclass for CrispLabel {
-        const NAME: &'static str = "StanzaCrispLabel";
+        const NAME: &'static str = "VerselyrCrispLabel";
         type Type = super::CrispLabel;
         type ParentType = Widget;
 

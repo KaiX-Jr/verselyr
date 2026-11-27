@@ -1,9 +1,9 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/stanza-core",
-    "crates/stanza-cli",
-    "crates/stanza-app",
+    "crates/verselyr-core",
+    "crates/verselyr-cli",
+    "crates/verselyr-app",
 ]
 
 [workspace.package]

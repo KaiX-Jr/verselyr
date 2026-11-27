@@ -1,11 +1,11 @@
 [package]
-name = "stanza-cli"
+name = "verselyr-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
-stanza-core = { path = "../stanza-core" }
+verselyr-core = { path = "../verselyr-core" }
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true

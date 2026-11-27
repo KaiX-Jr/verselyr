@@ -1,15 +1,15 @@
 [package]
-name = "stanza-app"
+name = "verselyr-app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "stanza"
+name = "verselyr"
 path = "src/main.rs"
 
 [dependencies]
-stanza-core = { path = "../stanza-core" }
+verselyr-core = { path = "../verselyr-core" }
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true

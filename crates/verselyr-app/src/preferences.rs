@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use directories::ProjectDirs;
-use stanza_core::model::LyricPalette;
+use verselyr_core::model::LyricPalette;
 use serde::{Deserialize, Serialize};
 
 use crate::ambient::AmbientSettings;
@@ -55,7 +55,7 @@ impl Default for UserPreferences {
 
 impl UserPreferences {
     pub fn config_path() -> Option<PathBuf> {
-        ProjectDirs::from("xyz", "stanza", "Stanza")
+        ProjectDirs::from("xyz", "verselyr", "Verselyr")
             .map(|dirs| dirs.config_dir().join("settings.json"))
     }
 

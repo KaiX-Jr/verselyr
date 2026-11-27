@@ -13,11 +13,11 @@
 - **Border Glow Shader (`Border glow`) & Verci OS Cards (`Native Design` + `Messages Thread`)**:
   - Rotating squircle perimeter glow reacting to beat and word transients.
   - Cycling Apple OS widgets (`Maps`, `Wallet`, `Cash + iMessage bubble`, `Music/Heart` pill) alongside standalone frosted `Messages Thread`.
-- **Persistent Settings & Per-Song Timing Offsets (`~/.config/stanza/settings.json`)**:
+- **Persistent Settings & Per-Song Timing Offsets (`~/.config/verselyr/settings.json`)**:
   - Remembers style, shuffle mode, font, background, text scale, ink palette, ambient settings, window geometry, and per-track manual nudge offsets.
 - **Interactive Status Island Transport, Timeline & Sharing**:
   - Click-to-seek progress bar with live `MM:SS / MM:SS` tabular timecodes, `Prev` / `Play-Pause` / `Next` controls, fine `±0.25s` & `±1.0s` nudge controls.
-  - Instant clipboard copy (`C`) and `1600×900` high-DPI PNG card export (`P` -> `~/Pictures/Stanza/`).
+  - Instant clipboard copy (`C`) and `1600×900` high-DPI PNG card export (`P` -> `~/Pictures/Verselyr/`).
 - **Rendering Reliability**:
   - Switched Chrome & card UI labels to direct Cairo/Pango rendering (`CrispLabel`) eliminating Wayland GL glyph dropouts.
 

@@ -2,23 +2,23 @@
 
 <br />
 
-<img src="packaging/appimage/stanza.svg" width="68" height="68" alt="Stanza" />
+<img src="packaging/appimage/verselyr.svg" width="68" height="68" alt="Verselyr" />
 
-<h1>Stanza</h1>
+<h1>Verselyr</h1>
 
 <p>Real-time, word-by-word kinetic lyrics visualizer for Linux desktops</p>
 
 <p>
-  <a href="https://github.com/KaiX-Jr/stanza/releases/tag/v0.2.0-alpha"><img src="docs/assets/badge-release.svg" alt="v0.2.0-alpha release" /></a>
+  <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha"><img src="docs/assets/badge-release.svg" alt="v0.2.0-alpha release" /></a>
   <img src="docs/assets/badge-platform.svg" alt="Linux x86_64" />
   <img src="docs/assets/badge-stack.svg" alt="Rust · GTK 4 · OpenGL 3.3" />
   <a href="LICENSE"><img src="docs/assets/badge-license.svg" alt="MIT License" /></a>
 </p>
 
 <p>
-  <a href="https://kaix-jr.github.io/stanza/"><strong>Website</strong></a>
+  <a href="https://kaix-jr.github.io/verselyr/"><strong>Website</strong></a>
   &nbsp;&middot;&nbsp;
-  <a href="https://github.com/KaiX-Jr/stanza/releases/download/v0.2.0-alpha/Stanza-0.2.0-x86_64.AppImage"><strong>Download AppImage (5.4 MB)</strong></a>
+  <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage"><strong>Download AppImage (5.4 MB)</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="#showcase">Showcase</a>
   &nbsp;&middot;&nbsp;
@@ -34,14 +34,14 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.png" />
-  <img src="docs/assets/hero-dark.png" alt="Stanza desktop window running Vinyl Spin over Border glow with Liquid Glass top bar and Status Island open" width="100%" />
+  <img src="docs/assets/hero-dark.png" alt="Verselyr desktop window running Vinyl Spin over Border glow with Liquid Glass top bar and Status Island open" width="100%" />
 </picture>
 
 </div>
 
 <br />
 
-Stanza is a native Linux lyrics app built with Rust, GTK 4, and OpenGL 3.3 Core for Ubuntu, Arch Linux, Fedora, and Debian (Wayland and X11). It attaches to any **MPRIS2** session (**Spotify**, **YouTube Music / `ytm-rs`**, **MPD**, **VLC**, **Firefox**, **Chromium**), resolves millisecond word timestamps and cover artwork automatically, and renders 35 kinetic typography and analog deck styles at display refresh rate.
+Verselyr is a native Linux lyrics app built with Rust, GTK 4, and OpenGL 3.3 Core for Ubuntu, Arch Linux, Fedora, and Debian (Wayland and X11). It attaches to any **MPRIS2** session (**Spotify**, **YouTube Music / `ytm-rs`**, **MPD**, **VLC**, **Firefox**, **Chromium**), resolves millisecond word timestamps and cover artwork automatically, and renders 35 kinetic typography and analog deck styles at display refresh rate.
 
 > [!TIP]
 > No music player running right now? Launch the AppImage and enable **Demo track** under **Aesthetics**, or press <kbd>T</kbd> to audition all 35 styles live against the bundled preview track.
@@ -132,7 +132,7 @@ flowchart LR
 ```
 
 - **Syllable timing with smart fallback:** Fetches NetEase YRC millisecond word arrays first; when unavailable, falls back to LRCLib synced LRC with length-weighted word timing interpolation and automatically uncensors masked tokens (`b***`, `****in'`) from clean reference lines.
-- **Frozen-player position recovery:** Players like `ytm-rs` often report stale `Position` values between seeks; Stanza keeps advancing smoothly from its monotonic anchor whenever player samples stall.
+- **Frozen-player position recovery:** Players like `ytm-rs` often report stale `Position` values between seeks; Verselyr keeps advancing smoothly from its monotonic anchor whenever player samples stall.
 - **Monitor-only audio reactivity:** Reads desktop audio output directly from `@DEFAULT_MONITOR@` (`parec`) so *Audio Spectrum*, *Border glow*, and album shaders respond to kick/vocal dynamics without opening your microphone.
 - **Automatic palette & afterglow:** Runs k-means extraction over upgraded cover artwork to pick readable `text`, `highlight`, and `secondary` ink colors, applying a subtle 2-second highlight afterglow across sung words.
 - **Wayland glyph & progressive glass reliability:** Renders chrome labels through custom `CrispLabel` Cairo nodes (preventing Wayland GL atlas glyph drops) and pairs auto-hiding Liquid Glass capsules with a 2-band progressive top blur (`ProgressiveBlurBox`).
@@ -161,8 +161,8 @@ Press <kbd>T</kbd> to open the live visual drawer or <kbd>S</kbd> to enable **Au
 Click the top-right **Status Island** pill to expand full playback and export controls:
 
 - **Scrubbable timeline & transport:** Click anywhere along the progress bar to seek (`MPRIS2 SetPosition` / `Seek`), or trigger `Previous`, `Play / Pause`, and `Next`.
-- **Per-song timing memory:** Fine-tune lyrics sync in `±0.25 s` or `±1.0 s` steps (`-10 s` to `+10 s`); each song's offset persists automatically in `~/.config/stanza/settings.json`.
-- **One-key PNG card & quote export:** Copy the current lyric line with artist/title credit (<kbd>C</kbd>) or export a `1600x900` PNG card (<kbd>P</kbd>) straight to `~/Pictures/Stanza/`.
+- **Per-song timing memory:** Fine-tune lyrics sync in `±0.25 s` or `±1.0 s` steps (`-10 s` to `+10 s`); each song's offset persists automatically in `~/.config/verselyr/settings.json`.
+- **One-key PNG card & quote export:** Copy the current lyric line with artist/title credit (<kbd>C</kbd>) or export a `1600x900` PNG card (<kbd>P</kbd>) straight to `~/Pictures/Verselyr/`.
 
 <a id="keyboard-controls"></a>
 
@@ -176,38 +176,38 @@ Click the top-right **Status Island** pill to expand full playback and export co
 | <kbd>L</kbd> | Toggle scrollable Synced Transcript (click any word to seek) |
 | <kbd>S</kbd> | Toggle automatic Style Shuffle |
 | <kbd>C</kbd> | Copy active lyric line and track credit to clipboard |
-| <kbd>P</kbd> | Export `1600x900` PNG card to `~/Pictures/Stanza/` |
+| <kbd>P</kbd> | Export `1600x900` PNG card to `~/Pictures/Verselyr/` |
 | <kbd>R</kbd> | Force refresh lyrics from NetEase / LRCLib |
 | <kbd>[</kbd> / <kbd>]</kbd> / <kbd>0</kbd> | Nudge lyric timing `-1.0 s` / `+1.0 s` / reset offset |
 | <kbd>F</kbd> / <kbd>F11</kbd> / <kbd>Esc</kbd> | Toggle or exit pure lyrics fullscreen |
 
 ## Quick start (Linux x86_64)
 
-Download `Stanza-0.2.0-x86_64.AppImage` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/KaiX-Jr/stanza/releases/tag/v0.2.0-alpha):
+Download `Verselyr-0.2.0-x86_64.AppImage` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha):
 
 ```bash
-chmod +x Stanza-0.2.0-x86_64.AppImage
+chmod +x Verselyr-0.2.0-x86_64.AppImage
 sha256sum -c SHA256SUMS.txt
-./Stanza-0.2.0-x86_64.AppImage
+./Verselyr-0.2.0-x86_64.AppImage
 ```
 
 > [!NOTE]
-> Requires a Linux desktop with GTK 4, OpenGL 3.3+, and D-Bus MPRIS2 (optional `parec` / PipeWire-Pulse for live audio reactivity). Double-clicking the AppImage integrates smoothly into app launchers alongside [`packaging/appimage/stanza.desktop`](packaging/appimage/stanza.desktop).
+> Requires a Linux desktop with GTK 4, OpenGL 3.3+, and D-Bus MPRIS2 (optional `parec` / PipeWire-Pulse for live audio reactivity). Double-clicking the AppImage integrates smoothly into app launchers alongside [`packaging/appimage/verselyr.desktop`](packaging/appimage/verselyr.desktop).
 
 ## Project layout
 
 ```text
 crates/
-├── stanza-core/   # MPRIS2 watcher, drift-locked clock, NetEase YRC + LRCLib, artwork & palette cache
-├── stanza-app/    # GTK 4 window, OpenGL 3.3 core & physics shaders, Cairo/Pango renderers, Status Island
-└── stanza-cli/    # Standalone terminal diagnostics and lyric lookup utility
+├── verselyr-core/   # MPRIS2 watcher, drift-locked clock, NetEase YRC + LRCLib, artwork & palette cache
+├── verselyr-app/    # GTK 4 window, OpenGL 3.3 core & physics shaders, Cairo/Pango renderers, Status Island
+└── verselyr-cli/    # Standalone terminal diagnostics and lyric lookup utility
 ```
 
 | Local Path | Purpose |
 | --- | --- |
-| `~/.config/stanza/settings.json` | Saved style, font, shader preset, ink palette, window size & per-song offsets |
-| `~/.cache/stanza/lyrics/` | Offline cached YRC / LRC track payloads |
-| `~/Pictures/Stanza/` | Exported `1600x900` PNG lyric cards (<kbd>P</kbd>) |
+| `~/.config/verselyr/settings.json` | Saved style, font, shader preset, ink palette, window size & per-song offsets |
+| `~/.cache/verselyr/lyrics/` | Offline cached YRC / LRC track payloads |
+| `~/Pictures/Verselyr/` | Exported `1600x900` PNG lyric cards (<kbd>P</kbd>) |
 
 ## License
 
