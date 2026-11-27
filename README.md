@@ -1,21 +1,27 @@
-# Verselyr
+<h1>
+  <a href="https://kaix-jr.github.io/verselyr/"><img src="packaging/appimage/verselyr.svg" width="36" height="36" align="right" alt="Verselyr website" /></a>
+  Verselyr
+</h1>
 
-**Word-by-word lyrics for Linux.** Verselyr follows the song playing in Spotify, YouTube Music, MPD, or another MPRIS player.
+Word-by-word lyrics for Linux. Verselyr follows the song playing in Spotify, YouTube Music, MPD, or any player that exposes MPRIS.
 
-**[Download AppImage][appimage]** for Linux x86_64 · [Setup](#quick-start) · [Visual styles](#showcase) · [Website](https://kaix-jr.github.io/verselyr/)
+**[Download AppImage][appimage]** &nbsp; [See the styles](#showcase)
 
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="docs/showcase/kinetic-poster-demo.webp" />
-  <img src="docs/showcase/kinetic-poster-demo-still.webp" width="100%" alt="Verselyr's Kinetic Poster style highlights words from the demo track against the Wave Cyan background." />
+  <img src="docs/showcase/kinetic-poster-demo-still.webp" width="100%" alt="Kinetic Poster places three words across a dark stage and highlights the current word in pink" />
 </picture>
 
+<sub>“Midnight Signals” in Kinetic Poster, using the built-in demo track</sub>
+
 [appimage]: https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage
+[checksum]: https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/SHA256SUMS.txt
 
 <a id="quick-start"></a>
 
 ## Quick start (Linux x86_64)
 
-Download `Verselyr-0.2.0-x86_64.AppImage` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha). In the download folder:
+Save the [AppImage][appimage] and its [checksum file][checksum] in the same folder, then run:
 
 ```bash
 app=Verselyr-0.2.0-x86_64.AppImage
@@ -24,22 +30,29 @@ sha256sum -c SHA256SUMS.txt &&
   "./$app"
 ```
 
-Open Verselyr while a track is playing. Spotify, YouTube Music (`ytm-rs`), MPD, VLC, Firefox, and Chromium work when they expose a D-Bus MPRIS2 session.
+Play a song in your player, then open Verselyr. To try it on its own, turn on **Demo track** under **Aesthetics**.
 
-No player running? Turn on **Demo track** under **Aesthetics**.
+<details>
+<summary>Player compatibility and requirements</summary>
 
-Verselyr runs on Wayland and X11 with GTK 4 and OpenGL 3.3+. Audio-reactive styles use `parec` with PipeWire-Pulse or PulseAudio.
+Verselyr reads D-Bus MPRIS2 sessions from Spotify, YouTube Music (`ytm-rs`), MPD, VLC, Firefox, and Chromium. It needs GTK 4 and OpenGL 3.3+ on Wayland or X11. Audio-reactive styles use `parec` with PipeWire-Pulse or PulseAudio.
+
+See the [v0.2.0-alpha release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha).
+
+</details>
 
 <a id="showcase"></a>
 
 ## Visual showcase
 
-Press <kbd>T</kbd> to switch among [35 styles](#styles) while the track plays. Here’s the same demo in Vinyl Spin and Messages Thread.
+Press <kbd>T</kbd> to switch among [35 styles](#styles) while the song plays.
 
 <p>
-  <a href="docs/showcase/vinyl-spin-live.webp"><img src="docs/showcase/vinyl-spin-live.webp" width="49%" alt="Vinyl Spin: a record turns beside the current lyric." /></a>
-  <a href="docs/showcase/messages-thread-live.webp"><img src="docs/showcase/messages-thread-live.webp" width="49%" alt="Messages Thread: successive lyric lines appear as chat bubbles." /></a>
+  <img src="docs/showcase/vinyl-spin-live.webp" width="49%" alt="Vinyl Spin: a record turns beside the current lyric" />
+  <img src="docs/showcase/messages-thread-live.webp" width="49%" alt="Messages Thread: successive lyric lines appear as chat bubbles" />
 </p>
+
+<sub>The same song in Vinyl Spin (left) and Messages Thread (right)</sub>
 
 <details>
 <summary>Desktop controls and more screenshots</summary>
@@ -52,7 +65,7 @@ Press <kbd>T</kbd> to switch among [35 styles](#styles) while the track plays. H
 
 - **Decks and audio:** [Cassette](docs/showcase/cassette.png), [Polaroid](docs/showcase/polaroid.png), [Audio Spectrum](docs/showcase/audio-spectrum.png)
 - **Typography:** [Karaoke Sweep](docs/showcase/karaoke-sweep.png), [Visual](docs/showcase/visual.png), [Codestyle](docs/showcase/codestyle.png)
-- **Scenes:** [Constellation](docs/showcase/constellation.png), [Native Design](docs/showcase/native-design.png)
+- **Scenes and interfaces:** [Constellation](docs/showcase/constellation.png), [Native Design](docs/showcase/native-design.png)
 
 </details>
 
@@ -73,7 +86,7 @@ flowchart LR
 
 - **Syllable timing with smart fallback:** Fetches NetEase YRC millisecond word arrays first; when unavailable, falls back to LRCLib synced LRC with length-weighted word timing interpolation and automatically uncensors masked tokens (`b***`, `****in'`) from clean reference lines.
 - **Frozen-player position recovery:** Players like `ytm-rs` often report stale `Position` values between seeks; Verselyr keeps advancing smoothly from its monotonic anchor whenever player samples stall.
-- **Monitor-only audio reactivity:** Reads desktop audio output directly from `@DEFAULT_MONITOR@` (`parec`) so *Audio Spectrum*, *Border glow*, and album shaders respond to kick/vocal dynamics without opening your microphone.
+- **Monitor-only audio reactivity:** Reads desktop audio output directly from `@DEFAULT_MONITOR@` (`parec`) so Audio Spectrum, Border glow, and album shaders respond to kick/vocal dynamics without opening your microphone.
 - **Automatic palette & afterglow:** Runs k-means extraction over upgraded cover artwork to pick readable `text`, `highlight`, and `secondary` ink colors, applying a subtle 2-second highlight afterglow across sung words.
 - **Wayland glyph & progressive glass reliability:** Renders chrome labels through custom `CrispLabel` Cairo nodes (preventing Wayland GL atlas glyph drops) and pairs auto-hiding Liquid Glass capsules with a 2-band progressive top blur (`ProgressiveBlurBox`).
 
