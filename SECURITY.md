@@ -42,4 +42,10 @@ gitleaks git --redact=100 --log-opts="--all" .
 
 Keep even redacted findings private: filenames, commit metadata and context may still identify a person.
 
+## Reviewed historical false positive
+
+One historical `generic-api-key` finding in a removed Hyperframes check-cache JSON file is a SHA-256 cache fingerprint, not an authentication credential. The [upstream cache implementation](https://github.com/heygen-com/hyperframes/blob/d8885713c3dc03836eaa879b491553cab6eb67a6/packages/cli/src/utils/checkCache.ts) computes the fingerprint with SHA-256 and saves it as the JSON field `key` alongside the timestamp and check report. The historical record has that structure and a 64-character hexadecimal key.
+
+Only the exact historical finding fingerprint is listed in [`.gitleaksignore`](.gitleaksignore). The generic API-key rule and all other secret rules remain enabled. Do not add exceptions without reviewing the underlying value and provenance.
+
 The MIT license remains unchanged. This policy does not modify its permissions.
