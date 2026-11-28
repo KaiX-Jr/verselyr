@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root { --ground: #090a0d; --ink: #f5f6f8; --accent: #FB6E90; --amber: #E88B5A; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #reveal {
+        position: relative;
+        width: 1920px; height: 1080px;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        font-family: 'Inter', sans-serif;
+        background: var(--ground);
+        overflow: hidden;
+      }
+      /* Blurred hero behind, darkened significantly */
+      #bg-blurred {
+        position: absolute;
+        top: 0; left: 0;
+        width: 1920px; height: 1080px;
+        object-fit: cover;
+        filter: blur(32px) brightness(0.18);
+        transform: scale(1.08);
+      }
+      /* Name title */
+      #name-wrap {
+        position: relative;
+        display: flex; align-items: baseline; gap: 20px;
+        z-index: 2;
+      }
+      .word {
+        font-size: 110px;
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+        opacity: 0;
+        display: inline-block;
+      }
+      .word.accent { color: var(--accent); }
+      /* Subtitle */
+      #subtitle {
+        position: relative;
+        z-index: 2;
+        margin-top: 24px;
+        font-size: 32px;
+        font-weight: 400;
+        letter-spacing: 0.08em;
+        color: rgba(245,246,248,0.55);
+        opacity: 0;
+        text-transform: uppercase;
+      }
+      /* Accent underline rule */
+      #rule {
+        position: relative;
+        z-index: 2;
+        margin-top: 32px;
+        width: 0;
+        height: 3px;
+        background: var(--accent);
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="reveal" data-composition-id="reveal" data-start="5.5" data-duration="3.5" data-width="1920" data-height="1080">
+      <img id="bg-blurred" src="../assets/screenshots/hero-dark.png" alt="" />
+      <div id="name-wrap">
+        <!-- "Verse" in ink, "lyr" in accent -->
+        <span class="word clip" id="w1" data-start="5.5" data-duration="3.5" data-track-index="0">Verse</span><span class="word accent clip" id="w2" data-start="5.5" data-duration="3.5" data-track-index="1">lyr</span>
+      </div>
+      <div id="subtitle" class="clip" data-start="5.5" data-duration="3.5" data-track-index="2">Lyrics visualizer for Linux</div>
+      <div id="rule" class="clip" data-start="5.5" data-duration="3.5" data-track-index="3"></div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Offset: this scene starts at global t=5.5; local t=0 means global 5.5
+      // "Verse" blurs in
+      tl.fromTo("#w1",
+        { opacity: 0, filter: "blur(24px)", y: 30 },
+        { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.55, ease: "power4.out" },
+        0
+      );
+      // "lyr" slightly staggered
+      tl.fromTo("#w2",
+        { opacity: 0, filter: "blur(24px)", y: 30 },
+        { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.55, ease: "power4.out" },
+        0.07
+      );
+      // Rule wipes in
+      tl.fromTo("#rule",
+        { width: 0 },
+        { width: 320, duration: 0.5, ease: "power2.out" },
+        0.3
+      );
+      // Subtitle fades
+      tl.fromTo("#subtitle",
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" },
+        0.45
+      );
+
+      window.__timelines["reveal"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
+

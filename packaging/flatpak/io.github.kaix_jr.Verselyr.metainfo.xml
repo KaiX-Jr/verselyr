@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.kaix_jr.Verselyr</id>
+  <name>Verselyr</name>
+  <summary>Real-time word-by-word kinetic lyrics visualizer for Linux</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.kaix_jr">
+    <name>Swapnoneel Mondal (KaiX-Jr)</name>
+  </developer>
+  <url type="homepage">https://kaix-jr.github.io/verselyr/</url>
+  <url type="bugtracker">https://github.com/KaiX-Jr/verselyr/issues</url>
+  <url type="vcs-browser">https://github.com/KaiX-Jr/verselyr</url>
+  <launchable type="desktop-id">io.github.kaix_jr.Verselyr.desktop</launchable>
+  <content_rating type="oars-1.1" />
+  <description>
+    <p>
+      Verselyr follows the song playing in Spotify, YouTube Music, MPD, VLC, Firefox,
+      or any MPRIS2-compatible media player and renders synchronized word-by-word lyrics
+      with GTK 4 and OpenGL 3.3 Core shaders.
+    </p>
+    <ul>
+      <li>35 visual lyric styles including Vinyl Spin, Cassette, Polaroid, Karaoke Sweep, and Kinetic Poster</li>
+      <li>15 interactive and audio-reactive OpenGL shaders</li>
+      <li>Syllable-level NetEase YRC and interpolated LRCLib lyric resolution, plus local .lrc import</li>
+      <li>Automatic album-art palette extraction, per-song timing nudge, and PNG card export</li>
+    </ul>
+  </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Verselyr in Vinyl Spin style with playback and timing controls</caption>
+      <image>https://kaix-jr.github.io/verselyr/assets/hero-dark.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Kinetic Poster style highlighting the active word</caption>
+      <image>https://kaix-jr.github.io/verselyr/showcase/kinetic-poster.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Messages Thread style</caption>
+      <image>https://kaix-jr.github.io/verselyr/showcase/messages-thread.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.2.1-alpha" date="2026-11-28">
+      <description>
+        <p>Multi-distro Linux packages (.deb, .rpm, AppImage, .tar.gz), responsive lyric/artwork lookups, local .lrc import, pinned player selection, and idle redraw throttling.</p>
+      </description>
+    </release>
+    <release version="0.2.0-alpha" date="2026-11-27">
+      <description>
+        <p>Initial public alpha with 35 lyric styles, 15 shaders, and album palette extraction.</p>
+      </description>
+    </release>
+  </releases>
+</component>

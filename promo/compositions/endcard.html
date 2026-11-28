@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root { --ground: #090a0d; --ink: #f5f6f8; --accent: #FB6E90; --amber: #E88B5A; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #endcard {
+        position: relative;
+        width: 1920px; height: 1080px;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        font-family: 'Inter', sans-serif;
+        background: var(--ground);
+        gap: 0;
+        overflow: hidden;
+      }
+      /* Subtle ambient glow — ALLOWED: single color brand glow, not purple orb */
+      #glow {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 900px; height: 480px;
+        background: radial-gradient(ellipse at center, rgba(251,110,144,0.08) 0%, transparent 70%);
+        pointer-events: none;
+      }
+      /* Logo area: SVG favicon + wordmark */
+      #logo-wrap {
+        position: relative;
+        display: flex; align-items: center; gap: 24px;
+        margin-bottom: 36px;
+        opacity: 0;
+      }
+      #logo-icon {
+        width: 72px; height: 72px;
+      }
+      #logo-wordmark {
+        font-size: 72px;
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+      }
+      #logo-wordmark .acc { color: var(--accent); }
+      /* Tagline */
+      #end-tagline {
+        font-size: 30px;
+        font-weight: 400;
+        color: rgba(245,246,248,0.5);
+        letter-spacing: 0.04em;
+        margin-bottom: 48px;
+        opacity: 0;
+      }
+      /* URL pill */
+      #url-pill {
+        display: flex; align-items: center; justify-content: center;
+        padding: 18px 52px;
+        border-radius: 100px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        margin-bottom: 28px;
+        opacity: 0;
+        transform: scale(0.9);
+        box-shadow: 0 8px 48px rgba(251,110,144,0.38);
+      }
+      /* Download CTA */
+      #cta-wrap {
+        display: flex; align-items: center; gap: 16px;
+        opacity: 0;
+      }
+      #cta-label {
+        font-size: 24px;
+        font-weight: 400;
+        color: rgba(245,246,248,0.42);
+        letter-spacing: 0.04em;
+      }
+      #cta-pill {
+        display: flex; align-items: center;
+        padding: 12px 36px;
+        border-radius: 100px;
+        border: 2px solid rgba(245,246,248,0.22);
+        color: var(--ink);
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      /* Platform badges */
+      #platform-badges {
+        margin-top: 44px;
+        display: flex; align-items: center; gap: 20px;
+        opacity: 0;
+      }
+      .badge {
+        font-size: 18px;
+        font-weight: 400;
+        color: rgba(245,246,248,0.32);
+        letter-spacing: 0.08em;
+        padding: 8px 20px;
+        border: 1px solid rgba(245,246,248,0.12);
+        border-radius: 6px;
+      }
+      .badge-sep { color: rgba(245,246,248,0.14); font-size: 18px; }
+    </style>
+  </head>
+  <body>
+    <div id="endcard" data-composition-id="endcard" data-start="29.5" data-duration="5.5" data-width="1920" data-height="1080">
+      <div id="glow"></div>
+
+      <!-- Logo -->
+      <div id="logo-wrap" class="clip" data-start="29.5" data-duration="5.5" data-track-index="0">
+        <img id="logo-icon" src="../assets/favicon.svg" alt="Verselyr icon" />
+        <div id="logo-wordmark">Verse<span class="acc">lyr</span></div>
+      </div>
+
+      <!-- Tagline -->
+      <div id="end-tagline" class="clip" data-start="29.5" data-duration="5.5" data-track-index="1">
+        Lyrics visualizer for Linux — open source
+      </div>
+
+      <!-- URL pill -->
+      <div id="url-pill" class="clip" data-start="29.5" data-duration="5.5" data-track-index="2">
+        kaix-jr.github.io/verselyr
+      </div>
+
+      <!-- Download CTA -->
+      <div id="cta-wrap" class="clip" data-start="29.5" data-duration="5.5" data-track-index="3">
+        <span id="cta-label">Free download</span>
+        <span id="cta-pill">AppImage · v0.2.0-alpha</span>
+      </div>
+
+      <!-- Platform badges -->
+      <div id="platform-badges" class="clip" data-start="29.5" data-duration="5.5" data-track-index="4">
+        <span class="badge">x86_64</span>
+        <span class="badge-sep">·</span>
+        <span class="badge">Wayland</span>
+        <span class="badge-sep">·</span>
+        <span class="badge">X11</span>
+        <span class="badge-sep">·</span>
+        <span class="badge">Rust</span>
+        <span class="badge-sep">·</span>
+        <span class="badge">MIT License</span>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // local t=0 = global 29.5s
+
+      // Logo: scale in from 0.85 + fade
+      tl.fromTo("#logo-wrap",
+        { opacity: 0, scale: 0.88, filter: "blur(8px)" },
+        { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.6, ease: "power4.out" },
+        0
+      );
+
+      // Tagline slides up
+      tl.fromTo("#end-tagline",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" },
+        0.35
+      );
+
+      // URL pill: scale in with spring feel
+      tl.fromTo("#url-pill",
+        { opacity: 0, scale: 0.88 },
+        { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" },
+        0.6
+      );
+
+      // CTA wrap slides up
+      tl.fromTo("#cta-wrap",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" },
+        0.85
+      );
+
+      // Platform badges fade in staggered
+      tl.fromTo("#platform-badges",
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" },
+        1.1
+      );
+
+      window.__timelines["endcard"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
+

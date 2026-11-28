@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root { --ground: #090a0d; --ink: #f5f6f8; --accent: #FB6E90; --amber: #E88B5A; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #proof {
+        position: relative;
+        width: 1920px; height: 1080px;
+        font-family: 'Inter', sans-serif;
+        background: var(--ground);
+        overflow: hidden;
+      }
+      /* Each style card is full-bleed, stacked */
+      .style-card {
+        position: absolute;
+        top: 0; left: 0;
+        width: 1920px; height: 1080px;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0;
+      }
+      .style-card img {
+        width: 1920px;
+        height: 1080px;
+        object-fit: cover;
+      }
+      /* Dark gradient at bottom for label legibility */
+      .card-scrim {
+        position: absolute;
+        bottom: 0; left: 0;
+        width: 1920px; height: 220px;
+        background: linear-gradient(to top, rgba(9,10,13,0.88) 0%, transparent 100%);
+        pointer-events: none;
+      }
+      /* Style name label bottom-left */
+      .card-label {
+        position: absolute;
+        bottom: 54px; left: 80px;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink);
+        opacity: 0.72;
+      }
+      /* accent dot before label */
+      .card-label::before {
+        content: '';
+        display: inline-block;
+        width: 8px; height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        margin-right: 14px;
+        vertical-align: middle;
+        margin-bottom: 3px;
+      }
+      /* Section header */
+      #proof-header {
+        position: absolute;
+        top: 54px; left: 80px;
+        z-index: 10;
+        opacity: 0;
+      }
+      #proof-header .label {
+        font-size: 20px;
+        font-weight: 400;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+        display: block;
+        margin-bottom: 8px;
+      }
+      #proof-header .title {
+        font-size: 46px;
+        font-weight: 700;
+        color: var(--ink);
+        letter-spacing: -0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="proof" data-composition-id="proof" data-start="8.5" data-duration="16.5" data-width="1920" data-height="1080">
+
+      <!-- 8 style cards; each cross-dissolves for ~2s -->
+      <div class="style-card clip" id="card0" data-start="8.5" data-duration="2.1" data-track-index="0">
+        <img src="../assets/screenshots/vinyl-spin.png" alt="Vinyl Spin" />
+        <div class="card-scrim"></div>
+        <div class="card-label">Vinyl Spin</div>
+      </div>
+      <div class="style-card clip" id="card1" data-start="10.4" data-duration="2.1" data-track-index="1">
+        <img src="../assets/screenshots/cassette.png" alt="Cassette" />
+        <div class="card-scrim"></div>
+        <div class="card-label">Cassette</div>
+      </div>
+      <div class="style-card clip" id="card2" data-start="12.3" data-duration="2.1" data-track-index="2">
+        <img src="../assets/screenshots/native-design.png" alt="Native Design" />
+        <div class="card-scrim"></div>
+        <div class="card-label">Native Design</div>
+      </div>
+      <div class="style-card clip" id="card3" data-start="14.2" data-duration="2.1" data-track-index="3">
+        <img src="../assets/screenshots/messages-thread.png" alt="Messages Thread" />
+        <div class="card-scrim"></div>
+        <div class="card-label">Messages Thread</div>
+      </div>
+      <div class="style-card clip" id="card4" data-start="16.1" data-duration="2.1" data-track-index="4">
+        <img src="../assets/screenshots/audio-spectrum.png" alt="Audio Spectrum" />
+        <div class="card-scrim"></div>
+        <div class="card-label">Audio Spectrum</div>
+      </div>
+      <div class="style-card clip" id="card5" data-start="18.0" data-duration="2.1" data-track-index="5">
+        <img src="../assets/screenshots/karaoke-sweep.png" alt="Karaoke Sweep" />
+        <div class="card-scrim"></div>
+        <div class="card-label">Karaoke Sweep</div>
+      </div>
+      <div class="style-card clip" id="card6" data-start="19.9" data-duration="2.1" data-track-index="6">
+        <img src="../assets/screenshots/kinetic-poster.png" alt="Kinetic Poster" />
+        <div class="card-scrim"></div>
+        <div class="card-label">Kinetic Poster</div>
+      </div>
+      <div class="style-card clip" id="card7" data-start="21.8" data-duration="3.2" data-track-index="7">
+        <img src="../assets/screenshots/polaroid.png" alt="Polaroid" />
+        <div class="card-scrim"></div>
+        <div class="card-label">Polaroid</div>
+      </div>
+
+      <!-- Section header -->
+      <div id="proof-header" class="clip" data-start="8.5" data-duration="16.5" data-track-index="8">
+        <span class="label">12 built-in styles</span>
+        <span class="title">Pick your vibe</span>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Timeline is local: t=0 = global 8.5s
+      // Cards cross-dissolve, offset by 1.9s each with 0.35s overlap
+      const cardIds = ["#card0","#card1","#card2","#card3","#card4","#card5","#card6","#card7"];
+      const startTimes = [0, 1.9, 3.8, 5.7, 7.6, 9.5, 11.4, 13.3];
+      const holdDur = 1.6;
+      const xdDur = 0.35;
+
+      cardIds.forEach(function(id, i) {
+        var t = startTimes[i];
+        // Fade in
+        tl.fromTo(id,
+          { opacity: 0 },
+          { opacity: 1, duration: xdDur, ease: "power2.inOut" },
+          t
+        );
+        // Hold then fade out (except last card which fades out in root timeline)
+        if (i < cardIds.length - 1) {
+          tl.fromTo(id,
+            { opacity: 1 },
+            { opacity: 0, duration: xdDur, ease: "power2.inOut" },
+            t + holdDur + xdDur
+          );
+        }
+      });
+
+      // Header: fade in with first card, stay through montage
+      tl.fromTo("#proof-header",
+        { opacity: 0, y: -10 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" },
+        0
+      );
+      // Fade out before scene ends
+      tl.fromTo("#proof-header",
+        { opacity: 1 },
+        { opacity: 0, duration: 0.4, ease: "power3.in" },
+        15.6
+      );
+
+      window.__timelines["proof"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
+

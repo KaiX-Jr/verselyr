@@ -80,6 +80,40 @@ jobs:
           path: dist/${{ steps.package.outputs.rpm }}
           if-no-files-found: error
 
+  build-arm64:
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      deb_arm64: ${{ steps.package.outputs.deb_arm64 }}
+      tarball_arm64: ${{ steps.package.outputs.tarball_arm64 }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libepoxy-dev desktop-file-utils dpkg-dev
+          rustup update stable
+      - name: Test and package ARM64 .deb and tarball
+        id: package
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          cargo +stable test --locked --workspace
+          cargo +stable build --release --locked -p verselyr-app
+          VERSELYR_BIN="target/release/verselyr" bash packaging/deb/build_deb.sh
+          VERSELYR_BIN="target/release/verselyr" bash packaging/tarball/build_tarball.sh
+          version="${RELEASE_TAG#v}"
+          base_ver="${version%%-*}"
+          sudo apt-get install -y --no-install-recommends "./dist/verselyr_${base_ver}_arm64.deb"
+          echo "deb_arm64=verselyr_${base_ver}_arm64.deb" >> "$GITHUB_OUTPUT"
+          echo "tarball_arm64=verselyr-${base_ver}-aarch64-linux.tar.gz" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: arm64-packages
+          path: |
+            dist/${{ steps.package.outputs.deb_arm64 }}
+            dist/${{ steps.package.outputs.tarball_arm64 }}
+          if-no-files-found: error
+
   smoke:
     needs: build
     runs-on: ubuntu-24.04
@@ -112,7 +146,7 @@ jobs:
         run: bash packaging/appimage/smoke_test.sh "dist/$APPIMAGE" "$BACKEND"
 
   publish:
-    needs: [build, build-rpm, smoke]
+    needs: [build, build-rpm, build-arm64, smoke]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -125,6 +159,10 @@ jobs:
         with:
           name: rpm-package
           path: dist
+      - uses: actions/download-artifact@v5
+        with:
+          name: arm64-packages
+          path: dist
       - name: Publish all Linux packages
         env:
           GH_TOKEN: ${{ github.token }}
@@ -134,15 +172,17 @@ jobs:
           DEB: ${{ needs.build.outputs.deb }}
           RPM: ${{ needs.build-rpm.outputs.rpm }}
           TARBALL: ${{ needs.build.outputs.tarball }}
+          DEB_ARM64: ${{ needs.build-arm64.outputs.deb_arm64 }}
+          TARBALL_ARM64: ${{ needs.build-arm64.outputs.tarball_arm64 }}
         shell: bash
         run: |
           cd dist
-          sha256sum "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" > SHA256SUMS.txt
+          sha256sum "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" "$DEB_ARM64" "$TARBALL_ARM64" > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" --clobber "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" SHA256SUMS.txt
+            gh release upload "$RELEASE_TAG" --clobber "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" "$DEB_ARM64" "$TARBALL_ARM64" SHA256SUMS.txt
           else
             options=(--verify-tag --generate-notes --title "Verselyr $RELEASE_TAG")
             if [[ "$RELEASE_TAG" == *-* ]]; then options+=(--prerelease); fi
-            gh release create "$RELEASE_TAG" "${options[@]}" "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" SHA256SUMS.txt
+            gh release create "$RELEASE_TAG" "${options[@]}" "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" "$DEB_ARM64" "$TARBALL_ARM64" SHA256SUMS.txt
           fi

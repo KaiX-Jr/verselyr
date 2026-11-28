@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --ground: #090a0d;
+        --ink: #f5f6f8;
+        --accent: #FB6E90;
+        --amber: #E88B5A;
+        --font-display: 'Inter', sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        font-family: var(--font-display);
+        background: var(--ground);
+        overflow: hidden;
+      }
+      /* Each scene host is absolutely positioned, full frame */
+      .scene-host {
+        position: absolute;
+        top: 0; left: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        opacity: 0;
+      }
+      /* Intro is visible at frame 0 */
+      #host-intro { opacity: 1; }
+      iframe {
+        border: none;
+        width: 1920px;
+        height: 1080px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="35" data-width="1920" data-height="1080">
+
+      <!-- Scene 1: Intro 0-6s -->
+      <div id="host-intro" class="scene-host clip" data-start="0" data-duration="6" data-track-index="0" data-hold="true">
+        <iframe src="compositions/intro.html" scrolling="no"></iframe>
+      </div>
+
+      <!-- Scene 2: Reveal 5.5-9s -->
+      <div id="host-reveal" class="scene-host clip" data-start="5.5" data-duration="3.5" data-track-index="1" data-hold="true">
+        <iframe src="compositions/reveal.html" scrolling="no"></iframe>
+      </div>
+
+      <!-- Scene 3: Proof montage 8.5-25s -->
+      <div id="host-proof" class="scene-host clip" data-start="8.5" data-duration="16.5" data-track-index="2" data-hold="true">
+        <iframe src="compositions/proof.html" scrolling="no"></iframe>
+      </div>
+
+      <!-- Scene 4: Payoff 24.5-30s -->
+      <div id="host-payoff" class="scene-host clip" data-start="24.5" data-duration="5.5" data-track-index="3" data-hold="true">
+        <iframe src="compositions/payoff.html" scrolling="no"></iframe>
+      </div>
+
+      <!-- Scene 5: End card 29.5-35s -->
+      <div id="host-endcard" class="scene-host clip" data-start="29.5" data-duration="5.5" data-track-index="4" data-hold="true">
+        <iframe src="compositions/endcard.html" scrolling="no"></iframe>
+      </div>
+    </div>
+
+    <script>
+      // Root orchestration timeline
+      const tl = gsap.timeline({ paused: true });
+
+      // Intro: visible immediately at t=0 (fix first_frame_empty)
+      tl.set("#host-intro", { opacity: 1 }, 0);
+      tl.fromTo("#host-intro", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power3.in" }, 5.6);
+
+      // Reveal: cross-dissolve over end of intro
+      tl.fromTo("#host-reveal", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 5.5);
+      tl.fromTo("#host-reveal", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power3.in" }, 8.6);
+
+      // Proof: cross-dissolve over end of reveal
+      tl.fromTo("#host-proof", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 8.5);
+      tl.fromTo("#host-proof", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power3.in" }, 24.6);
+
+      // Payoff: cross-dissolve
+      tl.fromTo("#host-payoff", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 24.5);
+      tl.fromTo("#host-payoff", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power3.in" }, 29.6);
+
+      // End card: cross-dissolve in, hold
+      tl.fromTo("#host-endcard", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.inOut" }, 29.5);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

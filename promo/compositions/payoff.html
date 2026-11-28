@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root { --ground: #090a0d; --ink: #f5f6f8; --accent: #FB6E90; --amber: #E88B5A; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #payoff {
+        position: relative;
+        width: 1920px; height: 1080px;
+        font-family: 'Inter', sans-serif;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      /* Vinyl Spin screenshot full bleed */
+      #vinyl-bg {
+        position: absolute;
+        top: 0; left: 0;
+        width: 1920px; height: 1080px;
+        object-fit: cover;
+        filter: brightness(0.55);
+      }
+      /* Bottom scrim */
+      #scrim {
+        position: absolute;
+        bottom: 0; left: 0;
+        width: 1920px; height: 480px;
+        background: linear-gradient(to top, rgba(9,10,13,0.96) 0%, transparent 100%);
+        pointer-events: none;
+      }
+      /* Lyric line — word-by-word highlight */
+      #lyric-wrap {
+        position: absolute;
+        bottom: 100px;
+        left: 0; right: 0;
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 0;
+        flex-wrap: wrap;
+        padding: 0 160px;
+      }
+      .lyric-word {
+        font-size: 72px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: rgba(245,246,248,0.28);
+        margin-right: 24px;
+        display: inline-block;
+        opacity: 0;
+      }
+      .lyric-word.active-word {
+        color: var(--accent);
+      }
+      /* Payoff label top-centre */
+      #payoff-label {
+        position: absolute;
+        top: 54px;
+        left: 0; right: 0;
+        text-align: center;
+        font-size: 22px;
+        font-weight: 400;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="payoff" data-composition-id="payoff" data-start="24.5" data-duration="5.5" data-width="1920" data-height="1080">
+      <img id="vinyl-bg" class="clip" src="../assets/screenshots/vinyl-spin.png" alt="Vinyl Spin"
+           data-start="24.5" data-duration="5.5" data-track-index="0" />
+      <div id="scrim"></div>
+
+      <div id="payoff-label" class="clip" data-start="24.5" data-duration="5.5" data-track-index="1">
+        Word by word · Always in sync
+      </div>
+
+      <!-- Sample lyric line; words animate sequentially with highlight -->
+      <div id="lyric-wrap">
+        <span class="lyric-word clip" id="lw0" data-start="24.5" data-duration="5.5" data-track-index="2">Staring</span>
+        <span class="lyric-word clip" id="lw1" data-start="24.5" data-duration="5.5" data-track-index="3">at</span>
+        <span class="lyric-word clip" id="lw2" data-start="24.5" data-duration="5.5" data-track-index="4">the</span>
+        <span class="lyric-word clip" id="lw3" data-start="24.5" data-duration="5.5" data-track-index="5">ceiling</span>
+        <span class="lyric-word clip" id="lw4" data-start="24.5" data-duration="5.5" data-track-index="6">in</span>
+        <span class="lyric-word clip" id="lw5" data-start="24.5" data-duration="5.5" data-track-index="7">the</span>
+        <span class="lyric-word clip" id="lw6" data-start="24.5" data-duration="5.5" data-track-index="8">dark</span>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // local t=0 = global 24.5s
+      // Label
+      tl.fromTo("#payoff-label",
+        { opacity: 0, y: -10 },
+        { opacity: 1, y: 0, duration: 0.4, ease: "power4.out" },
+        0.3
+      );
+
+      // Vinyl bg subtle zoom
+      tl.fromTo("#vinyl-bg",
+        { scale: 1.04 },
+        { scale: 1.0, duration: 5.5, ease: "power2.out" },
+        0
+      );
+
+      // Words: appear as dim, then each gets accent highlight one by one
+      var words = ["#lw0","#lw1","#lw2","#lw3","#lw4","#lw5","#lw6"];
+      var wordStart = 0.6;
+      var wordStep = 0.07; // stagger appear
+      var highlightStep = 0.52; // time each word stays highlighted
+
+      // All words fade in dim first
+      words.forEach(function(id, i) {
+        tl.fromTo(id,
+          { opacity: 0, color: "rgba(245,246,248,0.28)" },
+          { opacity: 1, duration: 0.3, ease: "power4.out" },
+          wordStart + i * wordStep
+        );
+      });
+
+      // Then each word gets accent highlight sequentially
+      var highlightOffset = wordStart + words.length * wordStep + 0.1;
+      words.forEach(function(id, i) {
+        var ht = highlightOffset + i * highlightStep;
+        // Highlight on
+        tl.fromTo(id,
+          { color: "rgba(245,246,248,0.28)" },
+          { color: "#FB6E90", duration: 0.12, ease: "power4.out" },
+          ht
+        );
+        // Highlight off (back to dim) unless last
+        if (i < words.length - 1) {
+          tl.fromTo(id,
+            { color: "#FB6E90" },
+            { color: "rgba(245,246,248,0.28)", duration: 0.1, ease: "none" },
+            ht + highlightStep - 0.08
+          );
+        }
+      });
+
+      window.__timelines["payoff"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
+
