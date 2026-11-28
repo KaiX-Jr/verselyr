@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="150" viewBox="0 0 560 150" role="img" aria-labelledby="title desc">
+<title id="title">All releases — BROWSE RELEASES</title><desc id="desc">Release notes · source archives. RELEASES · GitHub</desc>
+<defs><linearGradient id="panel" x2="1" y2="1"><stop stop-color="#191A23"/><stop offset="1" stop-color="#101116"/></linearGradient></defs>
+<rect x="1" y="1" width="558" height="148" rx="16" fill="url(#panel)" stroke="#33343F" stroke-width="2"/>
+<path d="M16 2h528" stroke="#A3A8B6" stroke-opacity=".65" stroke-width="2"/>
+<rect x="19" y="17" width="64" height="64" rx="14" fill="#A3A8B6" fill-opacity=".10" stroke="#A3A8B6" stroke-opacity=".25"/>
+<g color="#A3A8B6"><path d="M32 33h21l19 19-17 17-23-23Z" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="40" cy="41" r="3" fill="currentColor"/></g>
+<g font-family="Arial,Helvetica,sans-serif"><text x="101" y="35" fill="#A3A8B6" font-size="12" font-weight="700" letter-spacing="1.5">RELEASES / GITHUB</text>
+<text x="100" y="60" fill="#F5F1F6" font-size="24" font-weight="700" letter-spacing="-.5">All releases</text>
+<text x="101" y="80" fill="#A3A8B6" font-size="14">Release notes · source archives</text>
+<path d="M20 95h520" stroke="#F5F1F6" stroke-opacity=".09"/>
+<rect x="20" y="106" width="520" height="29" rx="7" fill="#A3A8B6" fill-opacity=".13" stroke="#A3A8B6" stroke-opacity=".28"/>
+<text x="33" y="125" fill="#A3A8B6" font-size="12" font-weight="700" letter-spacing="1.2">BROWSE RELEASES</text>
+<path d="M513 125l9-9m-7 0h7v7" stroke="#A3A8B6" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

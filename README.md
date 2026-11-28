@@ -36,44 +36,21 @@
   <p><a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha"><img src="https://img.shields.io/badge/v0.2.1--alpha-Latest_prerelease-DB749E?style=flat-square" alt="v0.2.1-alpha latest prerelease" /></a> <img src="https://img.shields.io/badge/Architecture-x86__64-24242C?style=flat-square" alt="x86_64" /></p>
 </div>
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="https://img.shields.io/badge/DEB-24242C?style=flat-square&amp;logo=debian&amp;logoColor=white" alt="Debian &amp; Ubuntu" />
-      <h3>Debian &amp; Ubuntu</h3>
-      <p>For compatible Debian-based desktops, including Linux Mint and Pop!_OS. · 3.6 MB</p>
-      <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr_0.2.1_amd64.deb"><strong>Download .deb ↓</strong></a> · <a href="#debian-ubuntu">Install guide</a>
-    </td>
-    <td width="50%" valign="top">
-      <img src="https://img.shields.io/badge/RPM-24242C?style=flat-square&amp;logo=fedora&amp;logoColor=white" alt="Fedora &amp; RPM-based Linux" />
-      <h3>Fedora &amp; RPM-based Linux</h3>
-      <p>Native RPM package for compatible Fedora systems; other RPM distributions may require dependency adjustments. · 3.6 MB</p>
-      <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-1.x86_64.rpm"><strong>Download .rpm ↓</strong></a> · <a href="#fedora-rpm">Install guide</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="https://img.shields.io/badge/PKGBUILD-24242C?style=flat-square&amp;logo=archlinux&amp;logoColor=white" alt="Arch Linux &amp; derivatives" />
-      <h3>Arch Linux &amp; derivatives</h3>
-      <p>Build the tagged release locally with the included PKGBUILD. For Arch, CachyOS, EndeavourOS and compatible derivatives.</p>
-      <a href="https://github.com/KaiX-Jr/verselyr/tree/main/packaging/arch"><strong>View PKGBUILD ↓</strong></a> · <a href="#arch-linux">Install guide</a>
-    </td>
-    <td width="50%" valign="top">
-      <img src="https://img.shields.io/badge/APPIMAGE-24242C?style=flat-square&amp;logo=linux&amp;logoColor=white" alt="AppImage" />
-      <h3>AppImage</h3>
-      <p>Run without a system package installation on compatible x86_64 Linux desktops. · 5.6 MB</p>
-      <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/Verselyr-0.2.1-x86_64.AppImage"><strong>Download AppImage ↓</strong></a> · <a href="#appimage">Install guide</a>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <img src="https://img.shields.io/badge/TAR.GZ-24242C?style=flat-square&amp;logo=linux&amp;logoColor=white" alt="Portable tarball" />
-      <h3>Portable tarball</h3>
-      <p>Extract and run, or install into your user account with the included install script. · 4.6 MB</p>
-      <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-x86_64-linux.tar.gz"><strong>Download .tar.gz ↓</strong></a> · <a href="#portable-tarball">Install guide</a>
-    </td>
-  </tr>
-</table>
+<div align="center">
+  <p>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr_0.2.1_amd64.deb"><img src="assets/branding/download-debian.svg" alt="Debian &amp; Ubuntu — .deb — download 3.6 MB" width="48%" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-1.x86_64.rpm"><img src="assets/branding/download-fedora.svg" alt="Fedora &amp; RPM — .rpm — download 3.6 MB" width="48%" /></a>
+  </p>
+  <p>
+    <a href="https://github.com/KaiX-Jr/verselyr/tree/main/packaging/arch"><img src="assets/branding/download-arch.svg" alt="Arch Linux — PKGBUILD — view build recipe" width="48%" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/Verselyr-0.2.1-x86_64.AppImage"><img src="assets/branding/download-appimage.svg" alt="AppImage — .AppImage — download 5.6 MB" width="48%" /></a>
+  </p>
+  <p>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-x86_64-linux.tar.gz"><img src="assets/branding/download-tarball.svg" alt="Portable tarball — .tar.gz — download 4.6 MB" width="48%" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases"><img src="assets/branding/download-all.svg" alt="All releases — RELEASES — browse releases" width="48%" /></a>
+  </p>
+  <p><sub><strong>Installation:</strong> <a href="#debian-ubuntu">Debian / Ubuntu</a> · <a href="#fedora-rpm">Fedora / RPM</a> · <a href="#arch-linux">Arch Linux</a> · <a href="#appimage">AppImage</a> · <a href="#portable-tarball">Tarball</a></sub></p>
+</div>
 
 <div align="center">
   <p><a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha">Release notes</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases">All releases</a></p>

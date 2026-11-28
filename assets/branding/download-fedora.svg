@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="150" viewBox="0 0 560 150" role="img" aria-labelledby="title desc">
+<title id="title">Fedora &amp; RPM — DOWNLOAD</title><desc id="desc">Fedora · compatible RPM systems. .rpm · 3.6 MB</desc>
+<defs><linearGradient id="panel" x2="1" y2="1"><stop stop-color="#191A23"/><stop offset="1" stop-color="#101116"/></linearGradient></defs>
+<rect x="1" y="1" width="558" height="148" rx="16" fill="url(#panel)" stroke="#33343F" stroke-width="2"/>
+<path d="M16 2h528" stroke="#91B6F4" stroke-opacity=".65" stroke-width="2"/>
+<rect x="19" y="17" width="64" height="64" rx="14" fill="#91B6F4" fill-opacity=".10" stroke="#91B6F4" stroke-opacity=".25"/>
+<g color="#91B6F4"><path d="M36 53h25m-10 12V34c0-9 9-13 16-8m-3 0c9 3 10 15 3 20-8 5-20-1-24 9-4 9 5 15 11 11" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></g>
+<g font-family="Arial,Helvetica,sans-serif"><text x="101" y="35" fill="#91B6F4" font-size="12" font-weight="700" letter-spacing="1.5">.RPM / 3.6 MB</text>
+<text x="100" y="60" fill="#F5F1F6" font-size="24" font-weight="700" letter-spacing="-.5">Fedora &amp; RPM</text>
+<text x="101" y="80" fill="#A3A8B6" font-size="14">Fedora · compatible RPM systems</text>
+<path d="M20 95h520" stroke="#F5F1F6" stroke-opacity=".09"/>
+<rect x="20" y="106" width="520" height="29" rx="7" fill="#91B6F4" fill-opacity=".13" stroke="#91B6F4" stroke-opacity=".28"/>
+<text x="33" y="125" fill="#91B6F4" font-size="12" font-weight="700" letter-spacing="1.2">DOWNLOAD</text>
+<path d="M517 114v10m-4-4 4 4 4-4m-8 8h8" stroke="#91B6F4" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
