@@ -397,6 +397,8 @@ Verselyr is released under the [MIT License](LICENSE.md). Contributions, bug rep
 | Community | [Report a bug or request a feature](https://github.com/KaiX-Jr/verselyr/issues) |
 | Design | [Desktop application design system](DESIGN.md) |
 | License | [MIT license guide](OPEN_SOURCE.md) · [Official legal text](LICENSE.md) |
+| Security | [Report vulnerabilities privately](SECURITY.md) · [Safe local configuration](SECURE_CONFIGURATION.md) |
+| Brand | [Name and logo usage guidance](BRAND.md) |
 
 ---
 

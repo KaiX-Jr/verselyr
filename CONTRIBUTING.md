@@ -128,6 +128,7 @@ Read the [desktop design system](DESIGN.md) before changing the UI. Favor legibi
 - [ ] Relevant media player, timing and display-session scenarios are tested.
 - [ ] Untested scenarios and known limitations are reported.
 - [ ] No credentials, private lyrics, copyrighted artwork or local settings are committed.
+- [ ] Generated caches, local paths and personal metadata are excluded.
 
 </details>
 
@@ -137,6 +138,8 @@ Read the [desktop design system](DESIGN.md) before changing the UI. Favor legibi
 Include the Verselyr version, Linux distribution, Wayland or X11, media player, steps to reproduce, expected behavior and any relevant logs or screenshots. Remove private information before sharing.
 
 </details>
+
+For vulnerabilities, use the [security policy](SECURITY.md) instead of public issue details. Review [safe local configuration](SECURE_CONFIGURATION.md) before working with optional credentials.
 
 Contributions are submitted under the repository's [MIT license](LICENSE.md). See the [open-source license guide](OPEN_SOURCE.md) for a plain-language overview.
 
