@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-labelledby="title desc">
+<title id="title">Open by design. Verselyr MIT license guide.</title><desc id="desc">Charcoal and rose banner with an open padlock and soundwave motif.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#090a0d"/><stop offset="1" stop-color="#19151f"/></linearGradient><clipPath id="clip"><rect width="1280" height="300" rx="20"/></clipPath></defs>
+<g clip-path="url(#clip)"><rect width="1280" height="300" fill="url(#bg)"/>
+<g stroke="#a3a8b6" opacity=".08"><path d="M0 0v300"/><path d="M56 0v300"/><path d="M112 0v300"/><path d="M168 0v300"/><path d="M224 0v300"/><path d="M280 0v300"/><path d="M336 0v300"/><path d="M392 0v300"/><path d="M448 0v300"/><path d="M504 0v300"/><path d="M560 0v300"/><path d="M616 0v300"/><path d="M672 0v300"/><path d="M728 0v300"/><path d="M784 0v300"/><path d="M840 0v300"/><path d="M896 0v300"/><path d="M952 0v300"/><path d="M1008 0v300"/><path d="M1064 0v300"/><path d="M1120 0v300"/><path d="M1176 0v300"/><path d="M1232 0v300"/><path d="M1288 0v300"/><path d="M0 0h1280"/><path d="M0 56h1280"/><path d="M0 112h1280"/><path d="M0 168h1280"/><path d="M0 224h1280"/><path d="M0 280h1280"/><path d="M0 336h1280"/></g>
+<path d="M790 0v300" stroke="#fff" stroke-opacity=".1"/>
+<g font-family="Arial, Helvetica, sans-serif"><circle cx="63" cy="48" r="4" fill="#DB749E"/><text x="78" y="53" fill="#c7b7c3" font-size="14" letter-spacing="3">VERSELYR / MIT LICENSE</text>
+<text x="57" y="137" fill="#f5f1f6" font-weight="700" font-size="74" letter-spacing="-4">Open by</text><text x="57" y="213" fill="#DB749E" font-weight="700" font-size="82" letter-spacing="-4">design.</text><text x="62" y="262" fill="#a3a8b6" font-size="19">Use it. Make it yours. Keep the notice.</text>
+<text x="837" y="48" fill="#a3a8b6" font-size="12" letter-spacing="2">SPDX / MIT</text><text x="837" y="263" fill="#a3a8b6" font-size="12" letter-spacing="2">USE · MODIFY · SHARE</text></g>
+<circle cx="1033" cy="150" r="94" fill="#14161c" stroke="#DB749E" stroke-opacity=".35"/><circle cx="1033" cy="150" r="78" fill="none" stroke="#a3a8b6" stroke-opacity=".18" stroke-dasharray="3 6"/>
+<path d="M1004 136v-23a29 29 0 0 1 58 0" stroke="#DB749E" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="994" y="137" width="78" height="62" rx="12" fill="#DB749E"/><circle cx="1033" cy="160" r="6" fill="#19151f"/><path d="M1033 162v14" stroke="#19151f" stroke-width="5" stroke-linecap="round"/>
+<path d="M840 150h74m238 0h70" stroke="#C4A7E7" stroke-opacity=".5" stroke-dasharray="4 7"/>
+</g><rect x=".5" y=".5" width="1279" height="299" rx="20" fill="none" stroke="#767c8c" stroke-opacity=".3"/></svg>

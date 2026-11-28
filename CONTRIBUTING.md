@@ -138,7 +138,7 @@ Include the Verselyr version, Linux distribution, Wayland or X11, media player, 
 
 </details>
 
-Contributions are submitted under the repository's [MIT license](LICENSE).
+Contributions are submitted under the repository's [MIT license](LICENSE). See the [open-source license guide](OPEN_SOURCE.md) for a plain-language overview.
 
 ---
 
