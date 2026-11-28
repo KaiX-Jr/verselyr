@@ -31,6 +31,7 @@ jobs:
         id: package
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          VERSELYR_NO_BUMP: "1"
         run: |
           cargo +stable test --locked --workspace
           RUSTUP_TOOLCHAIN=stable bash packaging/appimage/build_appimage.sh "$RELEASE_TAG"
@@ -48,6 +49,7 @@ jobs:
             dist/${{ steps.package.outputs.appimage }}
             dist/${{ steps.package.outputs.deb }}
             dist/${{ steps.package.outputs.tarball }}
+            dist/SHA256SUMS.txt
           if-no-files-found: error
 
   build-rpm:
@@ -65,6 +67,7 @@ jobs:
         id: package
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          VERSELYR_NO_BUMP: "1"
         run: |
           bash packaging/rpm/build_rpm.sh
           version="${RELEASE_TAG#v}"
