@@ -19,7 +19,16 @@ This is a **proposed discussion roadmap**, not a release commitment or a dated s
 - [x] Local LRC import, clearer playback states and pinned player selection
 - [x] Idle redraw throttling
 
-An Arch source-build recipe is also available in [packaging/arch](packaging/arch).
+## Packaging in development
+
+| Route | Current repository status |
+| --- | --- |
+| Arch source | [PKGBUILD](packaging/arch/PKGBUILD) and `.SRCINFO` available; verification and wider testing pending |
+| Arch binary | [verselyr-bin recipe](packaging/arch/verselyr-bin/PKGBUILD) available; license path and package testing pending |
+| Flatpak | [Manifest and AppStream metadata](packaging/flatpak) available; offline Cargo sources and build validation pending |
+| ARM64 | [Release workflow](.github/workflows/release.yml) defines ARM64 Debian and tarball builds; published assets pending |
+
+AUR and Flathub publication are not confirmed. These are packaging milestones, not release commitments.
 
 ## Possible next priorities
 
