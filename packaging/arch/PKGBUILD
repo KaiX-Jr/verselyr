@@ -1,0 +1,29 @@
+# Maintainer: KaiX-Jr <https://github.com/KaiX-Jr/verselyr>
+pkgname=verselyr
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Real-time word-by-word kinetic lyrics visualizer for Linux"
+arch=('x86_64')
+url="https://kaix-jr.github.io/verselyr/"
+license=('MIT')
+depends=('gtk4' 'libepoxy' 'libglvnd' 'pango' 'cairo' 'glib2' 'graphene')
+optdepends=('pipewire-pulse: audio-reactive lyric styles' 'pulseaudio-utils: audio-reactive lyric styles')
+makedepends=('cargo' 'rust')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/KaiX-Jr/verselyr/archive/refs/tags/v${pkgver}-alpha.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$srcdir/verselyr-${pkgver}-alpha"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    cargo build --release --locked -p verselyr-app
+}
+
+package() {
+    cd "$srcdir/verselyr-${pkgver}-alpha"
+    install -Dm755 "target/release/verselyr" "$pkgdir/usr/bin/verselyr"
+    install -Dm644 "packaging/appimage/verselyr.desktop" "$pkgdir/usr/share/applications/verselyr.desktop"
+    install -Dm644 "packaging/appimage/verselyr.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/verselyr.png"
+    install -Dm644 "packaging/appimage/verselyr.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/verselyr.svg"
+    install -Dm644 "LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE" 2>/dev/null || true
+}

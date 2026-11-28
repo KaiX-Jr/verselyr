@@ -12,7 +12,9 @@
     <a href="https://github.com/KaiX-Jr/verselyr/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/KaiX-Jr/verselyr?style=flat-square&amp;color=C4A7E7" /></a>
   </p>
   <p>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage"><img alt="Download AppImage v0.2.0 alpha" src="https://img.shields.io/badge/Download-AppImage-DB749E?style=for-the-badge&amp;logo=linux&amp;logoColor=white" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/verselyr_0.2.0_amd64.deb"><img alt="Download .deb (Debian / Ubuntu)" src="https://img.shields.io/badge/Download-.deb_(Debian/Ubuntu)-DB749E?style=for-the-badge&amp;logo=debian&amp;logoColor=white" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/verselyr-0.2.0-1.x86_64.rpm"><img alt="Download .rpm (Fedora / openSUSE)" src="https://img.shields.io/badge/Download-.rpm_(Fedora)-24242C?style=for-the-badge&amp;logo=fedora&amp;logoColor=white" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage"><img alt="Download AppImage" src="https://img.shields.io/badge/Download-AppImage-24242C?style=for-the-badge&amp;logo=linux&amp;logoColor=white" /></a>
     <a href="https://kaix-jr.github.io/verselyr/"><img alt="Visit website" src="https://img.shields.io/badge/Visit-Website-24242C?style=for-the-badge&amp;logoColor=white" /></a>
   </p>
   <p><sub>v0.2.0-alpha · Linux x86_64 · Wayland / X11</sub></p>
@@ -52,6 +54,7 @@ Verselyr transforms the song you're already listening to into a living lyric can
 
 <a id="experience"></a>
 
+<<<<<<< HEAD
 ## Experience
 
 **The music stays in your player. The stage belongs to you.**
@@ -70,6 +73,54 @@ Verselyr transforms the song you're already listening to into a living lyric can
     <td valign="top"><h3>Made for the desktop</h3>Native GTK 4 controls, fullscreen lyrics, a seekable transcript, and one-key exports of shareable lyric cards.</td>
   </tr>
 </table>
+=======
+### Debian / Ubuntu / Linux Mint / Pop!_OS (`.deb`)
+
+```bash
+curl -LO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/verselyr_0.2.0_amd64.deb
+sudo apt install ./verselyr_0.2.0_amd64.deb
+verselyr
+```
+
+### Fedora / RHEL / openSUSE (`.rpm`)
+
+```bash
+curl -LO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/verselyr-0.2.0-1.x86_64.rpm
+sudo dnf install ./verselyr-0.2.0-1.x86_64.rpm
+verselyr
+```
+
+### Arch Linux / Manjaro (`PKGBUILD`)
+
+```bash
+git clone https://github.com/KaiX-Jr/verselyr.git
+cd verselyr/packaging/arch && makepkg -si
+```
+
+### Universal Linux (`AppImage` or `.tar.gz`)
+
+Save the [AppImage][appimage] and its [checksum file][checksum] in the same folder, then run:
+
+```bash
+app=Verselyr-0.2.0-x86_64.AppImage
+sha256sum -c --ignore-missing SHA256SUMS.txt &&
+  chmod +x "$app" &&
+  "./$app"
+```
+
+Or use the [portable `.tar.gz`][tarball] (`tar -xzf verselyr-0.2.0-x86_64-linux.tar.gz && cd verselyr-0.2.0-x86_64-linux && ./install.sh`).
+
+Play a song in your player, then open Verselyr. Without a player, choose **Try demo** or **Load .lrc…** to preview a timed lyric file. If a song is playing, an imported `.lrc` follows that song until you switch tracks or refresh from the providers.
+
+<details>
+<summary>Player compatibility and requirements</summary>
+
+Verselyr reads D-Bus MPRIS2 sessions from Spotify, YouTube Music (`ytm-rs`), MPD, VLC, Firefox, and Chromium. It needs GTK 4 and OpenGL 3.3+ on Wayland or X11. Audio-reactive styles use `parec` with PipeWire-Pulse or PulseAudio.
+
+See the [v0.2.0-alpha release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha).
+
+</details>
+>>>>>>> 1a34235 (Add .deb, .rpm, .tar.gz, and Arch Linux packaging)
 
 <a id="showcase"></a>
 
@@ -134,11 +185,36 @@ Rain glass responds to wiping, Fluid ink creates fluid splats, and Water caustic
 
 **Linux · x86_64 · Wayland / X11**
 
-1. Download the [AppImage](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage) and [SHA256 checksums](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/SHA256SUMS.txt) into the same directory.
+### Debian / Ubuntu / Linux Mint / Pop!_OS (`.deb`)
+
+```sh
+curl -LO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/verselyr_0.2.0_amd64.deb
+sudo apt install ./verselyr_0.2.0_amd64.deb
+verselyr
+```
+
+### Fedora / RHEL / openSUSE (`.rpm`)
+
+```sh
+curl -LO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/verselyr-0.2.0-1.x86_64.rpm
+sudo dnf install ./verselyr-0.2.0-1.x86_64.rpm
+verselyr
+```
+
+### Arch Linux / Manjaro (`PKGBUILD`)
+
+```sh
+git clone https://github.com/KaiX-Jr/verselyr.git
+cd verselyr/packaging/arch && makepkg -si
+```
+
+### Universal Linux (`AppImage` or `.tar.gz`)
+
+1. Download the [AppImage](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage) (or [`.tar.gz`](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/verselyr-0.2.0-x86_64-linux.tar.gz)) and [SHA256 checksums](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/SHA256SUMS.txt) into the same directory.
 2. Open a terminal in that directory and verify, enable and launch the AppImage:
 
 ```sh
-sha256sum -c SHA256SUMS.txt &&
+sha256sum -c --ignore-missing SHA256SUMS.txt &&
 chmod +x Verselyr-0.2.0-x86_64.AppImage &&
 ./Verselyr-0.2.0-x86_64.AppImage
 ```
@@ -159,6 +235,12 @@ chmod +x Verselyr-0.2.0-x86_64.AppImage &&
 
 > [!NOTE]
 > Verselyr is currently in alpha. See the [v0.2.0-alpha release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha) for release-specific information. Word-level accuracy depends on the lyrics available for each track.
+=======
+- **Player selection:** Leave the picker on **Automatic**, or select a specific MPRIS player. A selected player stays selected when it stops or disconnects.
+- **Scrubbable timeline & transport:** Click anywhere along the progress bar to seek (`MPRIS2 SetPosition` / `Seek`), or trigger `Previous`, `Play / Pause`, and `Next`.
+- **Per-song timing memory:** Fine-tune lyrics sync in `±0.25 s` or `±1.0 s` steps (`-10 s` to `+10 s`); each song's offset persists automatically in `~/.config/verselyr/settings.json`.
+- **One-key PNG card & quote export:** Copy the current lyric line with artist/title credit (<kbd>C</kbd>) or export a `1600x900` PNG card (<kbd>P</kbd>) straight to `~/Pictures/Verselyr/`.
+>>>>>>> 1a34235 (Add .deb, .rpm, .tar.gz, and Arch Linux packaging)
 
 <a id="keyboard-controls"></a>
 

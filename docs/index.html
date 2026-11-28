@@ -220,17 +220,24 @@
             <p>Verselyr v0.2.0-alpha · Linux x86_64 · MIT</p>
           </div>
           <div class="install-actions">
-            <a class="button" href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage">Download AppImage <span aria-hidden="true">↓</span></a>
-            <a class="text-link" href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha">Release notes <span aria-hidden="true">↗</span></a>
+            <a class="button" href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/verselyr_0.2.0_amd64.deb">Download .deb <span aria-hidden="true">↓</span></a>
+            <a class="button" href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/verselyr-0.2.0-1.x86_64.rpm">Download .rpm <span aria-hidden="true">↓</span></a>
+            <a class="button" href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage">AppImage <span aria-hidden="true">↓</span></a>
+            <a class="text-link" href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha">All packages &amp; notes <span aria-hidden="true">↗</span></a>
           </div>
         </div>
         <div class="install-grid">
           <div>
-            <h3>Run the AppImage</h3>
-            <p>Requires a Linux desktop with GTK 4 and OpenGL 3.3+. Download the <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/SHA256SUMS.txt">checksum file</a> alongside the AppImage, then run:</p>
-            <pre><code>sha256sum -c SHA256SUMS.txt
-chmod +x Verselyr-0.2.0-x86_64.AppImage
-./Verselyr-0.2.0-x86_64.AppImage</code></pre>
+            <h3>Install on Debian, Ubuntu, Fedora, or any Linux</h3>
+            <p>Requires GTK 4.14+ and OpenGL 3.3+. Pick your package or verify with <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/SHA256SUMS.txt">SHA256SUMS.txt</a>:</p>
+            <pre><code># Debian / Ubuntu / Mint / Pop!_OS
+sudo apt install ./verselyr_0.2.0_amd64.deb
+
+# Fedora / RHEL / openSUSE
+sudo dnf install ./verselyr-0.2.0-1.x86_64.rpm
+
+# Universal AppImage
+chmod +x Verselyr-0.2.0-x86_64.AppImage &amp;&amp; ./Verselyr-0.2.0-x86_64.AppImage</code></pre>
           </div>
           <div class="help">
             <details>

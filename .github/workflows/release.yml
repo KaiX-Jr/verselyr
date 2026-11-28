@@ -1,0 +1,146 @@
+name: Release Linux Packages
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.2.0-alpha)'
+        required: true
+        default: 'v0.2.0-alpha'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      appimage: ${{ steps.package.outputs.appimage }}
+      deb: ${{ steps.package.outputs.deb }}
+      tarball: ${{ steps.package.outputs.tarball }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libepoxy-dev desktop-file-utils dpkg-dev
+          rustup update stable
+      - name: Test and package AppImage, .deb, and tarball
+        id: package
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          cargo +stable test --locked --workspace
+          RUSTUP_TOOLCHAIN=stable bash packaging/appimage/build_appimage.sh "$RELEASE_TAG"
+          VERSELYR_BIN="target/release/verselyr" bash packaging/deb/build_deb.sh
+          VERSELYR_BIN="target/release/verselyr" bash packaging/tarball/build_tarball.sh
+          version="${RELEASE_TAG#v}"
+          base_ver="${version%%-*}"
+          echo "appimage=Verselyr-${base_ver}-x86_64.AppImage" >> "$GITHUB_OUTPUT"
+          echo "deb=verselyr_${base_ver}_amd64.deb" >> "$GITHUB_OUTPUT"
+          echo "tarball=verselyr-${base_ver}-x86_64-linux.tar.gz" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: linux-packages
+          path: |
+            dist/${{ steps.package.outputs.appimage }}
+            dist/${{ steps.package.outputs.deb }}
+            dist/${{ steps.package.outputs.tarball }}
+          if-no-files-found: error
+
+  build-rpm:
+    runs-on: ubuntu-24.04
+    container:
+      image: fedora:41
+    outputs:
+      rpm: ${{ steps.package.outputs.rpm }}
+    steps:
+      - name: Install Fedora build dependencies
+        run: |
+          dnf install -y gcc gcc-c++ pkgconf-pkg-config rpm-build gtk4-devel libepoxy-devel cargo rust
+      - uses: actions/checkout@v5
+      - name: Build and test .rpm
+        id: package
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          bash packaging/rpm/build_rpm.sh
+          version="${RELEASE_TAG#v}"
+          base_ver="${version%%-*}"
+          rpm_file="verselyr-${base_ver}-1.x86_64.rpm"
+          dnf install -y "dist/$rpm_file"
+          echo "rpm=$rpm_file" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: rpm-package
+          path: dist/${{ steps.package.outputs.rpm }}
+          if-no-files-found: error
+
+  smoke:
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ubuntu:24.04
+            backend: x11
+          - image: debian:trixie
+            backend: wayland
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - name: Install desktop runtime
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git libgtk-4-1 libegl1 libgl1-mesa-dri xvfb xauth weston dbus
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: linux-packages
+          path: dist
+      - name: Verify .deb install
+        run: apt-get install -y --no-install-recommends "./dist/${{ needs.build.outputs.deb }}"
+      - name: Launch the AppImage
+        env:
+          APPIMAGE: ${{ needs.build.outputs.appimage }}
+          BACKEND: ${{ matrix.backend }}
+        run: bash packaging/appimage/smoke_test.sh "dist/$APPIMAGE" "$BACKEND"
+
+  publish:
+    needs: [build, build-rpm, smoke]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: linux-packages
+          path: dist
+      - uses: actions/download-artifact@v5
+        with:
+          name: rpm-package
+          path: dist
+      - name: Publish all Linux packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          APPIMAGE: ${{ needs.build.outputs.appimage }}
+          DEB: ${{ needs.build.outputs.deb }}
+          RPM: ${{ needs.build-rpm.outputs.rpm }}
+          TARBALL: ${{ needs.build.outputs.tarball }}
+        shell: bash
+        run: |
+          cd dist
+          sha256sum "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" --clobber "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" SHA256SUMS.txt
+          else
+            options=(--verify-tag --generate-notes)
+            if [[ "$RELEASE_TAG" == *-* ]]; then options+=(--prerelease); fi
+            gh release create "$RELEASE_TAG" "${options[@]}" "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" SHA256SUMS.txt
+          fi
