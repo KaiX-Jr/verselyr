@@ -78,8 +78,9 @@ pub fn create_ambient_view(state: Arc<Mutex<AppState>>) -> AmbientView {
                     art.cloned(),
                     palette.highlight,
                     palette.secondary,
-                    guard.live_clock.is_playing() && !guard.using_preview()
-                        || guard.ambient_level > 0.035,
+                    !guard.reduced_motion
+                        && (guard.live_clock.is_playing() && !guard.using_preview()
+                            || guard.ambient_level > 0.035),
                 )
             };
             let now = Instant::now();

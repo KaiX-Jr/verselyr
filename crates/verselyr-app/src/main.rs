@@ -332,9 +332,18 @@ fn build_ui(app: &Application) {
         init_uncensored,
         init_demo,
         init_keep_awake,
+        init_reduced_motion,
+        init_high_contrast,
         init_custom_pal,
     ) = {
-        let g = state.lock().unwrap();
+        let mut g = state.lock().unwrap();
+        if !g.reduced_motion
+            && gtk4::Settings::default()
+                .map(|s| !s.is_gtk_enable_animations())
+                .unwrap_or(false)
+        {
+            g.reduced_motion = true;
+        }
         (
             g.window_size,
             g.text_scale,
@@ -344,6 +353,8 @@ fn build_ui(app: &Application) {
             g.prefer_uncensored,
             g.demo_mode,
             g.keep_awake,
+            g.reduced_motion,
+            g.high_contrast,
             g.custom_palette,
         )
     };
@@ -705,6 +716,44 @@ fn build_ui(app: &Application) {
     awake_row.append(&awake_lbl);
     awake_row.append(&awake_sw);
     aes_box.append(&awake_row);
+
+    let reduced_row = GtkBox::new(Orientation::Horizontal, 12);
+    let reduced_lbl = CrispLabel::new(Some("Reduce motion"));
+    reduced_lbl.set_hexpand(true);
+    reduced_lbl.set_xalign(0.0);
+    let reduced_sw = Switch::new();
+    reduced_sw.set_active(init_reduced_motion);
+    {
+        let state = Arc::clone(&state);
+        reduced_sw.connect_state_set(move |_, active| {
+            let mut g = state.lock().unwrap();
+            g.reduced_motion = active;
+            g.save_preferences();
+            glib::Propagation::Proceed
+        });
+    }
+    reduced_row.append(&reduced_lbl);
+    reduced_row.append(&reduced_sw);
+    aes_box.append(&reduced_row);
+
+    let contrast_row = GtkBox::new(Orientation::Horizontal, 12);
+    let contrast_lbl = CrispLabel::new(Some("High contrast"));
+    contrast_lbl.set_hexpand(true);
+    contrast_lbl.set_xalign(0.0);
+    let contrast_sw = Switch::new();
+    contrast_sw.set_active(init_high_contrast);
+    {
+        let state = Arc::clone(&state);
+        contrast_sw.connect_state_set(move |_, active| {
+            let mut g = state.lock().unwrap();
+            g.high_contrast = active;
+            g.save_preferences();
+            glib::Propagation::Proceed
+        });
+    }
+    contrast_row.append(&contrast_lbl);
+    contrast_row.append(&contrast_sw);
+    aes_box.append(&contrast_row);
 
     let color_dlg = ColorDialog::new();
     let defaults = LyricPalette::default();
@@ -1623,6 +1672,7 @@ fn build_ui(app: &Application) {
                 let previewing = guard.style_preview.is_some();
                 if playing
                     && guard.style_shuffle
+                    && !guard.reduced_motion
                     && !previewing
                     && !transcript
                     && now.duration_since(guard.style_shuffle_at) >= Duration::from_secs(5)

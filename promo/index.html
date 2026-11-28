@@ -13,6 +13,7 @@
         --ink: #f5f6f8;
         --accent: #FB6E90;
         --amber: #E88B5A;
+        --cyan: #5CE1E6;
         --font-display: 'Inter', sans-serif;
       }
       * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -30,78 +31,571 @@
         font-family: var(--font-display);
         background: var(--ground);
         overflow: hidden;
+        perspective: 1600px;
       }
-      /* Each scene host is absolutely positioned, full frame */
-      .scene-host {
+      /* Subtle ambient stage gradient */
+      #stage-bg {
         position: absolute;
-        top: 0; left: 0;
+        inset: 0;
+        background:
+          radial-gradient(circle at 22% 24%, rgba(251,110,144,0.14), transparent 45%),
+          radial-gradient(circle at 78% 76%, rgba(232,139,90,0.12), transparent 48%),
+          #090a0d;
+        z-index: 0;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
         width: 1920px;
         height: 1080px;
         overflow: hidden;
+        transform-style: preserve-3d;
+      }
+      /* White beat-flash overlay */
+      #beat-flash {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 50;
+      }
+
+      /* ── Scene 1: Hook (0 - 3.66s) ── */
+      #scene-hook {
+        opacity: 1;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #hook-frame {
+        width: 1520px;
+        height: 890px;
+        border-radius: 26px;
+        overflow: hidden;
+        border: 2px solid rgba(251,110,144,0.45);
+        box-shadow: 0 36px 96px rgba(0,0,0,0.75), 0 0 60px rgba(251,110,144,0.22);
+        transform-origin: center center;
+      }
+      #hook-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      #hook-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(9,10,13,0.92) 0%, rgba(9,10,13,0.25) 45%, rgba(9,10,13,0.55) 100%);
+      }
+      #hook-copy {
+        position: absolute;
+        bottom: 84px;
+        left: 0; right: 0;
+        text-align: center;
+        z-index: 5;
+      }
+      .hook-kicker {
+        display: inline-block;
+        padding: 8px 22px;
+        border-radius: 999px;
+        background: rgba(251,110,144,0.18);
+        border: 1px solid rgba(251,110,144,0.55);
+        color: var(--accent);
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        margin-bottom: 18px;
         opacity: 0;
       }
-      /* Intro is visible at frame 0 */
-      #host-intro { opacity: 1; }
-      iframe {
-        border: none;
-        width: 1920px;
-        height: 1080px;
+      .hook-line {
+        font-size: 84px;
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+        line-height: 1.02;
+        text-transform: uppercase;
+        text-shadow: 0 12px 40px rgba(0,0,0,0.8);
+      }
+      .hook-line span.hot { color: var(--accent); }
+      #hook-l1, #hook-l2 { opacity: 0; }
+
+      /* ── Scene 2: Brand Slam + Live Equalizer (3.66 - 6.78s) ── */
+      #scene-slam {
+        opacity: 0;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      #slam-bg {
+        position: absolute;
+        inset: 0;
+        width: 1920px; height: 1080px;
+        object-fit: cover;
+        filter: blur(28px) brightness(0.22);
+        transform: scale(1.1);
+      }
+      #slam-wordmark {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+      #slam-icon { width: 112px; height: 112px; opacity: 0; }
+      .slam-text {
+        font-size: 148px;
+        font-weight: 900;
+        letter-spacing: -0.05em;
+        color: var(--ink);
+        opacity: 0;
+        display: inline-block;
+      }
+      .slam-text.acc { color: var(--accent); }
+      #eq-bars {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        height: 84px;
+        margin-top: 24px;
+        opacity: 0;
+      }
+      .eq-bar {
+        width: 12px;
+        height: 18px;
+        border-radius: 6px;
+        background: linear-gradient(to top, var(--accent), var(--amber));
+      }
+      #slam-chips {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        gap: 14px;
+        margin-top: 30px;
+        opacity: 0;
+      }
+      .chip {
+        padding: 10px 22px;
+        border-radius: 999px;
+        background: rgba(245,246,248,0.08);
+        border: 1px solid rgba(245,246,248,0.18);
+        color: var(--ink);
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      /* ── Scene 3: Beat-Synced 3D Style Montage (6.78 - 19.69s) ── */
+      #scene-montage {
+        opacity: 0;
+        z-index: 4;
+      }
+      .mcard {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform-style: preserve-3d;
+      }
+      .mcard-frame {
+        width: 1620px;
+        height: 910px;
+        border-radius: 26px;
+        overflow: hidden;
+        border: 2px solid rgba(255,255,255,0.16);
+        box-shadow: 0 36px 90px rgba(0,0,0,0.8);
+        position: relative;
+      }
+      .mcard-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .mcard-hud {
+        position: absolute;
+        bottom: 44px;
+        left: 56px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: rgba(9,10,13,0.82);
+        border: 1px solid rgba(251,110,144,0.45);
+        padding: 14px 26px;
+        border-radius: 999px;
+      }
+      .mcard-num {
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--accent);
+        letter-spacing: 0.12em;
+      }
+      .mcard-name {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--ink);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      #montage-top {
+        position: absolute;
+        top: 38px;
+        left: 150px;
+        right: 150px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 20;
+        opacity: 0;
+      }
+      #montage-pill {
+        padding: 10px 22px;
+        border-radius: 999px;
+        background: rgba(9,10,13,0.78);
+        border: 1px solid rgba(245,246,248,0.2);
+        color: var(--ink);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      #montage-bpm {
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: rgba(251,110,144,0.18);
+        border: 1px solid rgba(251,110,144,0.45);
+        color: var(--accent);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+      }
+
+      /* ── Scene 4: Payoff (19.69 - 24.70s) ── */
+      #scene-payoff {
+        opacity: 0;
+        z-index: 5;
+      }
+      #payoff-bg {
+        position: absolute;
+        inset: 0;
+        width: 1920px; height: 1080px;
+        object-fit: cover;
+        filter: brightness(0.55);
+      }
+      #payoff-scrim {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, rgba(9,10,13,0.2) 20%, rgba(9,10,13,0.94) 100%);
+      }
+      #payoff-badge {
+        position: absolute;
+        top: 64px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 10px 26px;
+        border-radius: 999px;
+        background: rgba(251,110,144,0.18);
+        border: 1px solid rgba(251,110,144,0.55);
+        color: var(--accent);
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        opacity: 0;
+      }
+      #payoff-lyrics {
+        position: absolute;
+        bottom: 110px;
+        left: 120px; right: 120px;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 24px;
+      }
+      .pword {
+        font-size: 88px;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+        color: rgba(245,246,248,0.34);
+        opacity: 0;
+      }
+
+      /* ── Scene 5: End Card (24.70 - 30.00s) ── */
+      #scene-end {
+        opacity: 0;
+        z-index: 6;
+        background: var(--ground);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      #end-aura {
+        position: absolute;
+        width: 1100px; height: 560px;
+        background: radial-gradient(ellipse at center, rgba(251,110,144,0.18) 0%, rgba(232,139,90,0.08) 45%, transparent 72%);
+      }
+      #end-logo {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        margin-bottom: 24px;
+        opacity: 0;
+      }
+      #end-logo img { width: 82px; height: 82px; }
+      #end-logo span {
+        font-size: 86px;
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+      }
+      #end-logo span em { font-style: normal; color: var(--accent); }
+      #end-sub {
+        position: relative;
+        font-size: 32px;
+        color: rgba(245,246,248,0.75);
+        margin-bottom: 42px;
+        opacity: 0;
+      }
+      #end-url {
+        position: relative;
+        padding: 20px 56px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent), var(--amber));
+        color: #090a0d;
+        font-size: 34px;
+        font-weight: 900;
+        letter-spacing: -0.01em;
+        margin-bottom: 28px;
+        box-shadow: 0 12px 54px rgba(251,110,144,0.42);
+        opacity: 0;
+      }
+      #end-distros {
+        position: relative;
+        display: flex;
+        gap: 14px;
+        opacity: 0;
+      }
+      .dbadge {
+        padding: 10px 20px;
+        border-radius: 10px;
+        border: 1px solid rgba(245,246,248,0.22);
+        background: rgba(245,246,248,0.06);
+        color: var(--ink);
+        font-size: 20px;
+        font-weight: 700;
+      }
+      #ncs-credit {
+        position: absolute;
+        bottom: 36px;
+        font-size: 18px;
+        color: rgba(245,246,248,0.48);
+        letter-spacing: 0.04em;
+        opacity: 0;
       }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="35" data-width="1920" data-height="1080">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080">
+      <div id="stage-bg"></div>
+      <div id="beat-flash"></div>
 
-      <!-- Scene 1: Intro 0-6s -->
-      <div id="host-intro" class="scene-host clip" data-start="0" data-duration="6" data-track-index="0" data-hold="true">
-        <iframe src="compositions/intro.html" scrolling="no"></iframe>
+      <!-- NCS Audio Bed (Cartoon - On & On) -->
+      <audio id="bgm" class="clip" src="assets/audio/ncs-bgm.mp3" data-start="0" data-duration="30" data-track-index="10"></audio>
+
+      <!-- Scene 1: Hook (0 - 3.66s) -->
+      <div id="scene-hook" class="scene clip" data-start="0" data-duration="3.8" data-track-index="0">
+        <div id="hook-frame">
+          <img src="assets/screenshots/hero-dark.png" alt="Verselyr live window" />
+          <div id="hook-scrim"></div>
+        </div>
+        <div id="hook-copy">
+          <div class="hook-kicker" id="hook-kicker">Linux · Spotify · YT Music · MPD</div>
+          <div class="hook-line" id="hook-l1">STOP ALT-TABBING</div>
+          <div class="hook-line" id="hook-l2">JUST TO <span class="hot">READ LYRICS.</span></div>
+        </div>
       </div>
 
-      <!-- Scene 2: Reveal 5.5-9s -->
-      <div id="host-reveal" class="scene-host clip" data-start="5.5" data-duration="3.5" data-track-index="1" data-hold="true">
-        <iframe src="compositions/reveal.html" scrolling="no"></iframe>
+      <!-- Scene 2: Brand Slam (3.66 - 6.78s) -->
+      <div id="scene-slam" class="scene clip" data-start="3.5" data-duration="3.5" data-track-index="1">
+        <img id="slam-bg" src="assets/screenshots/hero-dark.png" alt="" />
+        <div id="slam-wordmark">
+          <img id="slam-icon" src="assets/favicon.svg" alt="Verselyr" />
+          <div><span class="slam-text" id="st1">Verse</span><span class="slam-text acc" id="st2">lyr</span></div>
+        </div>
+        <div id="eq-bars">
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+        </div>
+        <div id="slam-chips">
+          <span class="chip">35 Styles</span>
+          <span class="chip">15 Shaders</span>
+          <span class="chip">60 FPS OpenGL</span>
+        </div>
       </div>
 
-      <!-- Scene 3: Proof montage 8.5-25s -->
-      <div id="host-proof" class="scene-host clip" data-start="8.5" data-duration="16.5" data-track-index="2" data-hold="true">
-        <iframe src="compositions/proof.html" scrolling="no"></iframe>
+      <!-- Scene 3: Beat-Synced Montage (6.78 - 19.69s) -->
+      <div id="scene-montage" class="scene clip" data-start="6.7" data-duration="13.2" data-track-index="2">
+        <div id="montage-top">
+          <div id="montage-pill">Press T to switch styles live</div>
+          <div id="montage-bpm">♪ 116 BPM · LIVE SYNC</div>
+        </div>
+        <div class="mcard" id="mc0"><div class="mcard-frame"><img src="assets/screenshots/vinyl-spin.png" alt="Vinyl Spin" /><div class="mcard-hud"><span class="mcard-num">01</span><span class="mcard-name">Vinyl Spin</span></div></div></div>
+        <div class="mcard" id="mc1"><div class="mcard-frame"><img src="assets/screenshots/kinetic-poster.png" alt="Kinetic Poster" /><div class="mcard-hud"><span class="mcard-num">02</span><span class="mcard-name">Kinetic Poster</span></div></div></div>
+        <div class="mcard" id="mc2"><div class="mcard-frame"><img src="assets/screenshots/cassette.png" alt="Cassette" /><div class="mcard-hud"><span class="mcard-num">03</span><span class="mcard-name">Cassette</span></div></div></div>
+        <div class="mcard" id="mc3"><div class="mcard-frame"><img src="assets/screenshots/audio-spectrum.png" alt="Audio Spectrum" /><div class="mcard-hud"><span class="mcard-num">04</span><span class="mcard-name">Audio Spectrum</span></div></div></div>
+        <div class="mcard" id="mc4"><div class="mcard-frame"><img src="assets/screenshots/messages-thread.png" alt="Messages Thread" /><div class="mcard-hud"><span class="mcard-num">05</span><span class="mcard-name">Messages Thread</span></div></div></div>
+        <div class="mcard" id="mc5"><div class="mcard-frame"><img src="assets/screenshots/karaoke-sweep.png" alt="Karaoke Sweep" /><div class="mcard-hud"><span class="mcard-num">06</span><span class="mcard-name">Karaoke Sweep</span></div></div></div>
+        <div class="mcard" id="mc6"><div class="mcard-frame"><img src="assets/screenshots/polaroid.png" alt="Polaroid" /><div class="mcard-hud"><span class="mcard-num">07</span><span class="mcard-name">Polaroid</span></div></div></div>
+        <div class="mcard" id="mc7"><div class="mcard-frame"><img src="assets/screenshots/native-design.png" alt="Native Design" /><div class="mcard-hud"><span class="mcard-num">08</span><span class="mcard-name">Native Design</span></div></div></div>
+        <div class="mcard" id="mc8"><div class="mcard-frame"><img src="assets/screenshots/constellation.png" alt="Constellation" /><div class="mcard-hud"><span class="mcard-num">09</span><span class="mcard-name">Constellation</span></div></div></div>
+        <div class="mcard" id="mc9"><div class="mcard-frame"><img src="assets/screenshots/codestyle.png" alt="Codestyle" /><div class="mcard-hud"><span class="mcard-num">10</span><span class="mcard-name">Codestyle</span></div></div></div>
+        <div class="mcard" id="mc10"><div class="mcard-frame"><img src="assets/screenshots/stage-scroll.png" alt="Stage Scroll" /><div class="mcard-hud"><span class="mcard-num">11</span><span class="mcard-name">Stage Scroll</span></div></div></div>
+        <div class="mcard" id="mc11"><div class="mcard-frame"><img src="assets/screenshots/visual.png" alt="Visual" /><div class="mcard-hud"><span class="mcard-num">12</span><span class="mcard-name">Visual</span></div></div></div>
       </div>
 
-      <!-- Scene 4: Payoff 24.5-30s -->
-      <div id="host-payoff" class="scene-host clip" data-start="24.5" data-duration="5.5" data-track-index="3" data-hold="true">
-        <iframe src="compositions/payoff.html" scrolling="no"></iframe>
+      <!-- Scene 4: Payoff (19.69 - 24.70s) -->
+      <div id="scene-payoff" class="scene clip" data-start="19.6" data-duration="5.2" data-track-index="3">
+        <img id="payoff-bg" src="assets/screenshots/vinyl-spin.png" alt="Vinyl Spin" />
+        <div id="payoff-scrim"></div>
+        <div id="payoff-badge">Word-by-word · Millisecond sync</div>
+        <div id="payoff-lyrics">
+          <span class="pword" id="pw0">EVERY</span>
+          <span class="pword" id="pw1">WORD</span>
+          <span class="pword" id="pw2">LOCKED</span>
+          <span class="pword" id="pw3">TO</span>
+          <span class="pword" id="pw4">THE</span>
+          <span class="pword" id="pw5">BEAT.</span>
+        </div>
       </div>
 
-      <!-- Scene 5: End card 29.5-35s -->
-      <div id="host-endcard" class="scene-host clip" data-start="29.5" data-duration="5.5" data-track-index="4" data-hold="true">
-        <iframe src="compositions/endcard.html" scrolling="no"></iframe>
+      <!-- Scene 5: End Card (24.70 - 30.0s) -->
+      <div id="scene-end" class="scene clip" data-start="24.6" data-duration="5.4" data-track-index="4">
+        <div id="end-aura"></div>
+        <div id="end-logo">
+          <img src="assets/favicon.svg" alt="Verselyr" />
+          <span>Verse<em>lyr</em></span>
+        </div>
+        <div id="end-sub">Free &amp; open-source lyrics visualizer for Linux</div>
+        <div id="end-url">kaix-jr.github.io/verselyr</div>
+        <div id="end-distros">
+          <span class="dbadge">.deb (Debian / Ubuntu)</span>
+          <span class="dbadge">.rpm (Fedora)</span>
+          <span class="dbadge">AppImage</span>
+          <span class="dbadge">Arch AUR</span>
+        </div>
+        <div id="ncs-credit">♫ Cartoon, Jéja - On &amp; On (feat. Daniel Levi) [NCS Release]</div>
       </div>
     </div>
 
     <script>
-      // Root orchestration timeline
+      window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
 
-      // Intro: visible immediately at t=0 (fix first_frame_empty)
-      tl.set("#host-intro", { opacity: 1 }, 0);
-      tl.fromTo("#host-intro", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power3.in" }, 5.6);
+      // Helper for subtle beat flash on major drops
+      function beatFlash(t, peak = 0.22) {
+        tl.fromTo("#beat-flash", { opacity: peak }, { opacity: 0, duration: 0.22, ease: "power2.out", immediateRender: false }, t);
+      }
 
-      // Reveal: cross-dissolve over end of intro
-      tl.fromTo("#host-reveal", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 5.5);
-      tl.fromTo("#host-reveal", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power3.in" }, 8.6);
+      // ── Scene 1: Hook (0 - 3.66s) ──
+      tl.fromTo("#hook-frame",
+        { scale: 0.92, rotateX: 6, rotateY: -4 },
+        { scale: 1.0, rotateX: 0, rotateY: 0, duration: 1.4, ease: "power4.out" },
+        0
+      );
+      // Beat punches on 0.945, 1.955, 3.075
+      [0.945, 1.955, 3.075].forEach(bt => {
+        tl.fromTo("#hook-frame", { scale: 1.03 }, { scale: 1.0, duration: 0.3, ease: "power2.out", immediateRender: false }, bt);
+      });
+      tl.fromTo("#hook-kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power4.out" }, 0.3);
+      tl.fromTo("#hook-l1", { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "power4.out" }, 0.48);
+      tl.fromTo("#hook-l2", { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "power4.out" }, 1.425);
+      tl.to("#scene-hook", { opacity: 0, scale: 1.06, duration: 0.28, ease: "power3.in" }, 3.45);
 
-      // Proof: cross-dissolve over end of reveal
-      tl.fromTo("#host-proof", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 8.5);
-      tl.fromTo("#host-proof", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power3.in" }, 24.6);
+      // ── Scene 2: Brand Slam (3.66 - 6.78s) ──
+      beatFlash(3.665, 0.25);
+      tl.fromTo("#scene-slam", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 3.6);
+      tl.fromTo("#slam-icon", { opacity: 0, scale: 0.4, rotation: -25 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.45, ease: "back.out(1.8)" }, 3.665);
+      tl.fromTo("#st1", { opacity: 0, filter: "blur(20px)", y: 30 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.38, ease: "power4.out" }, 3.72);
+      tl.fromTo("#st2", { opacity: 0, filter: "blur(20px)", y: 30 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.38, ease: "power4.out" }, 3.82);
+      tl.fromTo("#eq-bars", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: "power4.out" }, 4.205);
+      // Animate EQ bars deterministically on beats
+      const bars = document.querySelectorAll(".eq-bar");
+      bars.forEach((bar, idx) => {
+        const h1 = 22 + ((idx * 17) % 58);
+        const h2 = 16 + ((idx * 29) % 64);
+        tl.to(bar, { height: h1, duration: 0.26, ease: "power2.out" }, 4.205);
+        tl.to(bar, { height: h2, duration: 0.26, ease: "power2.out" }, 4.735);
+        tl.to(bar, { height: h1 * 0.9, duration: 0.26, ease: "power2.out" }, 5.235);
+        tl.to(bar, { height: h2 * 1.05, duration: 0.26, ease: "power2.out" }, 5.745);
+        tl.to(bar, { height: 28, duration: 0.26, ease: "power2.out" }, 6.285);
+      });
+      tl.fromTo("#slam-chips", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power4.out" }, 4.735);
+      tl.to("#scene-slam", { opacity: 0, scale: 0.95, duration: 0.25, ease: "power3.in" }, 6.58);
 
-      // Payoff: cross-dissolve
-      tl.fromTo("#host-payoff", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 24.5);
-      tl.fromTo("#host-payoff", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "power3.in" }, 29.6);
+      // ── Scene 3: Beat-Synced 3D Style Montage (6.78 - 19.69s) ──
+      beatFlash(6.785, 0.28);
+      tl.fromTo("#scene-montage", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 6.72);
+      tl.fromTo("#montage-top", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power4.out" }, 6.85);
 
-      // End card: cross-dissolve in, hold
-      tl.fromTo("#host-endcard", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.inOut" }, 29.5);
+      // Exact beat-locked cut times from hyperframes beats (12 cards across 6.78s -> 19.69s)
+      const mCuts = [6.785, 7.815, 8.835, 9.875, 10.905, 11.845, 12.795, 13.665, 14.595, 15.555, 16.425, 17.375];
+      mCuts.forEach((t, i) => {
+        const id = `#mc${i}`;
+        const tiltY = i % 2 === 0 ? -4 : 4;
+        const tiltX = i % 3 === 0 ? 3 : -2;
+        const nextT = i < mCuts.length - 1 ? mCuts[i + 1] : 19.65;
+        tl.fromTo(id,
+          { opacity: 0, scale: 1.08, rotateY: tiltY, rotateX: tiltX },
+          { opacity: 1, scale: 1.0, rotateY: 0, rotateX: 0, duration: 0.28, ease: "power4.out", immediateRender: false },
+          t
+        );
+        if (i < mCuts.length - 1) {
+          tl.to(id, { opacity: 0, scale: 0.96, duration: 0.18, ease: "power2.in" }, nextT - 0.05);
+        }
+        if (i % 3 === 0 && i > 0) {
+          beatFlash(t, 0.14);
+        }
+      });
+      tl.to("#scene-montage", { opacity: 0, duration: 0.25, ease: "power3.in" }, 19.5);
 
-      window.__timelines = window.__timelines || {};
+      // ── Scene 4: Payoff (19.69 - 24.70s) ──
+      beatFlash(19.695, 0.25);
+      tl.fromTo("#scene-payoff", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" }, 19.65);
+      tl.fromTo("#payoff-bg", { scale: 1.08 }, { scale: 1.0, duration: 5.0, ease: "power2.out" }, 19.65);
+      tl.fromTo("#payoff-badge", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power4.out" }, 19.8);
+
+      const pBeatTimes = [20.125, 20.565, 21.085, 21.615, 22.275, 22.805];
+      pBeatTimes.forEach((bt, i) => {
+        const id = `#pw${i}`;
+        tl.fromTo(id, { opacity: 0, y: 18, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "power4.out" }, 19.85 + i * 0.05);
+        tl.to(id, { color: i % 2 === 0 ? "#FB6E90" : "#E88B5A", scale: 1.08, duration: 0.14, ease: "power4.out" }, bt);
+        if (i < pBeatTimes.length - 1) {
+          tl.to(id, { color: "rgba(245,246,248,0.38)", scale: 1.0, duration: 0.12, ease: "none" }, bt + 0.38);
+        }
+      });
+      tl.to("#scene-payoff", { opacity: 0, duration: 0.25, ease: "power3.in" }, 24.55);
+
+      // ── Scene 5: End Card (24.70 - 30.00s) ──
+      beatFlash(24.705, 0.22);
+      tl.fromTo("#scene-end", { opacity: 0 }, { opacity: 1, duration: 0.28, ease: "power2.out" }, 24.65);
+      tl.fromTo("#end-logo", { opacity: 0, scale: 0.86, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.45, ease: "power4.out" }, 24.75);
+      tl.fromTo("#end-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power4.out" }, 25.215);
+      tl.fromTo("#end-url", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.7)" }, 25.665);
+      tl.fromTo("#end-distros", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power4.out" }, 26.085);
+      tl.fromTo("#ncs-credit", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 26.5);
+
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>

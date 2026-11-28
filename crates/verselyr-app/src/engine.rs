@@ -71,6 +71,8 @@ pub struct AppState {
     pub color_theme: LyricColorTheme,
     pub prefer_uncensored: bool,
     pub keep_awake: bool,
+    pub reduced_motion: bool,
+    pub high_contrast: bool,
     pub custom_palette: LyricPalette,
     pub artwork_palette: LyricPalette,
     pub artwork: Option<Arc<ArtworkData>>,
@@ -160,6 +162,8 @@ impl AppState {
             color_theme: prefs.color_theme,
             prefer_uncensored: prefs.prefer_uncensored,
             keep_awake: prefs.keep_awake,
+            reduced_motion: prefs.reduced_motion,
+            high_contrast: prefs.high_contrast,
             custom_palette: prefs.custom_palette,
             artwork_palette: LyricPalette::default(),
             artwork: None,
@@ -218,6 +222,13 @@ impl AppState {
     }
 
     pub fn effective_palette(&self, use_demo: bool) -> LyricPalette {
+        if self.high_contrast {
+            return LyricPalette {
+                text: RgbColor::new(255, 255, 255),
+                highlight: RgbColor::new(255, 214, 102),
+                secondary: RgbColor::new(209, 213, 219),
+            };
+        }
         if let Some(fixed) = self.color_theme.fixed_palette() {
             return fixed;
         }
