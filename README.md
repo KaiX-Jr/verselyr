@@ -13,74 +13,21 @@
     <a href="https://github.com/KaiX-Jr/verselyr/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/KaiX-Jr/verselyr?style=flat-square&amp;color=C4A7E7" /></a>
   </p>
   <p>
-    <a href="#download"><img alt="Choose your Linux download" src="https://img.shields.io/badge/Get_Verselyr-Choose_your_Linux-DB749E?style=for-the-badge&amp;logo=linux&amp;logoColor=white" /></a>
+    <a href="#in-motion"><img alt="See Verselyr in motion" src="https://img.shields.io/badge/Explore-See_it_in_motion-DB749E?style=for-the-badge" /></a>
     <a href="https://kaix-jr.github.io/verselyr/"><img alt="Visit website" src="https://img.shields.io/badge/Visit-Website-24242C?style=for-the-badge" /></a>
   </p>
   <p><sub>v0.2.1-alpha · Published builds for x86_64 · Wayland / X11</sub></p>
   <p>
-    <a href="#download">Download</a> ·
+    <a href="#in-motion">In motion</a> ·
     <a href="#experience">Experience</a> ·
     <a href="#gallery">Gallery</a> ·
+    <a href="#download">Download</a> ·
     <a href="#installation">Installation</a> ·
     <a href="#controls">Controls</a> ·
     <a href="#under-the-hood">Architecture</a> ·
     <a href="#open-source">Contribute</a>
   </p>
 </div>
-
----
-
-## Download
-
-<div align="center">
-  <p><strong>One experience. Your choice of Linux.</strong></p>
-  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha"><img src="https://img.shields.io/badge/v0.2.1--alpha-Latest_release-DB749E?style=flat-square" alt="v0.2.1-alpha latest release" /></a> <img src="https://img.shields.io/badge/Published_builds-x86__64-24242C?style=flat-square" alt="Published builds: x86_64" /></p>
-</div>
-
-### Ready to download
-
-<div align="center">
-  <p>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr_0.2.1_amd64.deb"><img src="assets/branding/download-debian.svg" width="48%" alt="Debian &amp; Ubuntu — .deb — download 3.6 MB" /></a>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-1.x86_64.rpm"><img src="assets/branding/download-fedora.svg" width="48%" alt="Fedora &amp; RPM — .rpm — download 3.6 MB" /></a>
-  </p>
-  <p>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/Verselyr-0.2.1-x86_64.AppImage"><img src="assets/branding/download-appimage.svg" width="48%" alt="AppImage — download 5.6 MB" /></a>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-x86_64-linux.tar.gz"><img src="assets/branding/download-tarball.svg" width="48%" alt="Portable tarball — download 4.6 MB" /></a>
-  </p>
-  <p><sub><strong>Installation:</strong> <a href="#debian-ubuntu">Debian / Ubuntu</a> · <a href="#fedora-rpm">Fedora / RPM</a> · <a href="#appimage">AppImage</a> · <a href="#portable-tarball">Tarball</a></sub></p>
-  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha">Release notes</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases">All releases</a></p>
-</div>
-
-### More ways to install — packaging previews
-
-<div align="center">
-  <p>
-    <a href="packaging/arch/PKGBUILD"><img src="assets/branding/download-arch.svg" width="48%" alt="Arch Linux — source PKGBUILD" /></a>
-    <a href="packaging/arch/verselyr-bin/PKGBUILD"><img src="assets/branding/download-arch-bin.svg" width="48%" alt="Arch binary — experimental local package recipe" /></a>
-  </p>
-  <p>
-    <a href="packaging/flatpak/io.github.kaix_jr.Verselyr.yml"><img src="assets/branding/download-flatpak.svg" width="48%" alt="Flatpak — development manifest; no published bundle" /></a>
-    <a href=".github/workflows/release.yml"><img src="assets/branding/download-arm64.svg" width="48%" alt="ARM64 — build workflow; no released binaries" /></a>
-  </p>
-  <p><sub><a href="#arch-linux">Arch source</a> · <a href="#arch-binary">Arch binary</a> · <a href="#flatpak">Flatpak status</a> · <a href="#arm64">ARM64 status</a></sub></p>
-</div>
-
-> [!IMPORTANT]
-> The four prebuilt downloads above are published for x86_64 (amd64). Arch recipes are available in this repository; AUR publication has not been confirmed. Flatpak and ARM64 are in development, not published downloads. Verselyr is alpha software and requires compatible runtime libraries (GTK 4.14+, OpenGL 3.3+ and other dependencies). Compatibility with every distribution or release is not guaranteed.
-
-<details>
-<summary><strong>What's new in v0.2.1-alpha</strong></summary>
-
-- Responsive playback controls during lyric and artwork lookups; stale lookups are cancelled on rapid track changes.
-- Clearer player, lookup and missing-lyrics states, with a built-in demo and local `.lrc` import.
-- Automatic or pinned MPRIS player selection.
-- Idle background and lyric redraws pause to reduce unnecessary work.
-- AppImage, Debian, RPM and portable tarball packages with SHA-256 checksums.
-
-[Read the release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha).
-
-</details>
 
 ---
 
@@ -183,6 +130,62 @@ More screenshots: [Polaroid](docs/showcase/polaroid.png) · [Visual](docs/showca
 Rain glass responds to wiping, Fluid ink creates fluid splats, and Water caustics produces interactive ripples. Auto-Shuffle cycles through 25 stage styles every five seconds until locked.
 
 </details>
+
+---
+
+## Download
+
+<div align="center">
+  <p><strong>One experience. Your choice of Linux.</strong></p>
+  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha"><img src="https://img.shields.io/badge/v0.2.1--alpha-Latest_release-DB749E?style=flat-square" alt="v0.2.1-alpha latest release" /></a> <img src="https://img.shields.io/badge/Published_builds-x86__64-24242C?style=flat-square" alt="Published builds: x86_64" /></p>
+</div>
+
+### Ready to download
+
+<div align="center">
+  <p>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr_0.2.1_amd64.deb"><img src="assets/branding/download-debian.svg" width="48%" alt="Debian &amp; Ubuntu — .deb — download 3.6 MB" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-1.x86_64.rpm"><img src="assets/branding/download-fedora.svg" width="48%" alt="Fedora &amp; RPM — .rpm — download 3.6 MB" /></a>
+  </p>
+  <p>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/Verselyr-0.2.1-x86_64.AppImage"><img src="assets/branding/download-appimage.svg" width="48%" alt="AppImage — download 5.6 MB" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-x86_64-linux.tar.gz"><img src="assets/branding/download-tarball.svg" width="48%" alt="Portable tarball — download 4.6 MB" /></a>
+  </p>
+  <p><sub><strong>Installation:</strong> <a href="#debian-ubuntu">Debian / Ubuntu</a> · <a href="#fedora-rpm">Fedora / RPM</a> · <a href="#appimage">AppImage</a> · <a href="#portable-tarball">Tarball</a></sub></p>
+  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha">Release notes</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases">All releases</a></p>
+</div>
+
+### More ways to install — packaging previews
+
+<div align="center">
+  <p>
+    <a href="packaging/arch/PKGBUILD"><img src="assets/branding/download-arch.svg" width="48%" alt="Arch Linux — source PKGBUILD" /></a>
+    <a href="packaging/arch/verselyr-bin/PKGBUILD"><img src="assets/branding/download-arch-bin.svg" width="48%" alt="Arch binary — experimental local package recipe" /></a>
+  </p>
+  <p>
+    <a href="packaging/flatpak/io.github.kaix_jr.Verselyr.yml"><img src="assets/branding/download-flatpak.svg" width="48%" alt="Flatpak — development manifest; no published bundle" /></a>
+    <a href=".github/workflows/release.yml"><img src="assets/branding/download-arm64.svg" width="48%" alt="ARM64 — build workflow; no released binaries" /></a>
+  </p>
+  <p><sub><a href="#arch-linux">Arch source</a> · <a href="#arch-binary">Arch binary</a> · <a href="#flatpak">Flatpak status</a> · <a href="#arm64">ARM64 status</a></sub></p>
+</div>
+
+> [!IMPORTANT]
+> The four prebuilt downloads above are published for x86_64 (amd64). Arch recipes are available in this repository; AUR publication has not been confirmed. Flatpak and ARM64 are in development, not published downloads. Verselyr is alpha software and requires compatible runtime libraries (GTK 4.14+, OpenGL 3.3+ and other dependencies). Compatibility with every distribution or release is not guaranteed.
+
+<details>
+<summary><strong>What's new in v0.2.1-alpha</strong></summary>
+
+- Responsive playback controls during lyric and artwork lookups; stale lookups are cancelled on rapid track changes.
+- Clearer player, lookup and missing-lyrics states, with a built-in demo and local `.lrc` import.
+- Automatic or pinned MPRIS player selection.
+- Idle background and lyric redraws pause to reduce unnecessary work.
+- AppImage, Debian, RPM and portable tarball packages with SHA-256 checksums.
+
+[Read the release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha).
+
+</details>
+
+---
 
 <a id="quick-start"></a>
 
