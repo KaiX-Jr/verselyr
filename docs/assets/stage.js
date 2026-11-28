@@ -328,6 +328,7 @@
       { x: 1.11, y: -.54, z: -.82, pitch: .34, yaw: -.53, roll: .21, lens: 8.0, warmth: .60, signal: 0 },
       { x: .91, y: .68, z: -2.32, pitch: -.53, yaw: .73, roll: -.49, lens: 8.7, warmth: .32, signal: 1 },
       { x: 1.03, y: -.64, z: -1.65, pitch: .20, yaw: .37, roll: -.11, lens: 9.8, warmth: .93, signal: 0 },
+      { x: 1.24, y: -.28, z: -1.42, pitch: -.14, yaw: .91, roll: .27, lens: 9.3, warmth: .78, signal: .45 },
     ];
     const state = { ...settings[0] };
     let anchors = [];
@@ -344,8 +345,12 @@
     let contextLost = false;
 
     function readChapter() {
+      if (!anchors.length) return;
       const y = window.scrollY;
-      const index = Math.max(0, anchors.findLastIndex((anchor) => y >= anchor));
+      const index = Math.min(
+        settings.length - 1,
+        Math.max(0, anchors.findLastIndex((anchor) => y >= anchor)),
+      );
       from = settings[index];
       to = settings[index + 1] ?? from;
       const start = anchors[index];
