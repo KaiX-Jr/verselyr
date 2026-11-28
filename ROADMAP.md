@@ -12,6 +12,15 @@ This is a **proposed discussion roadmap**, not a release commitment or a dated s
 - [x] Status Island transport and seekable transcript
 - [x] PNG lyric card export
 
+## Shipped in v0.2.1-alpha
+
+- [x] AppImage, Debian, RPM and portable tarball release assets with SHA-256 checksums
+- [x] Responsive playback during lyric and artwork lookups
+- [x] Local LRC import, clearer playback states and pinned player selection
+- [x] Idle redraw throttling
+
+An Arch source-build recipe is also available in [packaging/arch](packaging/arch).
+
 ## Possible next priorities
 
 | Area | Candidate improvement |
@@ -20,7 +29,7 @@ This is a **proposed discussion roadmap**, not a release commitment or a dated s
 | Synchronization | Improve fallback timing and recovery from stale timestamps |
 | Accessibility | Review contrast, reduced-motion options and keyboard workflows |
 | Performance | Profile complex visual styles and shader workloads |
-| Distribution | Evaluate additional Linux packaging formats |
+| Distribution | Broaden distribution testing and evaluate additional packaging formats |
 | Documentation | Add troubleshooting and more contributor examples |
 
 Ideas and feedback belong in [GitHub Issues](https://github.com/KaiX-Jr/verselyr/issues).
