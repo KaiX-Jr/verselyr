@@ -33,6 +33,15 @@
 
 ## In motion
 
+### Launch film
+
+<div align="center">
+  <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-launch.mp4"><img src="assets/branding/launch-film.svg" width="100%" alt="Verselyr launch film — open the MP4 video, 6.1 MB" /></a>
+  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-launch.mp4"><strong>Open or download the launch video (.mp4)</strong></a> · <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha">Release assets</a></p>
+</div>
+
+### Live application preview
+
 <div align="center">
   <picture>
     <source media="(prefers-reduced-motion: no-preference)" srcset="docs/showcase/kinetic-poster-demo.webp" />
