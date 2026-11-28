@@ -26,6 +26,7 @@ strip --strip-unneeded "$RPM_TOP/SOURCES/verselyr" 2>/dev/null || true
 cp "$ROOT_DIR/packaging/appimage/verselyr.desktop" "$RPM_TOP/SOURCES/verselyr.desktop"
 cp "$ROOT_DIR/packaging/appimage/verselyr.png" "$RPM_TOP/SOURCES/verselyr.png"
 cp "$ROOT_DIR/packaging/appimage/verselyr.svg" "$RPM_TOP/SOURCES/verselyr.svg"
+cp "$ROOT_DIR/LICENSE.md" "$RPM_TOP/SOURCES/LICENSE.md"
 
 cat > "$RPM_TOP/SPECS/verselyr.spec" <<EOF
 %global debug_package %{nil}
@@ -51,8 +52,10 @@ install -Dm755 %{_sourcedir}/verselyr %{buildroot}%{_bindir}/verselyr
 install -Dm644 %{_sourcedir}/verselyr.desktop %{buildroot}%{_datadir}/applications/verselyr.desktop
 install -Dm644 %{_sourcedir}/verselyr.png %{buildroot}%{_datadir}/icons/hicolor/256x256/apps/verselyr.png
 install -Dm644 %{_sourcedir}/verselyr.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/verselyr.svg
+install -Dm644 %{_sourcedir}/LICENSE.md %{buildroot}%{_datadir}/licenses/verselyr/LICENSE.md
 
 %files
+%license %{_datadir}/licenses/verselyr/LICENSE.md
 %{_bindir}/verselyr
 %{_datadir}/applications/verselyr.desktop
 %{_datadir}/icons/hicolor/256x256/apps/verselyr.png

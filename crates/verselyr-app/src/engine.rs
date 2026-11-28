@@ -1,9 +1,12 @@
 use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::Deserialize;
+use tokio::io::AsyncReadExt;
 use tokio::sync::mpsc;
+use tokio::task::JoinHandle;
 
 use verselyr_core::cache::LyricCache;
 use verselyr_core::clock::PlaybackClock;
@@ -13,7 +16,7 @@ use verselyr_core::model::{
 };
 use verselyr_core::mpris::MprisMonitor;
 use verselyr_core::palette::{resolve_artwork_data, ArtworkData, ArtworkLookup};
-use verselyr_core::providers::{LookupRequest, LyricsResolver};
+use verselyr_core::providers::{parse_standard_lrc, LookupOutcome, LookupRequest, LyricsResolver};
 use verselyr_core::visuals::WordVisualResolver;
 
 use crate::ambient::{monitor_audio, AmbientSettings};
@@ -50,6 +53,8 @@ pub enum EngineCommand {
     SetVolume(f64),
     SetUncensored(bool),
     SeekTo(u64),
+    SelectPlayer(Option<String>),
+    ImportLyrics { path: PathBuf, track_revision: Option<u64> },
 }
 
 pub struct AppState {
@@ -86,9 +91,14 @@ pub struct AppState {
     pub demo_palette: LyricPalette,
     pub demo_track: LyricTrack,
     pub demo_duration_ms: u64,
-    pub demo_clock: PlaybackClock,
+    pub preview_clock: PlaybackClock,
+    local_preview: Option<LyricTrack>,
     pub live_track: Option<LyricTrack>,
     pub live_clock: PlaybackClock,
+    pub lyrics_revision: u64,
+    pub track_revision: u64,
+    pub players: Vec<String>,
+    pub preferred_player: Option<String>,
     pub active_bus_name: Option<String>,
     pub active_track_id: Option<String>,
     pub active_track_duration_ms: Option<u64>,
@@ -102,6 +112,7 @@ pub struct AppState {
     pub volume: f64,
     pub fetching_lyrics: bool,
     pub checklist: PlayerChecklist,
+    lyrics_imported: bool,
 }
 
 impl AppState {
@@ -126,8 +137,8 @@ impl AppState {
             secondary: RgbColor::from_hex(&demo.palette.secondary).unwrap_or(defaults.secondary),
         };
 
-        let mut demo_clock = PlaybackClock::default();
-        demo_clock.reset_for_track(0, PlaybackStatus::Playing, Instant::now());
+        let mut preview_clock = PlaybackClock::default();
+        preview_clock.reset_for_track(0, PlaybackStatus::Playing, Instant::now());
 
         let initial_style = if prefs.style_shuffle {
             LyricStyle::pick_shuffled(None, 0)
@@ -166,9 +177,14 @@ impl AppState {
             demo_palette,
             demo_track,
             demo_duration_ms: demo.duration_ms,
-            demo_clock,
+            preview_clock,
+            local_preview: None,
             live_track: None,
             live_clock: PlaybackClock::default(),
+            lyrics_revision: 0,
+            track_revision: 0,
+            players: Vec::new(),
+            preferred_player: prefs.preferred_player,
             active_bus_name: None,
             active_track_id: None,
             active_track_duration_ms: None,
@@ -181,6 +197,7 @@ impl AppState {
             playback_status: PlaybackStatus::Stopped,
             volume: 0.7,
             fetching_lyrics: false,
+            lyrics_imported: false,
             checklist: PlayerChecklist {
                 player_open: false,
                 player_name: None,
@@ -227,26 +244,70 @@ impl AppState {
         next
     }
 
-    pub fn tick_demo(&mut self, now: Instant) -> u64 {
-        if self.demo_clock.raw_position_ms(now) >= self.demo_duration_ms {
-            self.demo_clock
-                .reset_for_track(0, PlaybackStatus::Playing, now);
-        }
-        self.demo_clock.effective_position_ms(now)
+    pub fn using_preview(&self) -> bool {
+        self.demo_mode || self.local_preview.is_some()
     }
 
-    pub fn toggle_demo_play(&mut self, now: Instant) {
-        let next = if self.demo_clock.is_playing() {
+    pub fn preview_track(&self) -> &LyricTrack {
+        self.local_preview.as_ref().unwrap_or(&self.demo_track)
+    }
+
+    pub fn set_demo_mode(&mut self, active: bool) {
+        self.local_preview = None;
+        self.demo_mode = active;
+        if active {
+            self.preview_clock.reset_for_track(0, PlaybackStatus::Playing, Instant::now());
+        }
+        self.lyrics_revision = self.lyrics_revision.wrapping_add(1);
+    }
+
+    pub fn tick_preview(&mut self, now: Instant) -> u64 {
+        let duration = self.active_duration_ms(true);
+        let end = self.preview_clock.raw_position_ms(now) >= duration;
+        if end && self.preview_clock.is_playing() {
+            if self.demo_mode {
+                self.preview_clock.reset_for_track(0, PlaybackStatus::Playing, now);
+            } else {
+                self.preview_clock.seek_to(duration, now);
+                self.preview_clock.set_status(PlaybackStatus::Paused, now);
+            }
+        }
+        self.preview_clock.effective_position_ms(now)
+    }
+
+    fn toggle_preview_play(&mut self, now: Instant) {
+        let next = if self.preview_clock.is_playing() {
             PlaybackStatus::Paused
         } else {
+            if self.preview_clock.raw_position_ms(now) >= self.active_duration_ms(true) {
+                self.preview_clock.seek_to(0, now);
+            }
             PlaybackStatus::Playing
         };
-        self.demo_clock.set_status(next, now);
+        self.preview_clock.set_status(next, now);
     }
 
-    pub fn active_duration_ms(&self, use_demo: bool) -> u64 {
-        if use_demo {
-            return self.demo_duration_ms.max(1);
+    fn handle_preview_transport(&mut self, command: &EngineCommand, now: Instant) -> bool {
+        if !self.using_preview() {
+            return false;
+        }
+        match command {
+            EngineCommand::PlayPause => self.toggle_preview_play(now),
+            EngineCommand::Previous | EngineCommand::Next => self.preview_clock.seek_to(0, now),
+            EngineCommand::SeekTo(position) => {
+                self.preview_clock.seek_to((*position).min(self.active_duration_ms(true)), now);
+            }
+            EngineCommand::SetVolume(_) => {}
+            _ => return false,
+        }
+        true
+    }
+
+    pub fn active_duration_ms(&self, use_preview: bool) -> u64 {
+        if use_preview {
+            return self.local_preview.as_ref()
+                .and_then(|track| track.lines.last().map(|line| line.end_ms.max(1)))
+                .unwrap_or(self.demo_duration_ms.max(1));
         }
         if let Some(d) = self.active_track_duration_ms.filter(|&d| d > 0) {
             return d;
@@ -257,6 +318,116 @@ impl AppState {
             .unwrap_or(1)
             .max(1)
     }
+
+    fn set_live_track(&mut self, track: Option<LyricTrack>) {
+        self.live_track = track;
+        self.lyrics_revision = self.lyrics_revision.wrapping_add(1);
+    }
+
+    fn clear_player(&mut self, status: &str, now: Instant) {
+        if self.active_bus_name.take().is_some() {
+            self.track_revision = self.track_revision.wrapping_add(1);
+            self.set_live_track(None);
+        }
+        self.lyrics_imported = false;
+        self.fetching_lyrics = false;
+        self.active_track_id = None;
+        self.active_track_duration_ms = None;
+        self.active_title.clear();
+        self.active_artist.clear();
+        self.active_identity_key = None;
+        self.playback_status = PlaybackStatus::Stopped;
+        if self.artwork.is_some() {
+            self.set_artwork(None);
+        }
+        self.live_clock.reset_for_track(0, PlaybackStatus::Stopped, now);
+        self.checklist = PlayerChecklist {
+            player_open: false,
+            player_name: None,
+            metadata_readable: false,
+            track_summary: None,
+            lyrics_status: status.into(),
+            nudge_ms: 0,
+        };
+    }
+}
+
+// Only the newest task in each slot can publish. Dropping an ordinary
+// JoinHandle would detach it, so explicitly abort superseded requests.
+struct Latest<T>(Option<JoinHandle<T>>);
+
+impl<T> Latest<T> {
+    fn cancel(&mut self) {
+        if let Some(task) = self.0.take() {
+            task.abort();
+        }
+    }
+
+    fn start(&mut self, work: impl std::future::Future<Output = T> + Send + 'static)
+    where
+        T: Send + 'static,
+    {
+        self.cancel();
+        self.0 = Some(tokio::spawn(work));
+    }
+
+    async fn finish(&mut self) -> Option<T> {
+        let output = match self.0.as_mut() {
+            Some(task) => task.await.ok(),
+            None => std::future::pending().await,
+        };
+        self.0 = None;
+        output
+    }
+}
+
+impl<T> Drop for Latest<T> {
+    fn drop(&mut self) {
+        self.cancel();
+    }
+}
+
+async fn read_local_lyrics(
+    path: &Path,
+    title: String,
+    artist: String,
+    visuals: &WordVisualResolver,
+) -> Result<LyricTrack, &'static str> {
+    const LIMIT: u64 = 1024 * 1024;
+    let metadata = tokio::fs::metadata(path).await.map_err(|_| "Could not open the lyric file")?;
+    if !metadata.is_file() || metadata.len() > LIMIT {
+        return Err("Choose a lyric file smaller than 1 MiB");
+    }
+    let file = tokio::fs::File::open(path).await.map_err(|_| "Could not open the lyric file")?;
+    let mut content = String::new();
+    file.take(LIMIT + 1).read_to_string(&mut content).await
+        .map_err(|_| "Could not read the lyric file as UTF-8")?;
+    if content.len() as u64 > LIMIT {
+        return Err("Choose a lyric file smaller than 1 MiB");
+    }
+    parse_local_lyrics(&content, title, artist, visuals)
+}
+
+fn parse_local_lyrics(
+    content: &str,
+    title: String,
+    artist: String,
+    visuals: &WordVisualResolver,
+) -> Result<LyricTrack, &'static str> {
+    let lines = parse_standard_lrc(content);
+    if lines.is_empty() {
+        return Err("This file has no timed LRC lines");
+    }
+    let mut track = LyricTrack {
+        title,
+        artist,
+        lines,
+        source: LyricSource::LocalFile,
+        timing_mode: TimingMode::Interpolated,
+        duration_gap_ms: 0,
+    };
+    visuals.annotate_track(&mut track);
+    Ok(track)
 }
 
 pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<EngineCommand> {
@@ -270,23 +441,78 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
 
         rt.block_on(async move {
             tokio::spawn(monitor_audio(Arc::clone(&state)));
-            let monitor = MprisMonitor::connect().await.ok();
+            let mut monitor = MprisMonitor::connect().await.ok();
             let resolver = LyricsResolver::new(LyricCache::open_default());
             let visuals = WordVisualResolver::default();
 
-            let mut active_key: Option<String> = None;
             let mut active_art: Option<String> = None;
             let mut last_volume_write: Option<Instant> = None;
+            let mut seek_at: Option<Instant> = None;
             let mut poll_tick = tokio::time::interval(Duration::from_millis(600));
+            poll_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            let mut lyrics = Latest::<LookupOutcome>(None);
+            let mut artwork = Latest::<Option<ArtworkData>>(None);
+            let mut local = Latest::<(Option<u64>, Result<LyricTrack, &'static str>)>(None);
 
             loop {
                 let mut force_refresh = false;
                 tokio::select! {
                     _ = poll_tick.tick() => {},
-                    Some(cmd) = rx.recv() => {
+                    result = lyrics.finish() => {
+                        let mut guard = state.lock().unwrap();
+                        guard.fetching_lyrics = false;
+                        if let Some(outcome) = result {
+                            guard.set_live_track(outcome.track);
+                            guard.checklist.lyrics_status = outcome.status_label;
+                        } else {
+                            guard.checklist.lyrics_status = "Lyric lookup was interrupted".into();
+                        }
+                        continue;
+                    }
+                    result = artwork.finish() => {
+                        if let Some(Some(art)) = result {
+                            state.lock().unwrap().set_artwork(Some(art));
+                        }
+                        continue;
+                    }
+                    result = local.finish() => {
+                        let mut guard = state.lock().unwrap();
+                        match result {
+                            Some((Some(revision), _)) if guard.track_revision != revision => {
+                                guard.set_toast("The song changed. Choose the lyric file again.");
+                            }
+                            Some((Some(_), Ok(track))) => {
+                                lyrics.cancel();
+                                guard.set_demo_mode(false);
+                                guard.save_preferences();
+                                guard.set_live_track(Some(track));
+                                guard.lyrics_imported = true;
+                                guard.fetching_lyrics = false;
+                                guard.checklist.lyrics_status = "Using local LRC lyrics".into();
+                            }
+                            Some((None, Ok(track))) => {
+                                guard.set_demo_mode(false);
+                                guard.save_preferences();
+                                guard.local_preview = Some(track);
+                                guard.preview_clock.reset_for_track(0, PlaybackStatus::Paused, Instant::now());
+                                guard.set_toast("Lyric file loaded. Press Play to preview.");
+                            }
+                            Some((_, Err(message))) => guard.set_toast(message),
+                            None => guard.set_toast("Could not load the lyric file"),
+                        }
+                        continue;
+                    }
+                    cmd = rx.recv() => {
+                        let Some(cmd) = cmd else { break };
+                        if state.lock().unwrap().handle_preview_transport(&cmd, Instant::now()) {
+                            continue;
+                        }
                         match cmd {
                             EngineCommand::Nudge(delta) => {
                                 let mut guard = state.lock().unwrap();
+                                if guard.using_preview() || guard.active_bus_name.is_none() {
+                                    continue;
+                                }
                                 let nudge = guard.live_clock.nudge_by(delta);
                                 guard.checklist.nudge_ms = nudge;
                                 if let Some(key) = guard.active_identity_key.clone() {
@@ -300,6 +526,9 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
                             }
                             EngineCommand::ResetNudge => {
                                 let mut guard = state.lock().unwrap();
+                                if guard.using_preview() || guard.active_bus_name.is_none() {
+                                    continue;
+                                }
                                 guard.live_clock.reset_nudge();
                                 guard.checklist.nudge_ms = 0;
                                 if let Some(key) = guard.active_identity_key.clone() {
@@ -309,50 +538,75 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
                                 guard.set_toast("Sync offset reset");
                             }
                             EngineCommand::ForceRefresh => {
-                                force_refresh = true;
+                                force_refresh = !state.lock().unwrap().using_preview();
                             }
                             EngineCommand::SetUncensored(val) => {
-                                state.lock().unwrap().prefer_uncensored = val;
-                                force_refresh = true;
+                                let mut guard = state.lock().unwrap();
+                                guard.prefer_uncensored = val;
+                                force_refresh = !guard.lyrics_imported;
+                            }
+                            EngineCommand::SelectPlayer(preferred) => {
+                                let mut guard = state.lock().unwrap();
+                                if preferred != guard.preferred_player {
+                                    guard.preferred_player = preferred;
+                                    guard.save_preferences();
+                                    lyrics.cancel();
+                                    artwork.cancel();
+                                    active_art = None;
+                                    guard.clear_player("Switching players…", Instant::now());
+                                }
+                            }
+                            EngineCommand::ImportLyrics { path, track_revision } => {
+                                let (title, artist) = {
+                                    let mut guard = state.lock().unwrap();
+                                    if track_revision.is_some_and(|revision| revision != guard.track_revision) {
+                                        guard.set_toast("The song changed. Choose the lyric file again.");
+                                        continue;
+                                    }
+                                    if track_revision.is_some() {
+                                        (guard.active_title.clone(), guard.active_artist.clone())
+                                    } else {
+                                        let title = path.file_stem()
+                                            .map(|name| name.to_string_lossy().into_owned())
+                                            .unwrap_or_else(|| "Local lyrics".into());
+                                        (title, String::new())
+                                    }
+                                };
+                                let visuals = visuals.clone();
+                                local.start(async move {
+                                    (track_revision, read_local_lyrics(&path, title, artist, &visuals).await)
+                                });
+                                continue;
                             }
                             EngineCommand::SeekTo(target_ms) => {
                                 let now = Instant::now();
-                                let (bus_opt, tid_opt, cur_ms, is_demo) = {
-                                    let mut guard = state.lock().unwrap();
-                                    let use_demo = guard.demo_mode || guard.live_track.is_none();
-                                    if use_demo && guard.active_bus_name.is_none() {
-                                        guard.demo_clock.seek_to(target_ms, now);
-                                        (None, None, target_ms, true)
-                                    } else {
-                                        let cur = guard.live_clock.raw_position_ms(now);
-                                        guard.live_clock.seek_to(target_ms, now);
-                                        (
-                                            guard.active_bus_name.clone(),
-                                            guard.active_track_id.clone(),
-                                            cur,
-                                            guard.demo_mode,
-                                        )
-                                    }
+                                let (bus, track_id, current) = {
+                                    let guard = state.lock().unwrap();
+                                    (
+                                        guard.active_bus_name.clone(),
+                                        guard.active_track_id.clone(),
+                                        guard.live_clock.raw_position_ms(now),
+                                    )
                                 };
-                                if !is_demo {
-                                    if let (Some(ref mon), Some(ref bus)) = (&monitor, &bus_opt) {
-                                        let _ = mon.seek_to(bus, tid_opt.as_deref(), cur_ms, target_ms).await;
+                                if let (Some(mon), Some(bus)) = (&monitor, bus) {
+                                    let result = tokio::time::timeout(
+                                        Duration::from_secs(1),
+                                        mon.seek_to(&bus, track_id.as_deref(), current, target_ms),
+                                    ).await;
+                                    let mut guard = state.lock().unwrap();
+                                    if matches!(result, Ok(Ok(()))) {
+                                        let now = Instant::now();
+                                        seek_at = Some(now);
+                                        guard.live_clock.seek_to(target_ms, now);
+                                    } else {
+                                        guard.set_toast("This player could not seek");
                                     }
                                 }
                             }
                             EngineCommand::PlayPause => {
-                                let (bus_opt, is_demo) = {
-                                    let mut guard = state.lock().unwrap();
-                                    let use_demo = guard.demo_mode || guard.live_track.is_none();
-                                    if use_demo && guard.active_bus_name.is_none() {
-                                        guard.toggle_demo_play(Instant::now());
-                                    }
-                                    (guard.active_bus_name.clone(), guard.demo_mode)
-                                };
-                                if !is_demo {
-                                    if let (Some(ref mon), Some(ref bus)) = (&monitor, &bus_opt) {
-                                        let _ = mon.send_transport(bus, "PlayPause").await;
-                                    }
+                                let bus = state.lock().unwrap().active_bus_name.clone();
+                                if let (Some(mon), Some(bus)) = (&monitor, bus) {
+                                    let _ = mon.send_transport(&bus, "PlayPause").await;
                                 }
                             }
                             EngineCommand::Next | EngineCommand::Previous => {
@@ -361,76 +615,89 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
                                 } else {
                                     "Previous"
                                 };
-                                let (bus_opt, is_demo) = {
-                                    let mut guard = state.lock().unwrap();
-                                    let use_demo = guard.demo_mode || guard.live_track.is_none();
-                                    if use_demo && guard.active_bus_name.is_none() {
-                                        guard.demo_clock.seek_to(0, Instant::now());
-                                    }
-                                    (guard.active_bus_name.clone(), guard.demo_mode)
-                                };
-                                if !is_demo {
-                                    if let (Some(ref mon), Some(ref bus)) = (&monitor, &bus_opt) {
-                                        let _ = mon.send_transport(bus, method).await;
-                                    }
+                                let bus = state.lock().unwrap().active_bus_name.clone();
+                                if let (Some(mon), Some(bus)) = (&monitor, bus) {
+                                    let _ = mon.send_transport(&bus, method).await;
                                 }
                             }
                             EngineCommand::SetVolume(vol) => {
                                 let clamped = vol.clamp(0.0, 1.0);
                                 last_volume_write = Some(Instant::now());
-                                let (bus_opt, is_demo) = {
+                                let bus = {
                                     let mut guard = state.lock().unwrap();
                                     guard.volume = clamped;
-                                    (guard.active_bus_name.clone(), guard.demo_mode)
+                                    guard.active_bus_name.clone()
                                 };
-                                if !is_demo {
-                                    if let (Some(ref mon), Some(ref bus)) = (&monitor, &bus_opt) {
-                                        let _ = mon.set_volume(bus, clamped).await;
-                                    }
+                                if let (Some(mon), Some(bus)) = (&monitor, bus) {
+                                    let _ = mon.set_volume(&bus, clamped).await;
                                 }
                             }
                         }
                     }
                 }
 
-                let Some(ref mon) = monitor else {
-                    let mut guard = state.lock().unwrap();
-                    guard.checklist.player_open = false;
-                    guard.checklist.lyrics_status = "Session D-Bus unavailable".into();
+                if monitor.is_none() {
+                    monitor = MprisMonitor::connect().await.ok();
+                }
+                let Some(mon) = &monitor else {
+                    state.lock().unwrap().checklist.lyrics_status = "Session D-Bus unavailable".into();
                     continue;
                 };
 
                 let now = Instant::now();
-                match mon.sample_active().await {
-                    Ok(Some(snap)) => {
+                let Ok(players) = mon.list_players().await else {
+                    monitor = None;
+                    active_art = None;
+                    lyrics.cancel();
+                    artwork.cancel();
+                    let mut guard = state.lock().unwrap();
+                    guard.players.clear();
+                    guard.clear_player("Session D-Bus unavailable", now);
+                    continue;
+                };
+                let preferred = state.lock().unwrap().preferred_player.clone();
+                let snapshot = mon.sample_players(&players, preferred.as_deref()).await;
+                let unavailable = preferred.as_ref().is_some_and(|name| !players.contains(name));
+                state.lock().unwrap().players = players;
+                match snapshot {
+                    Some(snap) => {
                         let key = snap.track.identity_key();
-                        let track_changed = active_key.as_ref() != Some(&key);
                         let artwork_changed = snap.track.artwork_url != active_art;
-                        let prefer_uncensored = {
+                        let (track_changed, prefer_uncensored) = {
                             let mut guard = state.lock().unwrap();
+                            let track_changed = guard.active_identity_key.as_ref() != Some(&key)
+                                || guard.active_bus_name.as_ref() != Some(&snap.track.bus_name)
+                                || guard.active_track_id != snap.track.track_id;
                             if track_changed {
-                                active_key = Some(key.clone());
+                                seek_at = None;
+                                guard.track_revision = guard.track_revision.wrapping_add(1);
                                 guard.active_identity_key = Some(key.clone());
                                 guard.live_clock.reset_for_track(snap.position_ms, snap.status, now);
                                 if let Some(&saved_nudge) = guard.track_offsets.get(&key) {
                                     guard.live_clock.set_nudge(saved_nudge);
                                 }
-                                guard.live_track = None;
+                                guard.set_live_track(None);
+                                guard.lyrics_imported = false;
                                 guard.fetching_lyrics = true;
                                 guard.checklist.lyrics_status = "Looking for lyrics…".into();
                                 if guard.style_shuffle
+                                    && !guard.using_preview()
                                     && !guard.transcript_open
                                     && guard.style_preview.is_none()
                                 {
                                     guard.advance_shuffled_style(now);
                                 }
-                            } else {
+                            } else if !seek_at.is_some_and(|start| {
+                                now.duration_since(start) < Duration::from_millis(850)
+                                    && snap.position_ms.abs_diff(guard.live_clock.raw_position_ms(now)) > 350
+                            }) {
+                                seek_at = None;
                                 guard.live_clock.sync_sample(snap.position_ms, snap.status, now);
+                            } else if snap.status != guard.playback_status {
+                                guard.live_clock.set_status(snap.status, now);
                             }
-                            if (track_changed || artwork_changed) && guard.artwork.is_some() {
-                                if track_changed {
-                                    guard.set_artwork(None);
-                                }
+                            if track_changed && guard.artwork.is_some() {
+                                guard.set_artwork(None);
                             }
                             guard.active_bus_name = Some(snap.track.bus_name.clone());
                             guard.active_track_id = snap.track.track_id.clone();
@@ -454,85 +721,115 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
                                 Some(format!("{} — {}", snap.track.artist, snap.track.title))
                             };
                             guard.checklist.nudge_ms = guard.live_clock.nudge_ms();
-                            guard.prefer_uncensored
+                            (track_changed, guard.prefer_uncensored)
                         };
 
                         let refresh_lyrics = track_changed || force_refresh;
                         let refresh_artwork = track_changed || artwork_changed || force_refresh;
                         if force_refresh {
-                            state.lock().unwrap().fetching_lyrics = true;
-                        }
-                        if artwork_changed {
-                            active_art = snap.track.artwork_url.clone();
+                            let mut guard = state.lock().unwrap();
+                            guard.lyrics_imported = false;
+                            guard.fetching_lyrics = true;
+                            guard.checklist.lyrics_status = "Looking for lyrics…".into();
                         }
 
-                        let update_artwork = async {
-                            if refresh_artwork {
-                                let art_req = ArtworkLookup {
-                                    title: snap.track.title.clone(),
-                                    artist: snap.track.artist.clone(),
-                                    album: (!snap.track.album.is_empty())
-                                        .then(|| snap.track.album.clone()),
-                                    mpris_art_url: active_art.clone(),
-                                    track_id: snap.track.track_id.clone(),
-                                };
-                                if let Some(art) =
-                                    resolve_artwork_data(resolver.http_client(), &art_req).await
-                                {
-                                    state.lock().unwrap().set_artwork(Some(art));
-                                }
-                            }
-                        };
-                        let update_lyrics = async {
-                            if refresh_lyrics {
-                                let req = LookupRequest {
-                                    title: snap.track.title.clone(),
-                                    artist: snap.track.artist.clone(),
-                                    album: Some(snap.track.album.clone()),
-                                    duration_ms: snap.track.duration_ms,
-                                    force_refresh,
-                                    prefer_uncensored,
-                                };
-                                let outcome = resolver.resolve(&req, Some(&visuals)).await;
-                                let mut guard = state.lock().unwrap();
-                                guard.fetching_lyrics = false;
-                                guard.live_track = outcome.track;
-                                guard.checklist.lyrics_status = outcome.status_label;
-                            }
-                        };
-                        tokio::join!(update_artwork, update_lyrics);
-                    }
-                    Ok(None) => {
-                        active_key = None;
-                        active_art = None;
-                        let mut guard = state.lock().unwrap();
-                        guard.fetching_lyrics = false;
-                        guard.live_track = None;
-                        guard.active_bus_name = None;
-                        guard.active_track_id = None;
-                        guard.active_track_duration_ms = None;
-                        guard.active_title.clear();
-                        guard.active_artist.clear();
-                        guard.active_identity_key = None;
-                        guard.playback_status = PlaybackStatus::Stopped;
-                        if guard.artwork.is_some() {
-                            guard.set_artwork(None);
+                        if refresh_artwork {
+                            active_art = snap.track.artwork_url.clone();
+                            let req = ArtworkLookup {
+                                title: snap.track.title.clone(),
+                                artist: snap.track.artist.clone(),
+                                album: (!snap.track.album.is_empty()).then(|| snap.track.album.clone()),
+                                mpris_art_url: active_art.clone(),
+                                track_id: snap.track.track_id.clone(),
+                            };
+                            let client = resolver.http_client().clone();
+                            artwork.start(async move { resolve_artwork_data(&client, &req).await });
                         }
-                        guard.live_clock.set_status(PlaybackStatus::Stopped, now);
-                        guard.checklist = PlayerChecklist {
-                            player_open: false,
-                            player_name: None,
-                            metadata_readable: false,
-                            track_summary: None,
-                            lyrics_status: "No playing or paused MPRIS2 player found".into(),
-                            nudge_ms: 0,
-                        };
+                        if refresh_lyrics {
+                            let req = LookupRequest {
+                                title: snap.track.title,
+                                artist: snap.track.artist,
+                                album: Some(snap.track.album),
+                                duration_ms: snap.track.duration_ms,
+                                force_refresh,
+                                prefer_uncensored,
+                            };
+                            let resolver = resolver.clone();
+                            let visuals = visuals.clone();
+                            lyrics.start(async move { resolver.resolve(&req, Some(&visuals)).await });
+                        }
                     }
-                    Err(_) => {}
+                    None => {
+                        active_art = None;
+                        lyrics.cancel();
+                        artwork.cancel();
+                        let status = if unavailable {
+                            "Selected player is unavailable"
+                        } else if preferred.is_some() {
+                            "Selected player is idle"
+                        } else {
+                            "No playing or paused MPRIS2 player found"
+                        };
+                        state.lock().unwrap().clear_player(status, now);
+                    }
                 }
             }
         });
     });
 
     tx
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::sync::oneshot;
+
+    #[tokio::test]
+    async fn pending_lookup_leaves_commands_ready_and_only_the_latest_lookup_can_publish() {
+        let mut lookup = Latest(None);
+        let (mut old_result, wait_old) = oneshot::channel::<&str>();
+        lookup.start(async move { wait_old.await.unwrap() });
+        let (tx, mut commands) = mpsc::unbounded_channel();
+        tx.send(EngineCommand::PlayPause).unwrap();
+
+        tokio::select! {
+            result = lookup.finish() => panic!("Pending lookup completed: {result:?}"),
+            command = commands.recv() => assert!(matches!(command, Some(EngineCommand::PlayPause))),
+        }
+
+        lookup.start(async { "next song" });
+        assert_eq!(lookup.finish().await, Some("next song"));
+        tokio::time::timeout(Duration::from_secs(1), old_result.closed())
+            .await
+            .expect("superseded lookup was aborted");
+    }
+
+    #[test]
+    fn an_explicit_demo_uses_its_own_clock_even_with_a_live_player() {
+        let mut state = AppState::new();
+        let now = Instant::now();
+        state.active_bus_name = Some("org.mpris.MediaPlayer2.test".into());
+        state.live_clock.reset_for_track(12_000, PlaybackStatus::Paused, now);
+        state.set_demo_mode(true);
+        assert!(state.handle_preview_transport(&EngineCommand::SeekTo(2_200), now));
+        assert!(state.handle_preview_transport(&EngineCommand::PlayPause, now));
+        assert_eq!(state.preview_clock.raw_position_ms(now), 2_200);
+        assert!(!state.preview_clock.is_playing());
+        assert_eq!(state.live_clock.raw_position_ms(now), 12_000);
+        state.set_demo_mode(false);
+        assert!(!state.handle_preview_transport(&EngineCommand::PlayPause, now));
+    }
+
+    #[test]
+    fn local_lrc_uses_the_existing_word_interpolation_and_rejects_untimed_files() {
+        let visuals = WordVisualResolver::default();
+        let lrc = "\u{feff}[00:01.25]First line\n[00:04.00]Second line";
+        let track = parse_local_lyrics(lrc, "Test".into(), String::new(), &visuals).unwrap();
+        assert_eq!(track.source, LyricSource::LocalFile);
+        assert_eq!(track.timing_mode, TimingMode::Interpolated);
+        assert_eq!(track.lines[0].start_ms, 1_250);
+        assert_eq!(track.lines[0].end_ms, 4_000);
+        assert!(parse_local_lyrics("No time tags", "Test".into(), String::new(), &visuals).is_err());
+    }
 }

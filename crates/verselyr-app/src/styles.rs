@@ -411,6 +411,10 @@ impl BackgroundPreset {
         matches!(self, Self::Metaballs | Self::MetaballsAlbumSync)
     }
 
+    pub fn accepts_pointer(self) -> bool {
+        matches!(self, Self::RainGlass | Self::Ink | Self::Caustics) || self.is_metaballs()
+    }
+
     pub fn is_dynamic_shader(self) -> bool {
         matches!(
             self,

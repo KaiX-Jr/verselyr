@@ -6,9 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v0.2.0-alpha)'
+        description: 'Release tag (e.g. v0.2.1-alpha)'
         required: true
-        default: 'v0.2.0-alpha'
 
 permissions:
   contents: read
@@ -143,7 +142,7 @@ jobs:
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" --clobber "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" SHA256SUMS.txt
           else
-            options=(--verify-tag --generate-notes)
+            options=(--verify-tag --generate-notes --title "Verselyr $RELEASE_TAG")
             if [[ "$RELEASE_TAG" == *-* ]]; then options+=(--prerelease); fi
             gh release create "$RELEASE_TAG" "${options[@]}" "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" SHA256SUMS.txt
           fi

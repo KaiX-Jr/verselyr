@@ -1,6 +1,6 @@
 # Maintainer: KaiX-Jr <https://github.com/KaiX-Jr/verselyr>
 pkgname=verselyr
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=1
 pkgdesc="Real-time word-by-word kinetic lyrics visualizer for Linux"
 arch=('x86_64')
@@ -25,5 +25,5 @@ package() {
     install -Dm644 "packaging/appimage/verselyr.desktop" "$pkgdir/usr/share/applications/verselyr.desktop"
     install -Dm644 "packaging/appimage/verselyr.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/verselyr.png"
     install -Dm644 "packaging/appimage/verselyr.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/verselyr.svg"
-    install -Dm644 "LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE" 2>/dev/null || true
+    install -Dm644 "LICENSE.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.md"
 }

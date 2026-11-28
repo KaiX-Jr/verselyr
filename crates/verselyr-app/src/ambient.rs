@@ -17,7 +17,7 @@ use crate::engine::AppState;
 use crate::renderer::artwork_to_cairo_surface;
 use crate::styles::BackgroundPreset;
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AmbientSettings {
     pub reactive: bool,
@@ -71,14 +71,14 @@ pub fn create_ambient_view(state: Arc<Mutex<AppState>>) -> AmbientView {
                 let art = guard
                     .artwork
                     .as_ref()
-                    .filter(|_| guard.ambient.motion_art && !guard.demo_mode);
-                let palette = guard.effective_palette(guard.artwork.is_none() || guard.demo_mode);
+                    .filter(|_| guard.ambient.motion_art && !guard.using_preview());
+                let palette = guard.effective_palette(guard.artwork.is_none() || guard.using_preview());
                 (
                     art.map(|_| guard.artwork_version),
                     art.cloned(),
                     palette.highlight,
                     palette.secondary,
-                    guard.live_clock.is_playing() && !guard.demo_mode
+                    guard.live_clock.is_playing() && !guard.using_preview()
                         || guard.ambient_level > 0.035,
                 )
             };
@@ -139,7 +139,7 @@ pub fn create_ambient_view(state: Arc<Mutex<AppState>>) -> AmbientView {
         edge.set_draw_func(move |_, cr, w, h| {
             let (settings, level, primary, secondary) = {
                 let guard = state.lock().unwrap();
-                let palette = guard.effective_palette(guard.artwork.is_none() || guard.demo_mode);
+                let palette = guard.effective_palette(guard.artwork.is_none() || guard.using_preview());
                 (
                     guard.ambient,
                     f64::from(guard.ambient_level),

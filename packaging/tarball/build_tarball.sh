@@ -27,9 +27,7 @@ strip --strip-unneeded "$STAGE/bin/verselyr" 2>/dev/null || true
 install -Dm644 "$ROOT_DIR/packaging/appimage/verselyr.desktop" "$STAGE/share/applications/verselyr.desktop"
 install -Dm644 "$ROOT_DIR/packaging/appimage/verselyr.png" "$STAGE/share/icons/hicolor/256x256/apps/verselyr.png"
 install -Dm644 "$ROOT_DIR/packaging/appimage/verselyr.svg" "$STAGE/share/icons/hicolor/scalable/apps/verselyr.svg"
-if [[ -f "$ROOT_DIR/LICENSE" ]]; then
-    install -Dm644 "$ROOT_DIR/LICENSE" "$STAGE/LICENSE"
-fi
+install -Dm644 "$ROOT_DIR/LICENSE.md" "$STAGE/LICENSE.md"
 install -Dm644 "$ROOT_DIR/README.md" "$STAGE/README.md"
 
 cat > "$STAGE/install.sh" <<'EOF'
@@ -43,6 +41,7 @@ install -Dm755 "$DIR/bin/verselyr" "$PREFIX/bin/verselyr"
 install -Dm644 "$DIR/share/applications/verselyr.desktop" "$PREFIX/share/applications/verselyr.desktop"
 install -Dm644 "$DIR/share/icons/hicolor/256x256/apps/verselyr.png" "$PREFIX/share/icons/hicolor/256x256/apps/verselyr.png"
 install -Dm644 "$DIR/share/icons/hicolor/scalable/apps/verselyr.svg" "$PREFIX/share/icons/hicolor/scalable/apps/verselyr.svg"
+install -Dm644 "$DIR/LICENSE.md" "$PREFIX/share/licenses/verselyr/LICENSE.md"
 
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$PREFIX/share/applications" 2>/dev/null || true
@@ -63,7 +62,8 @@ rm -f \
     "$PREFIX/bin/verselyr" \
     "$PREFIX/share/applications/verselyr.desktop" \
     "$PREFIX/share/icons/hicolor/256x256/apps/verselyr.png" \
-    "$PREFIX/share/icons/hicolor/scalable/apps/verselyr.svg"
+    "$PREFIX/share/icons/hicolor/scalable/apps/verselyr.svg" \
+    "$PREFIX/share/licenses/verselyr/LICENSE.md"
 echo "Uninstalled verselyr from $PREFIX"
 EOF
 

@@ -147,15 +147,15 @@ pub fn create_synced_transcript(
             let (track_opt, pos_ms, palette, font, scale) = {
                 let mut guard = state.lock().unwrap();
                 let now = Instant::now();
-                let use_demo = guard.demo_mode || guard.live_track.is_none();
+                let use_demo = guard.using_preview();
                 let pos = if use_demo {
-                    guard.tick_demo(now)
+                    guard.tick_preview(now)
                 } else {
                     guard.live_clock.effective_position_ms(now)
                 };
                 let pal = guard.effective_palette(use_demo);
                 let trk = if use_demo {
-                    Some(guard.demo_track.clone())
+                    Some(guard.preview_track().clone())
                 } else {
                     guard.live_track.clone()
                 };

@@ -21,7 +21,7 @@ use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{
     Align, Application, ApplicationWindow, Box as GtkBox, Button, CenterBox, ColorDialog,
-    ColorDialogButton, CssProvider, DrawingArea, EventControllerKey, EventControllerMotion,
+    ColorDialogButton, CssProvider, DrawingArea, EventControllerKey, EventControllerMotion, FileDialog,
     GestureClick, Image, Orientation, Overlay, PolicyType, Scale, ScrolledWindow, Stack,
     StackTransitionType, Switch, ToggleButton, Widget,
 };
@@ -400,11 +400,11 @@ fn build_ui(app: &Application) {
         let thumb_drawer = RefCell::new(move |cr: &gtk4::cairo::Context, w: f64, h: f64| {
             let (ver, art_opt, accent) = {
                 let guard = state.lock().unwrap();
-                let use_demo = guard.demo_mode || guard.live_track.is_none();
+                let use_demo = guard.using_preview();
                 let pal = guard.effective_palette(use_demo);
                 (
-                    if guard.demo_mode { 0 } else { guard.artwork_version },
-                    guard.artwork.as_ref().filter(|_| !guard.demo_mode).cloned(),
+                    if use_demo { 0 } else { guard.artwork_version },
+                    guard.artwork.as_ref().filter(|_| !use_demo).cloned(),
                     pal.highlight,
                 )
             };
@@ -628,14 +628,64 @@ fn build_ui(app: &Application) {
         let state = Arc::clone(&state);
         demo_sw.connect_state_set(move |_, active| {
             let mut g = state.lock().unwrap();
-            g.demo_mode = active;
-            g.save_preferences();
+            if g.demo_mode != active {
+                g.set_demo_mode(active);
+                g.save_preferences();
+            }
             glib::Propagation::Proceed
         });
     }
     demo_row.append(&demo_lbl);
     demo_row.append(&demo_sw);
     aes_box.append(&demo_row);
+
+    let try_demo: Rc<dyn Fn()> = {
+        let state = Arc::clone(&state);
+        Rc::new(move || {
+            let mut guard = state.lock().unwrap();
+            guard.set_demo_mode(true);
+            guard.save_preferences();
+        })
+    };
+    let use_player: Rc<dyn Fn()> = {
+        let state = Arc::clone(&state);
+        Rc::new(move || {
+            let mut guard = state.lock().unwrap();
+            guard.set_demo_mode(false);
+            guard.save_preferences();
+        })
+    };
+    let import_lyrics: Rc<dyn Fn()> = {
+        let window = main_win.downgrade();
+        let state = Arc::clone(&state);
+        let tx = cmd_tx.clone();
+        Rc::new(move || {
+            let Some(window) = window.upgrade() else { return };
+            let revision = {
+                let guard = state.lock().unwrap();
+                guard.active_bus_name.as_ref().map(|_| guard.track_revision)
+            };
+            let dialog = FileDialog::builder().title("Open timed lyrics").accept_label("Load lyrics").build();
+            let filter = gtk4::FileFilter::new();
+            filter.set_name(Some("LRC lyrics"));
+            filter.add_suffix("lrc");
+            dialog.set_default_filter(Some(&filter));
+            let filters = gtk4::gio::ListStore::new::<gtk4::FileFilter>();
+            filters.append(&filter);
+            dialog.set_filters(Some(&filters));
+            let tx = tx.clone();
+            let state = Arc::clone(&state);
+            dialog.open(Some(&window), gtk4::gio::Cancellable::NONE, move |result| {
+                if let Ok(file) = result {
+                    if let Some(path) = file.path() {
+                        let _ = tx.send(EngineCommand::ImportLyrics { path, track_revision: revision });
+                    } else {
+                        state.lock().unwrap().set_toast("Choose a local LRC file");
+                    }
+                }
+            });
+        })
+    };
 
     let awake_row = GtkBox::new(Orientation::Horizontal, 12);
     let awake_lbl = CrispLabel::new(Some("Keep screen awake"));
@@ -761,14 +811,14 @@ fn build_ui(app: &Application) {
             let now = Instant::now();
             let copied = {
                 let mut guard = state.lock().unwrap();
-                let use_demo = guard.demo_mode || guard.live_track.is_none();
+                let use_demo = guard.using_preview();
                 let pos = if use_demo {
-                    guard.tick_demo(now)
+                    guard.tick_preview(now)
                 } else {
                     guard.live_clock.effective_position_ms(now)
                 };
                 let trk = if use_demo {
-                    Some(&guard.demo_track)
+                    Some(guard.preview_track())
                 } else {
                     guard.live_track.as_ref()
                 };
@@ -801,14 +851,14 @@ fn build_ui(app: &Application) {
             let now = Instant::now();
             let (cfg, trk_opt, pos, slug) = {
                 let mut guard = state.lock().unwrap();
-                let use_demo = guard.demo_mode || guard.live_track.is_none();
+                let use_demo = guard.using_preview();
                 let pos = if use_demo {
-                    guard.tick_demo(now)
+                    guard.tick_preview(now)
                 } else {
                     guard.live_clock.effective_position_ms(now)
                 };
                 let trk = if use_demo {
-                    Some(guard.demo_track.clone())
+                    Some(guard.preview_track().clone())
                 } else {
                     guard.live_track.clone()
                 };
@@ -819,7 +869,7 @@ fn build_ui(app: &Application) {
                     text_scale: guard.text_scale,
                     palette: guard.effective_palette(use_demo),
                     audio_level: f64::from(guard.ambient_level),
-                    artwork: guard.artwork.clone(),
+                    artwork: if use_demo { None } else { guard.artwork.clone() },
                     duration_ms: Some(dur),
                 };
                 let raw_name = trk
@@ -834,6 +884,10 @@ fn build_ui(app: &Application) {
                 let sec = pos / 1000;
                 (cfg, trk, pos, format!("Verselyr-{}-{:02}m{:02}s.png", clean.trim_matches('-'), sec / 60, sec % 60))
             };
+            if trk_opt.is_none() {
+                state.lock().unwrap().set_toast("No lyrics to export");
+                return;
+            }
             let base = gtk4::glib::user_special_dir(gtk4::glib::UserDirectory::Pictures)
                 .unwrap_or_else(gtk4::glib::home_dir);
             let out_path = base.join("Verselyr").join(slug);
@@ -852,6 +906,8 @@ fn build_ui(app: &Application) {
         cmd_tx.clone(),
         Rc::clone(&on_copy_line),
         Rc::clone(&on_save_card),
+        Rc::clone(&import_lyrics),
+        use_player,
     );
     utilities.append(&island.root);
 
@@ -869,10 +925,11 @@ fn build_ui(app: &Application) {
     {
         let state = Arc::clone(&state);
         stage_area.set_draw_func(move |_area, cr, w, h| {
+            tracing::trace!(target: "verselyr::render", "Lyric frame");
             let mut guard = state.lock().unwrap();
             let now = Instant::now();
             let preview = guard.style_preview;
-            let use_demo = preview.is_some() || guard.demo_mode || guard.live_track.is_none();
+            let use_demo = preview.is_some() || guard.using_preview();
             let pos = if let Some((style, started)) = preview {
                 let start_ms = if style == LyricStyle::MessagesThread {
                     15_600
@@ -882,11 +939,11 @@ fn build_ui(app: &Application) {
                 (now.duration_since(started).as_millis() as u64 + start_ms)
                     % guard.demo_duration_ms.max(1)
             } else if use_demo {
-                guard.tick_demo(now)
+                guard.tick_preview(now)
             } else {
                 guard.live_clock.effective_position_ms(now)
             };
-            let dur = guard.active_duration_ms(use_demo);
+            let dur = if preview.is_some() { guard.demo_duration_ms } else { guard.active_duration_ms(use_demo) };
             let cfg = RenderConfig {
                 style: preview.map_or(guard.style, |(style, _)| style),
                 font: guard.font,
@@ -896,8 +953,10 @@ fn build_ui(app: &Application) {
                 artwork: if use_demo { None } else { guard.artwork.clone() },
                 duration_ms: Some(dur),
             };
-            let track_ref = if use_demo {
+            let track_ref = if preview.is_some() {
                 Some(&guard.demo_track)
+            } else if use_demo {
+                Some(guard.preview_track())
             } else {
                 guard.live_track.as_ref()
             };
@@ -913,6 +972,30 @@ fn build_ui(app: &Application) {
     let stage = Overlay::new();
     stage.set_vexpand(true);
     stage.set_child(Some(&blur_box));
+    let empty_stage = GtkBox::new(Orientation::Vertical, 12);
+    empty_stage.add_css_class("floating-card");
+    empty_stage.set_halign(Align::Center);
+    empty_stage.set_valign(Align::Center);
+    let empty_heading = gtk4::Label::new(Some("No player connected"));
+    empty_heading.add_css_class("section-title");
+    let empty_detail = gtk4::Label::new(Some("Start a song in Spotify, your browser, or another MPRIS player."));
+    empty_detail.add_css_class("muted");
+    empty_detail.set_wrap(true);
+    empty_detail.set_max_width_chars(43);
+    empty_detail.set_justify(gtk4::Justification::Center);
+    let empty_actions = GtkBox::new(Orientation::Horizontal, 8);
+    empty_actions.set_halign(Align::Center);
+    for (label, action) in [("Try demo", try_demo), ("Load .lrc…", import_lyrics)] {
+        let button = crisp_button(label);
+        button.add_css_class("pill-btn");
+        button.connect_clicked(move |_| action());
+        empty_actions.append(&button);
+    }
+    empty_stage.append(&empty_heading);
+    empty_stage.append(&empty_detail);
+    empty_stage.append(&empty_actions);
+    empty_stage.set_visible(!init_demo);
+    stage.add_overlay(&empty_stage);
     stage.add_overlay(&top_glass_veil);
     ui_root.set_child(Some(&stage));
 
@@ -940,13 +1023,16 @@ fn build_ui(app: &Application) {
                 let y01 = (y as f32 / h).clamp(0.0, 1.0);
                 *lp.borrow_mut() = Some((x, y, Instant::now()));
                 let mut guard = st.lock().unwrap();
-                if guard.background == BackgroundPreset::AmbientLight {
+                if !guard.background.accepts_pointer() {
                     return;
                 }
                 guard.pointer_down = true;
-                guard.pending_ripples.push([x01, y01, 1.4]);
-                guard.pending_wipes.push([x01, y01, x01, y01]);
-                guard.pending_splats.push([x01, 1.0 - y01, 0.0, 0.0, 1.0]);
+                match guard.background {
+                    BackgroundPreset::Caustics => guard.pending_ripples.push([x01, y01, 1.4]),
+                    BackgroundPreset::RainGlass => guard.pending_wipes.push([x01, y01, x01, y01]),
+                    BackgroundPreset::Ink => guard.pending_splats.push([x01, 1.0 - y01, 0.0, 0.0, 1.0]),
+                    _ => {}
+                }
             });
         }
         {
@@ -975,7 +1061,7 @@ fn build_ui(app: &Application) {
                 let mut guard = st_move.lock().unwrap();
                 guard.pointer_norm = [nx, ny];
                 guard.pointer_inside = true;
-                if guard.background == BackgroundPreset::AmbientLight {
+                if !guard.background.accepts_pointer() {
                     *prev = None;
                     return;
                 }
@@ -985,7 +1071,7 @@ fn build_ui(app: &Application) {
                     let dy = (y - ly) as f32;
                     let dist = dx.hypot(dy);
                     let dt_ms = now.duration_since(lt).as_secs_f32() * 1000.0;
-                    if guard.pointer_down {
+                    if guard.background == BackgroundPreset::RainGlass && guard.pointer_down {
                         guard.pending_wipes.push([
                             (lx as f32 / w).clamp(0.0, 1.0),
                             (ly as f32 / h).clamp(0.0, 1.0),
@@ -995,18 +1081,20 @@ fn build_ui(app: &Application) {
                     }
                     if dist > 2.0 && dt_ms > 0.5 {
                         let speed = dist / dt_ms;
-                        if speed > 0.30 {
+                        if guard.background == BackgroundPreset::Caustics && speed > 0.30 {
                             guard
                                 .pending_ripples
                                 .push([x01, y01, (speed * 0.25).min(0.45)]);
                         }
-                        guard.pending_splats.push([
-                            x01,
-                            1.0 - y01,
-                            (dx / w) * 5200.0,
-                            (-dy / h) * 5200.0,
-                            0.0,
-                        ]);
+                        if guard.background == BackgroundPreset::Ink {
+                            guard.pending_splats.push([
+                                x01,
+                                1.0 - y01,
+                                (dx / w) * 5200.0,
+                                (-dy / h) * 5200.0,
+                                0.0,
+                            ]);
+                        }
                     }
                 }
                 *prev = Some((x, y, now));
@@ -1483,6 +1571,9 @@ fn build_ui(app: &Application) {
         let last_loop_style = Rc::clone(&last_lyric_style);
         let synced_gallery_state = Rc::new(Cell::new((init_style, init_shuffle)));
         let last_thumb_ver: Rc<Cell<Option<(u64, u64)>>> = Rc::new(Cell::new(None));
+        let last_lyric_frame = Cell::new(None);
+        let last_background_frame = Cell::new(None);
+        let wave_active_until = Cell::new(Instant::now());
 
         main_win.add_tick_callback(move |window, _clock| {
             let visible = window.is_mapped() && !window.is_suspended();
@@ -1499,15 +1590,15 @@ fn build_ui(app: &Application) {
                 badge_ver,
                 playing,
                 keep_awake,
+                demo_mode,
+                empty_message,
+                lyric_frame,
+                background_frame,
+                animate_background,
+                pointer_activity,
+                has_lyric_animation,
             ) = {
                 let mut guard = state.lock().unwrap();
-                if guard.style_shuffle
-                    && guard.style_preview.is_none()
-                    && !guard.transcript_open
-                    && now.duration_since(guard.style_shuffle_at) >= Duration::from_secs(5)
-                {
-                    guard.advance_shuffled_style(now);
-                }
                 let ambient = guard.background == BackgroundPreset::AmbientLight;
                 let audio_reactive = guard.style == LyricStyle::SpectrumStage
                     || matches!(
@@ -1520,18 +1611,58 @@ fn build_ui(app: &Application) {
                             | BackgroundPreset::EdgeGlow
                             | BackgroundPreset::MetaballsAlbumSync
                     );
-                guard.ambient_active = visible && audio_reactive;
                 let transcript = guard.transcript_open && guard.style_preview.is_none();
-                let use_demo = guard.demo_mode || guard.live_track.is_none();
+                let use_demo = guard.using_preview();
                 let playing = if use_demo {
-                    guard.demo_clock.is_playing()
+                    guard.tick_preview(now);
+                    guard.preview_clock.is_playing()
                 } else {
                     guard.live_clock.is_playing()
                 };
+                guard.ambient_active = visible && audio_reactive && playing && !use_demo;
+                let previewing = guard.style_preview.is_some();
+                if playing
+                    && guard.style_shuffle
+                    && !previewing
+                    && !transcript
+                    && now.duration_since(guard.style_shuffle_at) >= Duration::from_secs(5)
+                {
+                    guard.advance_shuffled_style(now);
+                }
+                let empty_message = if use_demo || previewing || guard.live_track.is_some() {
+                    None
+                } else if guard.fetching_lyrics {
+                    Some(("Finding lyrics", "You can keep using your player while Verselyr looks.".into()))
+                } else if guard.active_bus_name.is_some() {
+                    Some(("No lyrics available", guard.checklist.lyrics_status.clone()))
+                } else if guard.preferred_player.is_some() {
+                    Some(("Waiting for selected player", "Start a track there or select Automatic in Playback & Sync.".into()))
+                } else {
+                    Some(("No player connected", "Start a song in Spotify, your browser, or another MPRIS player.".into()))
+                };
+                let saved_art = if use_demo || previewing { 0 } else { guard.artwork_version };
+                let palette = guard.effective_palette(use_demo || previewing);
+                let position = if use_demo {
+                    guard.preview_clock.effective_position_ms(now)
+                } else {
+                    guard.live_clock.effective_position_ms(now)
+                };
+                let lyric_frame = (
+                    guard.lyrics_revision, saved_art, position, guard.style, guard.font,
+                    guard.text_scale, palette, transcript, previewing,
+                );
+                let background_frame = (
+                    guard.background, saved_art, palette, guard.auto_sync_colors,
+                    use_demo || previewing, guard.ambient,
+                );
+                let pointer_activity = guard.background.accepts_pointer()
+                    && (!guard.pending_ripples.is_empty() || !guard.pending_wipes.is_empty()
+                        || !guard.pending_splats.is_empty() || (guard.background.is_metaballs() && guard.pointer_inside));
                 let (b_title, b_artist, b_ver) = if use_demo {
+                    let track = guard.preview_track();
                     (
-                        guard.demo_track.title.clone(),
-                        guard.demo_track.artist.clone(),
+                        track.title.clone(),
+                        track.artist.clone(),
                         0u64,
                     )
                 } else {
@@ -1548,18 +1679,25 @@ fn build_ui(app: &Application) {
                 (
                     transcript,
                     ambient,
-                    !ambient
+                    empty_message.is_none() && (!ambient
                         || guard.ambient.show_lyrics
-                        || guard.style_preview.is_some()
-                        || transcript,
+                        || previewing
+                        || transcript),
                     guard.style,
                     guard.style_shuffle,
-                    guard.style_preview.is_some(),
+                    previewing,
                     b_title,
                     b_artist,
                     b_ver,
                     playing,
                     guard.keep_awake,
+                    guard.demo_mode,
+                    empty_message,
+                    lyric_frame,
+                    background_frame,
+                    (playing || previewing) && guard.background != BackgroundPreset::SolidDark,
+                    pointer_activity,
+                    playing || previewing,
                 )
             };
 
@@ -1618,11 +1756,33 @@ fn build_ui(app: &Application) {
                 }
                 show_live_loop(live_style, live_shuffle);
             }
-            update_ambient(show_ambient, show_ambient && visible);
+            let background_changed = last_background_frame.replace(Some(background_frame)) != Some(background_frame);
+            update_ambient(show_ambient, show_ambient && visible && (playing || background_changed));
             if !visible {
+                last_lyric_frame.set(None);
+                last_background_frame.set(None);
                 return glib::ControlFlow::Continue;
             }
-            if !show_ambient && wave.error().is_none() {
+            if demo_sw.is_active() != demo_mode {
+                demo_sw.set_active(demo_mode);
+            }
+            if let Some((heading, detail)) = &empty_message {
+                if empty_heading.label() != *heading {
+                    empty_heading.set_label(heading);
+                }
+                if empty_detail.label() != detail.as_str() {
+                    empty_detail.set_label(detail);
+                }
+            }
+            if empty_stage.is_visible() != empty_message.is_some() {
+                empty_stage.set_visible(empty_message.is_some());
+            }
+            if pointer_activity {
+                wave_active_until.set(now + Duration::from_secs(2));
+            }
+            if !show_ambient && wave.error().is_none()
+                && (background_changed || animate_background || now < wave_active_until.get())
+            {
                 wave.queue_render();
             } else if wave.error().is_some() && wave.opacity() != 0.0 {
                 wave.set_opacity(0.0);
@@ -1630,10 +1790,13 @@ fn build_ui(app: &Application) {
             if stack.is_visible() != show_lyrics {
                 stack.set_visible(show_lyrics);
             }
-            if show_transcript {
-                update_transcript();
-            } else if show_lyrics {
-                stage.queue_draw();
+            let lyrics_changed = last_lyric_frame.replace(Some(lyric_frame)) != Some(lyric_frame);
+            if show_lyrics && (lyrics_changed || has_lyric_animation) {
+                if show_transcript {
+                    update_transcript();
+                } else {
+                    stage.queue_draw();
+                }
             }
             update_island();
 

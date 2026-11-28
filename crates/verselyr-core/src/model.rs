@@ -40,6 +40,7 @@ pub enum LyricSource {
     LrcLib,
     Demo,
     None,
+    LocalFile,
 }
 
 /// Granularity of timestamps inside a `LyricTrack`.
@@ -185,4 +186,3 @@ mod tests {
         assert_eq!(RgbColor::from_hex("😀aa"), None);
     }
 }
-

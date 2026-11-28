@@ -6,6 +6,14 @@ Notable changes to Verselyr, organized by release. For downloads and release-spe
 
 ---
 
+## [v0.2.1-alpha](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha) · 2026-11-28
+
+- Playback controls stay responsive while lyrics and artwork are fetched. Rapid track changes cancel older lookups.
+- The stage distinguishes no player, lyric lookup, and missing lyrics. Try the built-in demo or load a local `.lrc` file to sync with the current track or preview independently.
+- The player picker in Playback & Sync can follow the active MPRIS player automatically or pin a specific one.
+- Background and lyric redraws pause when the scene is idle.
+- Release builds produce AppImage, Debian, RPM, and portable tarball packages with SHA-256 checksums.
+
 ## [v0.2.0-alpha](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha) · 2026-11-27
 
 **Alpha · 35 lyric styles · 15 shader effects**
@@ -28,4 +36,3 @@ Notable changes to Verselyr, organized by release. For downloads and release-spe
   - Instant clipboard copy (`C`) and `1600×900` high-DPI PNG card export (`P` -> `~/Pictures/Verselyr/`).
 - **Rendering Reliability**:
   - Switched Chrome & card UI labels to direct Cairo/Pango rendering (`CrispLabel`) eliminating Wayland GL glyph dropouts.
-

@@ -20,6 +20,7 @@ pub struct UserPreferences {
     pub background: BackgroundPreset,
     pub text_scale: f64,
     pub demo_mode: bool,
+    pub preferred_player: Option<String>,
     pub auto_sync_colors: bool,
     pub color_theme: LyricColorTheme,
     pub prefer_uncensored: bool,
@@ -40,6 +41,7 @@ impl Default for UserPreferences {
             background: BackgroundPreset::AlbumSync,
             text_scale: 1.0,
             demo_mode: false,
+            preferred_player: None,
             auto_sync_colors: true,
             color_theme: LyricColorTheme::AlbumTint,
             prefer_uncensored: true,
@@ -89,6 +91,7 @@ impl UserPreferences {
             background: state.background,
             text_scale: state.text_scale.clamp(0.7, 1.8),
             demo_mode: state.demo_mode,
+            preferred_player: state.preferred_player.clone(),
             auto_sync_colors: state.auto_sync_colors,
             color_theme: state.color_theme,
             prefer_uncensored: state.prefer_uncensored,
@@ -116,4 +119,3 @@ impl UserPreferences {
         }
     }
 }
-

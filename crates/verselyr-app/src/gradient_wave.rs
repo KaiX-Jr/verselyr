@@ -1630,7 +1630,8 @@ pub fn create_gradient_wave_area(state: Arc<Mutex<AppState>>) -> GLArea {
         let gl_state = Rc::clone(&gl_state);
         gl_area.connect_realize(move |area| {
             area.make_current();
-            if area.error().is_some() {
+            if let Some(error) = area.error() {
+                tracing::debug!(target: "verselyr::render", %error, "OpenGL background is unavailable");
                 return;
             }
             match GlState::new() {
@@ -1646,6 +1647,7 @@ pub fn create_gradient_wave_area(state: Arc<Mutex<AppState>>) -> GLArea {
             area.make_current();
             if let Some(st) = gl_state.borrow_mut().as_mut() {
                 st.rebuild_mesh(w, h);
+                area.queue_render();
             }
         });
     }
@@ -1657,7 +1659,8 @@ pub fn create_gradient_wave_area(state: Arc<Mutex<AppState>>) -> GLArea {
             let (preset, palette, pointer_norm, pointer_inside, ripples, wipes, splats, art_ver, art_opt, beat, word_energy, seed) = {
                 let mut guard = state.lock().unwrap();
                 let now = Instant::now();
-                let use_demo = guard.style_preview.is_some() || guard.demo_mode || guard.live_track.is_none();
+                let preview_style = guard.style_preview.is_some();
+                let use_demo = preview_style || guard.using_preview();
                 let palette = if guard.auto_sync_colors && use_demo && guard.background.is_dynamic_shader() {
                     LyricPalette {
                         highlight: RgbColor::new(123, 181, 250),
@@ -1667,13 +1670,17 @@ pub fn create_gradient_wave_area(state: Arc<Mutex<AppState>>) -> GLArea {
                 } else {
                     guard.effective_palette(use_demo)
                 };
-                let pos = if use_demo {
-                    guard.tick_demo(now)
+                let pos = if let Some((_, started)) = guard.style_preview {
+                    (now.duration_since(started).as_millis() as u64 + 500) % guard.demo_duration_ms.max(1)
+                } else if use_demo {
+                    guard.tick_preview(now)
                 } else {
                     guard.live_clock.effective_position_ms(now)
                 };
-                let track_ref = if use_demo {
+                let track_ref = if preview_style {
                     Some(&guard.demo_track)
+                } else if use_demo {
+                    Some(guard.preview_track())
                 } else {
                     guard.live_track.as_ref()
                 };
@@ -1698,8 +1705,8 @@ pub fn create_gradient_wave_area(state: Arc<Mutex<AppState>>) -> GLArea {
                 let ripples = std::mem::take(&mut guard.pending_ripples);
                 let wipes = std::mem::take(&mut guard.pending_wipes);
                 let splats = std::mem::take(&mut guard.pending_splats);
-                let art_ver = guard.artwork_version;
-                let art_opt = guard.artwork.clone();
+                let art_ver = if use_demo { 0 } else { guard.artwork_version };
+                let art_opt = if use_demo { None } else { guard.artwork.clone() };
                 let beat = guard.ambient_level;
                 (
                     guard.background,
@@ -1717,6 +1724,7 @@ pub fn create_gradient_wave_area(state: Arc<Mutex<AppState>>) -> GLArea {
                 )
             };
             if let Some(st) = gl_state.borrow_mut().as_mut() {
+                tracing::trace!(target: "verselyr::render", "Background frame");
                 st.render(
                     preset,
                     palette,

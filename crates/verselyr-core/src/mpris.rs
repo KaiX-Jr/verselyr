@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::time::Duration;
 
 use thiserror::Error;
 use zbus::zvariant::OwnedValue;
@@ -31,7 +32,10 @@ pub struct MprisMonitor {
 
 impl MprisMonitor {
     pub async fn connect() -> Result<Self, MprisError> {
-        let conn = Connection::session().await?;
+        let conn = zbus::connection::Builder::session()?
+            .method_timeout(Duration::from_millis(850))
+            .build()
+            .await?;
         Ok(Self { conn })
     }
 
@@ -70,20 +74,36 @@ impl MprisMonitor {
     /// Sample the best currently active MPRIS2 player (`Playing` preferred over `Paused`).
     pub async fn sample_active(&self) -> Result<Option<MprisSnapshot>, MprisError> {
         let players = self.list_players().await?;
+        Ok(self.sample_players(&players, None).await)
+    }
+
+    /// A pinned player remains selected even while it is stopped or unavailable.
+    pub async fn sample_players(
+        &self,
+        players: &[String],
+        preferred: Option<&str>,
+    ) -> Option<MprisSnapshot> {
+        if let Some(bus_name) = preferred {
+            if players.iter().any(|name| name == bus_name) {
+                return self.sample_player(bus_name).await.ok().flatten();
+            }
+            return None;
+        }
+
         let mut paused_fallback: Option<MprisSnapshot> = None;
 
         for bus_name in players {
-            let Ok(Some(snap)) = self.sample_player(&bus_name).await else {
+            let Ok(Some(snap)) = self.sample_player(bus_name).await else {
                 continue;
             };
             if snap.status == PlaybackStatus::Playing {
-                return Ok(Some(snap));
+                return Some(snap);
             }
             if snap.status == PlaybackStatus::Paused && paused_fallback.is_none() {
                 paused_fallback = Some(snap);
             }
         }
-        Ok(paused_fallback)
+        paused_fallback
     }
 
     /// Invoke an MPRIS2 `Player` transport method (`PlayPause`, `Next`, `Previous`).
@@ -118,13 +138,13 @@ impl MprisMonitor {
         let target_us = target_i64.saturating_mul(1_000);
         if let Some(tid) = track_id.filter(|id| id.starts_with('/')) {
             if let Ok(path) = zbus::zvariant::ObjectPath::try_from(tid) {
-                if player.call_noreply("SetPosition", &(path, target_us)).await.is_ok() {
+                if player.call::<_, _, ()>("SetPosition", &(path, target_us)).await.is_ok() {
                     return Ok(());
                 }
             }
         }
         let offset_us = target_i64.saturating_sub(current_i64).saturating_mul(1_000);
-        player.call_noreply("Seek", &(offset_us,)).await?;
+        player.call::<_, _, ()>("Seek", &(offset_us,)).await?;
         Ok(())
     }
 
@@ -168,7 +188,12 @@ impl MprisMonitor {
         let album = get_string(&meta, "xesam:album").unwrap_or_default();
         let duration_ms = get_duration_ms(&meta);
         let artwork_url = get_string(&meta, "mpris:artUrl");
-        let track_id = get_string(&meta, "mpris:trackid");
+        let track_id = meta
+            .get("mpris:trackid")
+            .and_then(|value| value.try_clone().ok())
+            .and_then(|value| zbus::zvariant::OwnedObjectPath::try_from(value).ok())
+            .map(|path| path.to_string())
+            .or_else(|| get_string(&meta, "mpris:trackid"));
 
         let player_name = bus_name
             .strip_prefix(MPRIS_PREFIX)
@@ -229,4 +254,3 @@ fn get_duration_ms(meta: &HashMap<String, OwnedValue>) -> Option<u64> {
     }
     None
 }
-

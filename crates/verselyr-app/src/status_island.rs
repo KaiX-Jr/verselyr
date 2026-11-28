@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use gtk4::pango;
 use gtk4::prelude::*;
-use gtk4::{Box as GtkBox, Button, DrawingArea, GestureClick, Orientation};
+use gtk4::{Box as GtkBox, Button, DrawingArea, DropDown, GestureClick, Orientation, StringList};
 use verselyr_core::model::{LyricPalette, PlaybackStatus, RgbColor};
 use tokio::sync::mpsc;
 
@@ -25,6 +25,8 @@ pub fn create_status_island(
     cmd_tx: mpsc::UnboundedSender<EngineCommand>,
     on_copy_line: Rc<dyn Fn()>,
     on_save_card: Rc<dyn Fn()>,
+    on_import_lyrics: Rc<dyn Fn()>,
+    on_exit_preview: Rc<dyn Fn()>,
 ) -> StatusIslandHandle {
     let pill = DrawingArea::new();
     pill.set_content_width(228);
@@ -41,6 +43,23 @@ pub fn create_status_island(
 
     let chk_player = CrispLabel::new(Some("Player: searching…"));
     chk_player.set_xalign(0.0);
+    let player_picker = DropDown::from_strings(&["Automatic"]);
+    player_picker.set_tooltip_text(Some("Choose which media player Verselyr follows"));
+    player_picker.update_property(&[gtk4::accessible::Property::Label("Media player")]);
+    let updating_picker = Rc::new(Cell::new(false));
+    let picker_ids = Rc::new(RefCell::new(vec![None::<String>]));
+    {
+        let tx = cmd_tx.clone();
+        let updating = Rc::clone(&updating_picker);
+        let ids = Rc::clone(&picker_ids);
+        player_picker.connect_selected_notify(move |picker| {
+            if !updating.get() {
+                if let Some(id) = ids.borrow().get(picker.selected() as usize) {
+                    let _ = tx.send(EngineCommand::SelectPlayer(id.clone()));
+                }
+            }
+        });
+    }
     let chk_lyrics = CrispLabel::new(Some("Lyrics: waiting"));
     chk_lyrics.add_css_class("muted");
     chk_lyrics.set_xalign(0.0);
@@ -183,6 +202,16 @@ pub fn create_status_island(
     action_row.append(&copy_btn);
     action_row.append(&save_btn);
 
+    let file_row = GtkBox::new(Orientation::Horizontal, 8);
+    let import_btn = crisp_button("Load .lrc…");
+    import_btn.add_css_class("pill-btn");
+    import_btn.connect_clicked(move |_| on_import_lyrics());
+    let exit_preview = crisp_button("Use player lyrics");
+    exit_preview.add_css_class("pill-btn");
+    exit_preview.connect_clicked(move |_| on_exit_preview());
+    file_row.append(&import_btn);
+    file_row.append(&exit_preview);
+
     let toast_lbl = CrispLabel::new(Some(""));
     toast_lbl.add_css_class("muted");
     toast_lbl.set_xalign(0.0);
@@ -210,6 +239,7 @@ pub fn create_status_island(
 
     panel.append(&hdr_lbl);
     panel.append(&chk_player);
+    panel.append(&player_picker);
     panel.append(&chk_lyrics);
     panel.append(&timeline_bar);
     panel.append(&time_lbl);
@@ -217,6 +247,7 @@ pub fn create_status_island(
     panel.append(&chk_nudge);
     panel.append(&nudge_row);
     panel.append(&action_row);
+    panel.append(&file_row);
     panel.append(&toast_lbl);
     panel.append(&sep);
     panel.append(&shortcuts);
@@ -230,20 +261,17 @@ pub fn create_status_island(
 
             let (label, detail, is_fetching, is_ready, accent) = {
                 let mut guard = state.lock().unwrap();
-                let use_demo = guard.demo_mode || guard.live_track.is_none();
+                let use_demo = guard.using_preview();
                 let pos_ms = if use_demo {
-                    guard.tick_demo(now)
+                    guard.tick_preview(now)
                 } else {
-                    guard.live_clock.effective_position_ms(now)
+                    guard.live_clock.raw_position_ms(now)
                 };
                 let dur_ms = guard.active_duration_ms(use_demo);
                 let progress = (pos_ms as f64 / dur_ms as f64).clamp(0.0, 1.0);
                 let pal = guard.effective_palette(use_demo);
-                let player_name = guard.checklist.player_name.clone();
                 let has_live = guard.live_track.is_some();
-                let fetching = guard.fetching_lyrics;
-                let time_secs = pos_ms / 1000;
-                let clock_str = format!("{:02}:{:02}", time_secs / 60, time_secs % 60);
+                let fetching = !use_demo && guard.fetching_lyrics;
 
                 let toast = guard
                     .toast_message
@@ -251,24 +279,7 @@ pub fn create_status_island(
                     .filter(|(_, ts)| now.duration_since(*ts) < Duration::from_millis(2600))
                     .map(|(m, _)| m.clone());
 
-                let (lbl, det) = if let Some(tmsg) = toast {
-                    ("Done".to_string(), tmsg)
-                } else if fetching {
-                    ("Fetching".to_string(), "lyrics…".to_string())
-                } else if guard.checklist.player_open {
-                    let p = player_name.as_deref().unwrap_or("Player");
-                    let pct_i = (progress * 100.0).round() as u32;
-                    let det = if has_live {
-                        format!("{clock_str} · {pct_i}%")
-                    } else {
-                        format!("demo · {clock_str}")
-                    };
-                    (p.to_string(), det)
-                } else if use_demo {
-                    ("Demo".to_string(), clock_str)
-                } else {
-                    ("Idle".to_string(), "no player".to_string())
-                };
+                let (lbl, det) = pill_caption(&guard, pos_ms, progress, toast.as_deref());
 
                 (
                     lbl,
@@ -312,16 +323,17 @@ pub fn create_status_island(
         String::new(),
         false,
     ));
+    let last_picker = RefCell::new(None);
 
     let updater = Box::new(move || {
         let now = Instant::now();
-        let (pill_sig, player_txt, lyrics_txt, nudge_txt, time_txt, toast_txt, is_playing, prog, pos_ms, dur_ms, accent) = {
+        let (pill_sig, player_txt, lyrics_txt, nudge_txt, time_txt, toast_txt, is_playing, prog, pos_ms, dur_ms, accent, can_control, preview, picker) = {
             let mut guard = state.lock().unwrap();
-            let use_demo = guard.demo_mode || guard.live_track.is_none();
+            let use_demo = guard.using_preview();
             let pos_ms = if use_demo {
-                guard.tick_demo(now)
+                guard.tick_preview(now)
             } else {
-                guard.live_clock.effective_position_ms(now)
+                guard.live_clock.raw_position_ms(now)
             };
             let dur_ms = guard.active_duration_ms(use_demo);
             let progress = (pos_ms as f64 / dur_ms as f64).clamp(0.0, 1.0);
@@ -335,11 +347,10 @@ pub fn create_status_island(
                 guard.toast_message = None;
             }
             let c = &guard.checklist;
-            let fetching = guard.fetching_lyrics;
+            let fetching = !use_demo && guard.fetching_lyrics;
             let has_live = guard.live_track.is_some();
             let time_secs = pos_ms / 1000;
             let dur_secs = dur_ms / 1000;
-            let clock_str = format!("{:02}:{:02}", time_secs / 60, time_secs % 60);
             let full_time = format!(
                 "{:02}:{:02} / {:02}:{:02}",
                 time_secs / 60,
@@ -348,36 +359,25 @@ pub fn create_status_island(
                 dur_secs % 60
             );
             let playing = if use_demo {
-                guard.demo_clock.is_playing()
+                guard.preview_clock.is_playing()
             } else {
                 guard.playback_status == PlaybackStatus::Playing
             };
 
-            let (lbl, det) = if let Some(ref tmsg) = toast {
-                ("Done".to_string(), tmsg.clone())
-            } else if fetching {
-                ("Fetching".to_string(), "lyrics…".to_string())
-            } else if c.player_open {
-                let p = c.player_name.as_deref().unwrap_or("Player");
-                let pct_i = (progress * 100.0).round() as u32;
-                let det = if has_live {
-                    format!("{clock_str} · {pct_i}%")
-                } else {
-                    format!("demo · {clock_str}")
-                };
-                (p.to_string(), det)
-            } else if use_demo {
-                ("Demo".to_string(), clock_str)
-            } else {
-                ("Idle".to_string(), "no player".to_string())
-            };
+            let (lbl, det) = pill_caption(&guard, pos_ms, progress, toast.as_deref());
 
-            let p_txt = if c.player_open {
+            let p_txt = if use_demo {
+                "Preview playback".to_string()
+            } else if c.player_open {
                 format!("Player: {}", c.player_name.as_deref().unwrap_or("Player"))
             } else {
-                "Demo mode (no active player)".to_string()
+                "No active player".to_string()
             };
-            let l_txt = c.lyrics_status.clone();
+            let l_txt = if use_demo {
+                format!("Previewing {}", guard.preview_track().title)
+            } else {
+                c.lyrics_status.clone()
+            };
             let n_txt = format!("Sync offset: {:+.2}s (per-song saved)", c.nudge_ms as f64 / 1000.0);
             let spin_tick = if fetching {
                 (now.duration_since(start_instant).as_millis() / 80) as u64
@@ -404,11 +404,43 @@ pub fn create_status_island(
                 pos_ms,
                 dur_ms,
                 pal.highlight,
+                use_demo || c.player_open,
+                use_demo,
+                (guard.players.clone(), guard.preferred_player.clone()),
             )
         };
 
-        timeline_progress.set((prog, pos_ms, dur_ms, accent));
-        timeline_u.queue_draw();
+        let progress = (prog, pos_ms, dur_ms, accent);
+        if timeline_progress.get() != progress {
+            timeline_progress.set(progress);
+            timeline_u.queue_draw();
+        }
+        transport_row.set_sensitive(can_control);
+        timeline_u.set_sensitive(can_control);
+        chk_nudge.set_visible(!preview && can_control);
+        nudge_row.set_visible(!preview && can_control);
+        refresh_btn.set_sensitive(!preview && can_control);
+        exit_preview.set_visible(preview);
+        if last_picker.borrow().as_ref() != Some(&picker) {
+            let (players, preferred) = &picker;
+            let labels = StringList::new(&["Automatic"]);
+            let mut ids = vec![None];
+            for bus in players {
+                labels.append(player_label(bus));
+                ids.push(Some(bus.clone()));
+            }
+            if let Some(bus) = preferred.as_ref().filter(|bus| !players.contains(bus)) {
+                labels.append(&format!("{} (unavailable)", player_label(bus)));
+                ids.push(Some(bus.clone()));
+            }
+            let selected = ids.iter().position(|id| id == preferred).unwrap_or(0);
+            updating_picker.set(true);
+            picker_ids.replace(ids);
+            player_picker.set_model(Some(&labels));
+            player_picker.set_selected(selected as u32);
+            updating_picker.set(false);
+            last_picker.replace(Some(picker));
+        }
 
         {
             let mut prev = last_pill_sig.borrow_mut();
@@ -455,6 +487,31 @@ pub fn create_status_island(
         root: pill,
         panel,
         update: updater,
+    }
+}
+
+fn player_label(bus: &str) -> &str {
+    bus.strip_prefix("org.mpris.MediaPlayer2.").unwrap_or(bus)
+}
+
+fn pill_caption(state: &AppState, position_ms: u64, progress: f64, toast: Option<&str>) -> (String, String) {
+    let seconds = position_ms / 1000;
+    let clock = format!("{:02}:{:02}", seconds / 60, seconds % 60);
+    if let Some(message) = toast {
+        ("Verselyr".into(), message.into())
+    } else if state.using_preview() {
+        (if state.demo_mode { "Demo" } else { "Local LRC" }.into(), clock)
+    } else if state.fetching_lyrics {
+        ("Finding lyrics".into(), clock)
+    } else if let Some(player) = &state.checklist.player_name {
+        let detail = if state.live_track.is_some() {
+            format!("{clock} · {:.0}%", progress * 100.0)
+        } else {
+            format!("{clock} · No lyrics")
+        };
+        (player.clone(), detail)
+    } else {
+        ("Idle".into(), "No player".into())
     }
 }
 

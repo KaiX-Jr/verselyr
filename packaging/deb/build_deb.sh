@@ -26,9 +26,7 @@ install -Dm644 "$ROOT_DIR/packaging/appimage/verselyr.desktop" "$PKG_DIR/usr/sha
 install -Dm644 "$ROOT_DIR/packaging/appimage/verselyr.png" "$PKG_DIR/usr/share/icons/hicolor/256x256/apps/verselyr.png"
 install -Dm644 "$ROOT_DIR/packaging/appimage/verselyr.svg" "$PKG_DIR/usr/share/icons/hicolor/scalable/apps/verselyr.svg"
 
-if [[ -f "$ROOT_DIR/LICENSE" ]]; then
-    install -Dm644 "$ROOT_DIR/LICENSE" "$PKG_DIR/usr/share/doc/verselyr/copyright"
-fi
+install -Dm644 "$ROOT_DIR/LICENSE.md" "$PKG_DIR/usr/share/doc/verselyr/copyright"
 
 INSTALLED_SIZE="$(du -sk "$PKG_DIR/usr" | awk '{print $1}')"
 
