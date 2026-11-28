@@ -1,35 +1,42 @@
 <div align="center">
-  <a href="https://kaix-jr.github.io/verselyr/">
-    <img src="packaging/appimage/verselyr.svg" width="96" height="96" alt="Verselyr logo" />
-  </a>
+  <a href="https://kaix-jr.github.io/verselyr/"><img src="assets/branding/repository-banner.svg" width="100%" alt="Verselyr — See the song unfold. Native Linux lyrics visualizer." /></a>
+
   <h1>Verselyr</h1>
   <p><strong>Every word. Every beat. In sync.</strong></p>
-  <p>A beautifully animated lyrics experience for the Linux desktop.<br />Your music plays. Verselyr brings the words to life.</p>
+  <p>Turn the music you're already playing into a living, word-synced lyric canvas.<br />Native to Linux. Expressive by design. Open source.</p>
   <p>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha"><img alt="Release 0.2.0 alpha" src="https://img.shields.io/badge/release-v0.2.0--alpha-DB749E?style=flat-square" /></a>
-    <img alt="Linux" src="https://img.shields.io/badge/platform-Linux-24242C?style=flat-square&logo=linux&logoColor=white" />
-    <img alt="Rust" src="https://img.shields.io/badge/built_with-Rust-24242C?style=flat-square&logo=rust&logoColor=white" />
+    <a href="https://github.com/KaiX-Jr/verselyr/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/KaiX-Jr/verselyr?include_prereleases&amp;style=flat-square&amp;color=DB749E&amp;label=release" /></a>
+    <img alt="Linux" src="https://img.shields.io/badge/Linux-x86__64-24242C?style=flat-square&amp;logo=linux&amp;logoColor=white" />
+    <img alt="Rust" src="https://img.shields.io/badge/Rust-native-24242C?style=flat-square&amp;logo=rust&amp;logoColor=white" />
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-24242C?style=flat-square" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/KaiX-Jr/verselyr?style=flat-square&amp;color=C4A7E7" /></a>
   </p>
   <p>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage"><img alt="Download AppImage" src="https://img.shields.io/badge/Download-AppImage-DB749E?style=for-the-badge&logo=linux&logoColor=white" /></a>
-    <a href="https://kaix-jr.github.io/verselyr/"><img alt="Visit website" src="https://img.shields.io/badge/Explore-Website-24242C?style=for-the-badge" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage"><img alt="Download AppImage v0.2.0 alpha" src="https://img.shields.io/badge/Download-AppImage-DB749E?style=for-the-badge&amp;logo=linux&amp;logoColor=white" /></a>
+    <a href="https://kaix-jr.github.io/verselyr/"><img alt="Visit website" src="https://img.shields.io/badge/Visit-Website-24242C?style=for-the-badge&amp;logoColor=white" /></a>
   </p>
+  <p><sub>v0.2.0-alpha · Linux x86_64 · Wayland / X11</sub></p>
   <p>
     <a href="#experience">Experience</a> ·
     <a href="#gallery">Gallery</a> ·
     <a href="#installation">Installation</a> ·
     <a href="#controls">Controls</a> ·
-    <a href="#under-the-hood">Architecture</a>
+    <a href="#under-the-hood">Architecture</a> ·
+    <a href="#open-source">Contribute</a>
   </p>
+</div>
+
+---
+
+## In motion
+
+<div align="center">
   <picture>
     <source media="(prefers-reduced-motion: no-preference)" srcset="docs/showcase/kinetic-poster-demo.webp" />
     <img src="docs/showcase/kinetic-poster-demo-still.webp" width="100%" alt="Kinetic Poster animates synchronized lyrics across a dark stage" />
   </picture>
   <sub>Kinetic Poster · Built-in demo track, Midnight Signals</sub>
 </div>
-
-<br />
 
 Verselyr transforms the song you're already listening to into a living lyric canvas. It follows your existing media player through MPRIS, retrieves synchronized lyrics, and renders them with expressive typography, artwork-inspired palettes and audio-reactive motion. No need to switch music players.
 
@@ -46,6 +53,8 @@ Verselyr transforms the song you're already listening to into a living lyric can
 <a id="experience"></a>
 
 ## Experience
+
+**The music stays in your player. The stage belongs to you.**
 
 <table>
   <tr>
@@ -66,6 +75,8 @@ Verselyr transforms the song you're already listening to into a living lyric can
 
 ## Gallery
 
+Analog decks, kinetic type and immersive scenes, all from the actual desktop application.
+
 <div align="center">
 <table>
   <tr>
@@ -82,6 +93,7 @@ Verselyr transforms the song you're already listening to into a living lyric can
   </tr>
 </table>
 <sub>Press <kbd>T</kbd> to explore styles without interrupting playback.</sub>
+<p><a href="https://kaix-jr.github.io/verselyr/#showcase">Explore the interactive gallery on the website</a></p>
 </div>
 
 <a id="styles"></a>
@@ -228,7 +240,14 @@ crates/
 
 ## Open source
 
-Verselyr is released under the [MIT License](LICENSE). Found a bug or have an idea for a new visual style? Share it in [GitHub Issues](https://github.com/KaiX-Jr/verselyr/issues).
+Verselyr is released under the [MIT License](LICENSE). Contributions, bug reports and ideas for visual styles are welcome.
+
+| Resource | Explore |
+| :-- | :-- |
+| Releases | [Download builds](https://github.com/KaiX-Jr/verselyr/releases) · [Changelog](CHANGELOG.md) |
+| Contributing | [Contributor guide](CONTRIBUTING.md) · [Proposed roadmap](ROADMAP.md) |
+| Community | [Report a bug or request a feature](https://github.com/KaiX-Jr/verselyr/issues) |
+| Design | [Desktop application design system](DESIGN.md) |
 
 ---
 
