@@ -1,6 +1,14 @@
 # Changelog
 
-## v0.2.0-alpha (2026-11-27)
+Notable changes to Verselyr, organized by release. For downloads and release-specific details, see [GitHub Releases](https://github.com/KaiX-Jr/verselyr/releases).
+
+[Back to README](README.md)
+
+---
+
+## [v0.2.0-alpha](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha) · 2026-11-27
+
+**Alpha · 35 lyric styles · 15 shader effects**
 
 ### Highlights
 - **6 New Kinetic & Music Visualizer Styles** (35 total styles):
