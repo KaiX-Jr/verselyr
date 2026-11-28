@@ -8,7 +8,7 @@
     <a href="https://github.com/KaiX-Jr/verselyr/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/KaiX-Jr/verselyr?include_prereleases&amp;style=flat-square&amp;color=DB749E&amp;label=release" /></a>
     <img alt="Linux" src="https://img.shields.io/badge/Linux-x86__64-24242C?style=flat-square&amp;logo=linux&amp;logoColor=white" />
     <img alt="Rust" src="https://img.shields.io/badge/Rust-native-24242C?style=flat-square&amp;logo=rust&amp;logoColor=white" />
-    <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-24242C?style=flat-square" /></a>
+    <a href="LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-24242C?style=flat-square" /></a>
     <a href="https://github.com/KaiX-Jr/verselyr/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/KaiX-Jr/verselyr?style=flat-square&amp;color=C4A7E7" /></a>
   </p>
   <p>
@@ -240,7 +240,7 @@ crates/
 
 ## Open source
 
-Verselyr is released under the [MIT License](LICENSE). Contributions, bug reports and ideas for visual styles are welcome.
+Verselyr is released under the [MIT License](LICENSE.md). Contributions, bug reports and ideas for visual styles are welcome.
 
 | Resource | Explore |
 | :-- | :-- |
@@ -248,7 +248,7 @@ Verselyr is released under the [MIT License](LICENSE). Contributions, bug report
 | Contributing | [Contributor guide](CONTRIBUTING.md) · [Proposed roadmap](ROADMAP.md) |
 | Community | [Report a bug or request a feature](https://github.com/KaiX-Jr/verselyr/issues) |
 | Design | [Desktop application design system](DESIGN.md) |
-| License | [MIT license guide](OPEN_SOURCE.md) · [Official legal text](LICENSE) |
+| License | [MIT license guide](OPEN_SOURCE.md) · [Official legal text](LICENSE.md) |
 
 ---
 
