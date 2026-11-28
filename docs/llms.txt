@@ -5,6 +5,7 @@
 - Website: https://kaix-jr.github.io/verselyr/
 - GitHub Repository: https://github.com/KaiX-Jr/verselyr
 - Latest Release (`v0.2.1-alpha`): https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha
+- All Releases: https://github.com/KaiX-Jr/verselyr/releases
 - Discussions: https://github.com/KaiX-Jr/verselyr/discussions/1
 - License: MIT
 
@@ -16,6 +17,10 @@
 - 15 OpenGL 3.3 / physics background shaders (`Border glow`, `Album glow`, `Rain glass`, `Fluid ink`, `Water caustics`, metaballs, atmospheric waves).
 - PipeWire/PulseAudio monitor-only audio reactivity (`parec @DEFAULT_MONITOR@`).
 - Persistent preferences and per-song timing offsets (`~/.config/verselyr/settings.json`), instant clipboard quote copy (`C`), and `1600x900` PNG card export (`P` -> `~/Pictures/Verselyr/`).
+
+## Release History
+- `v0.2.1-alpha` (2026-11-28): responsive background lyric/artwork lookups, explicit empty states with demo and `.lrc` import, MPRIS player pinning, paused idle redraws, and AppImage/.deb/.rpm/.tar.gz packages with SHA-256 checksums.
+- `v0.2.0-alpha` (2026-11-27): six new visual styles (Vinyl Spin, Cassette, Polaroid, Audio Spectrum, Karaoke Sweep, Kinetic Poster), Border glow shader, Native Design and Messages Thread styles, and the first multi-format Linux packages.
 
 ## Workspace Crates
 - `crates/verselyr-core`: MPRIS2 watcher, playback clock, NetEase YRC & LRCLib providers, cover art/palette extractor, SQLite-free disk cache.
