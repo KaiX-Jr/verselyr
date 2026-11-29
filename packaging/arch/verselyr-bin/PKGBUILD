@@ -1,6 +1,6 @@
 # Maintainer: KaiX-Jr <https://github.com/KaiX-Jr/verselyr>
 pkgname=verselyr-bin
-pkgver=0.2.1
+pkgver=0.2.2
 pkgrel=1
 pkgdesc="Real-time word-by-word kinetic lyrics visualizer for Linux (prebuilt binary)"
 arch=('x86_64')
@@ -11,7 +11,7 @@ conflicts=('verselyr')
 depends=('gtk4' 'libepoxy' 'libglvnd' 'pango' 'cairo' 'glib2' 'graphene')
 optdepends=('pipewire-pulse: audio-reactive lyric styles' 'pulseaudio-utils: audio-reactive lyric styles')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/KaiX-Jr/verselyr/releases/download/v${pkgver}-alpha/verselyr-${pkgver}-x86_64-linux.tar.gz")
-sha256sums=('d5c14e683e3773ee1d93944fe79d28eb301f35f24b1dea76692b3db9deff6693')
+sha256sums=('56f8b00e1b70a58eb7432ca3288e8bae0b1b8b8b4457eed5ee3e63535a60bf17')
 
 package() {
     cd "$srcdir/verselyr-${pkgver}-x86_64-linux"
@@ -19,5 +19,5 @@ package() {
     install -Dm644 "share/applications/verselyr.desktop" "$pkgdir/usr/share/applications/verselyr.desktop"
     install -Dm644 "share/icons/hicolor/256x256/apps/verselyr.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/verselyr.png"
     install -Dm644 "share/icons/hicolor/scalable/apps/verselyr.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/verselyr.svg"
-    install -Dm644 "LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE" 2>/dev/null || true
+    install -Dm644 "LICENSE.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

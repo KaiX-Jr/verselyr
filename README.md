@@ -6,7 +6,7 @@
   <p>Turn the music you're already playing into a living, word-synced lyric canvas.<br />Native to Linux. Expressive by design. Open source.</p>
   <p>
     <a href="https://github.com/KaiX-Jr/verselyr/releases"><img alt="GitHub release" src="https://img.shields.io/github/v/release/KaiX-Jr/verselyr?include_prereleases&amp;style=flat-square&amp;color=DB749E&amp;label=release" /></a>
-    <img alt="Linux" src="https://img.shields.io/badge/Linux-x86__64-24242C?style=flat-square&amp;logo=linux&amp;logoColor=white" />
+    <img alt="Linux x86_64 and ARM64" src="https://img.shields.io/badge/Linux-x86__64%20%2B%20ARM64-24242C?style=flat-square&amp;logo=linux&amp;logoColor=white" />
     <img alt="Rust" src="https://img.shields.io/badge/Rust-native-24242C?style=flat-square&amp;logo=rust&amp;logoColor=white" />
     <a href="LICENSE.md"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-24242C?style=flat-square" /></a>
     <a href="https://github.com/KaiX-Jr/verselyr/actions/workflows/ci.yml"><img alt="Linux tests" src="https://github.com/KaiX-Jr/verselyr/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
@@ -16,7 +16,7 @@
     <a href="#in-motion"><img alt="See Verselyr in motion" src="https://img.shields.io/badge/Explore-See_it_in_motion-DB749E?style=for-the-badge" /></a>
     <a href="https://kaix-jr.github.io/verselyr/"><img alt="Visit website" src="https://img.shields.io/badge/Visit-Website-24242C?style=for-the-badge" /></a>
   </p>
-  <p><sub>v0.2.1-alpha · Published builds for x86_64 · Wayland / X11</sub></p>
+  <p><sub>v0.2.2-alpha · Linux x86_64 and ARM64 · Wayland / X11</sub></p>
   <p>
     <a href="#in-motion">In motion</a> ·
     <a href="#experience">Experience</a> ·
@@ -146,22 +146,23 @@ Rain glass responds to wiping, Fluid ink creates fluid splats, and Water caustic
 
 <div align="center">
   <p><strong>One experience. Your choice of Linux.</strong></p>
-  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha"><img src="https://img.shields.io/badge/v0.2.1--alpha-Latest_release-DB749E?style=flat-square" alt="v0.2.1-alpha latest release" /></a> <img src="https://img.shields.io/badge/Published_builds-x86__64-24242C?style=flat-square" alt="Published builds: x86_64" /></p>
+  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.2-alpha"><img src="https://img.shields.io/badge/v0.2.2--alpha-Latest_alpha-DB749E?style=flat-square" alt="v0.2.2-alpha latest alpha" /></a></p>
 </div>
 
 ### Ready to download
 
 <div align="center">
   <p>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr_0.2.1_amd64.deb"><img src="assets/branding/download-debian.svg" width="48%" alt="Debian &amp; Ubuntu — .deb — download 3.6 MB" /></a>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-1.x86_64.rpm"><img src="assets/branding/download-fedora.svg" width="48%" alt="Fedora &amp; RPM — .rpm — download 3.6 MB" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr_0.2.2_amd64.deb"><img src="assets/branding/download-debian.svg" width="48%" alt="Download Debian and Ubuntu .deb (x86_64)" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-1.x86_64.rpm"><img src="assets/branding/download-fedora.svg" width="48%" alt="Download Fedora .rpm (x86_64)" /></a>
   </p>
   <p>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/Verselyr-0.2.1-x86_64.AppImage"><img src="assets/branding/download-appimage.svg" width="48%" alt="AppImage — download 5.6 MB" /></a>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-x86_64-linux.tar.gz"><img src="assets/branding/download-tarball.svg" width="48%" alt="Portable tarball — download 4.6 MB" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/Verselyr-0.2.2-x86_64.AppImage"><img src="assets/branding/download-appimage.svg" width="48%" alt="Download AppImage (x86_64)" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-x86_64-linux.tar.gz"><img src="assets/branding/download-tarball.svg" width="48%" alt="Download portable tarball (x86_64)" /></a>
   </p>
   <p><sub><strong>Installation:</strong> <a href="#debian-ubuntu">Debian / Ubuntu</a> · <a href="#fedora-rpm">Fedora / RPM</a> · <a href="#appimage">AppImage</a> · <a href="#portable-tarball">Tarball</a></sub></p>
-  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha">Release notes</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases">All releases</a></p>
+  <p><a href="#arm64"><img src="assets/branding/download-arm64.svg" width="48%" alt="ARM64 downloads — Debian package and portable tarball" /></a></p>
+  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.2-alpha">Release notes</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases">All releases</a></p>
 </div>
 
 ### More ways to install — packaging previews
@@ -173,24 +174,23 @@ Rain glass responds to wiping, Fluid ink creates fluid splats, and Water caustic
   </p>
   <p>
     <a href="packaging/flatpak/io.github.kaix_jr.Verselyr.yml"><img src="assets/branding/download-flatpak.svg" width="48%" alt="Flatpak — development manifest; no published bundle" /></a>
-    <a href=".github/workflows/release.yml"><img src="assets/branding/download-arm64.svg" width="48%" alt="ARM64 — build workflow; no released binaries" /></a>
   </p>
-  <p><sub><a href="#arch-linux">Arch source</a> · <a href="#arch-binary">Arch binary</a> · <a href="#flatpak">Flatpak status</a> · <a href="#arm64">ARM64 status</a></sub></p>
+  <p><sub><a href="#arch-linux">Arch source</a> · <a href="#arch-binary">Arch binary</a> · <a href="#flatpak">Flatpak status</a></sub></p>
 </div>
 
 > [!IMPORTANT]
-> The four prebuilt downloads above are published for x86_64 (amd64). Arch recipes are available in this repository; AUR publication has not been confirmed. Flatpak and ARM64 are in development, not published downloads. Verselyr is alpha software and requires compatible runtime libraries (GTK 4.14+, OpenGL 3.3+ and other dependencies). Compatibility with every distribution or release is not guaranteed.
+> The four prebuilt downloads above are for x86_64 (amd64); ARM64 has a Debian package and a portable tarball. Arch recipes are available in this repository; AUR publication has not been confirmed. Flatpak packaging is in development. Verselyr is alpha software and requires GTK 4.14+, OpenGL 3.3+, and compatible runtime libraries.
 
 <details>
-<summary><strong>What's new in v0.2.1-alpha</strong></summary>
+<summary><strong>What's new in v0.2.2-alpha</strong></summary>
 
-- Responsive playback controls during lyric and artwork lookups; stale lookups are cancelled on rapid track changes.
-- Clearer player, lookup and missing-lyrics states, with a built-in demo and local `.lrc` import.
-- Automatic or pinned MPRIS player selection.
-- Idle background and lyric redraws pause to reduce unnecessary work.
-- AppImage, Debian, RPM and portable tarball packages with SHA-256 checksums.
+- Lyric matching keeps alternate recordings distinct.
+- Enhanced LRC preserves word timing and is remembered per recording when imported during playback.
+- Transcript clicks respect the saved sync offset.
+- A steadier Reduce Motion mode, dark High Contrast backdrop, and keyboard-friendly compact playback controls.
+- ARM64 Debian and tarball builds join the x86_64 downloads.
 
-[Read the release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha).
+[Read the release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.2-alpha).
 
 </details>
 
@@ -200,7 +200,7 @@ Rain glass responds to wiping, Fluid ink creates fluid splats, and Water caustic
 
 ## Installation
 
-**Published packages: Linux x86_64 · Wayland / X11**
+**Published packages: Linux x86_64 and ARM64 · Wayland / X11**
 
 Choose the package matching your distribution. Run the commands in a terminal from a writable download directory. Each prebuilt package should be verified with the published SHA-256 checksum before installing or running it.
 
@@ -209,10 +209,10 @@ Choose the package matching your distribution. Run the commands in a terminal fr
 <sub>Debian · Ubuntu · compatible Mint and Pop!_OS versions</sub>
 
 ```sh
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr_0.2.1_amd64.deb &&
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/SHA256SUMS.txt &&
-grep -F 'verselyr_0.2.1_amd64.deb' SHA256SUMS.txt | sha256sum -c - &&
-sudo apt install ./verselyr_0.2.1_amd64.deb
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr_0.2.2_amd64.deb &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/SHA256SUMS.txt &&
+grep -F 'verselyr_0.2.2_amd64.deb' SHA256SUMS.txt | sha256sum -c - &&
+sudo apt install ./verselyr_0.2.2_amd64.deb
 ```
 
 Launch **Verselyr** from your application menu or run `verselyr`.
@@ -222,13 +222,13 @@ Launch **Verselyr** from your application menu or run `verselyr`.
 <sub>Fedora and compatible RPM-based systems</sub>
 
 ```sh
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-1.x86_64.rpm &&
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/SHA256SUMS.txt &&
-grep -F 'verselyr-0.2.1-1.x86_64.rpm' SHA256SUMS.txt | sha256sum -c - &&
-sudo dnf install ./verselyr-0.2.1-1.x86_64.rpm
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-1.x86_64.rpm &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/SHA256SUMS.txt &&
+grep -F 'verselyr-0.2.2-1.x86_64.rpm' SHA256SUMS.txt | sha256sum -c - &&
+sudo dnf install ./verselyr-0.2.2-1.x86_64.rpm
 ```
 
-For openSUSE, the equivalent local-package command is `sudo zypper install ./verselyr-0.2.1-1.x86_64.rpm` after downloading and verifying the file. The RPM uses Fedora-style dependency names; successful installation on openSUSE, RHEL or other RPM distributions is not guaranteed.
+For openSUSE, the equivalent local-package command is `sudo zypper install ./verselyr-0.2.2-1.x86_64.rpm` after downloading and verifying the file. The RPM uses Fedora-style dependency names; successful installation on openSUSE, RHEL or other RPM distributions is not guaranteed.
 
 ### Arch Linux
 
@@ -243,14 +243,11 @@ cd verselyr/packaging/arch
 makepkg -si
 ```
 
-> [!CAUTION]
-> Packaging preview: the current source recipe skips source checksum verification. Review the recipe and verify the tagged source before building. For a simpler x86_64 installation with a published checksum, use AppImage or the portable tarball.
-
 ### Arch binary
 
 The [verselyr-bin PKGBUILD](packaging/arch/verselyr-bin/PKGBUILD) packages the existing x86_64 binary tarball rather than recompiling Rust. It includes a SHA-256 hash and provides/conflicts with the source-built `verselyr` package.
 
-This recipe is experimental. Its license-install step currently references the older `LICENSE` filename, while the tarball build script packages `LICENSE.md`. Fix and test the recipe before distributing the package.
+This recipe is a packaging preview. Its source URL and checksum match the published x86_64 tarball.
 
 For now, the recommended prebuilt alternatives are the [AppImage](#appimage) and [portable tarball](#portable-tarball). The recipe directory also contains generated `.SRCINFO` metadata used for AUR submissions. Neither recipe is presented here as a confirmed AUR publication.
 
@@ -259,11 +256,11 @@ For now, the recommended prebuilt alternatives are the [AppImage](#appimage) and
 <sub>Portable application · no system package installation</sub>
 
 ```sh
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/Verselyr-0.2.1-x86_64.AppImage &&
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/SHA256SUMS.txt &&
-grep -F 'Verselyr-0.2.1-x86_64.AppImage' SHA256SUMS.txt | sha256sum -c - &&
-chmod +x Verselyr-0.2.1-x86_64.AppImage &&
-./Verselyr-0.2.1-x86_64.AppImage
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/Verselyr-0.2.2-x86_64.AppImage &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/SHA256SUMS.txt &&
+grep -F 'Verselyr-0.2.2-x86_64.AppImage' SHA256SUMS.txt | sha256sum -c - &&
+chmod +x Verselyr-0.2.2-x86_64.AppImage &&
+./Verselyr-0.2.2-x86_64.AppImage
 ```
 
 If your desktop lacks FUSE support, consult your distribution's AppImage/FUSE documentation. The AppImage still requires a compatible runtime environment.
@@ -273,11 +270,11 @@ If your desktop lacks FUSE support, consult your distribution's AppImage/FUSE do
 <sub>Extract and run or install for your own user account</sub>
 
 ```sh
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-x86_64-linux.tar.gz &&
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/SHA256SUMS.txt &&
-grep -F 'verselyr-0.2.1-x86_64-linux.tar.gz' SHA256SUMS.txt | sha256sum -c - &&
-tar -xzf verselyr-0.2.1-x86_64-linux.tar.gz &&
-cd verselyr-0.2.1-x86_64-linux &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-x86_64-linux.tar.gz &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/SHA256SUMS.txt &&
+grep -F 'verselyr-0.2.2-x86_64-linux.tar.gz' SHA256SUMS.txt | sha256sum -c - &&
+tar -xzf verselyr-0.2.2-x86_64-linux.tar.gz &&
+cd verselyr-0.2.2-x86_64-linux &&
 ./bin/verselyr
 ```
 
@@ -289,15 +286,13 @@ For optional user-local installation, run `./install.sh` from the extracted dire
 
 The repository contains a [Flatpak manifest](packaging/flatpak/io.github.kaix_jr.Verselyr.yml) and [AppStream metadata](packaging/flatpak/io.github.kaix_jr.Verselyr.metainfo.xml) for app ID `io.github.kaix_jr.Verselyr`. The manifest uses GNOME 47, the Rust SDK extension and an offline Cargo build.
 
-The local manifest still needs offline Rust dependency sources and build validation before a reproducible Flatpak or Flathub submission can be offered. There is no confirmed Flathub installation command or downloadable Flatpak bundle for v0.2.1-alpha.
+The local manifest still needs offline Rust dependency sources and build validation. There is no confirmed Flathub installation command or downloadable Flatpak bundle.
 
 ### ARM64
 
-<sub>aarch64 · build infrastructure added</sub>
+<sub>aarch64 · Debian package and portable tarball</sub>
 
-The [release workflow](.github/workflows/release.yml) now defines an ARM64 job for Debian and portable tarball packages. No ARM64 binaries are attached to v0.2.1-alpha at the time of this update. Check [GitHub Releases](https://github.com/KaiX-Jr/verselyr/releases) for future published assets.
-
-Use `uname -m` to check your architecture: `x86_64` is the currently published architecture; `aarch64` needs a compatible ARM64 build.
+If `uname -m` reports `aarch64`, download the [ARM64 Debian package](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr_0.2.2_arm64.deb) or [ARM64 portable tarball](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-aarch64-linux.tar.gz). Use the same verification and installation steps above with the ARM64 filename.
 
 > [!TIP]
 > No music playing? Choose **Try demo** to explore the visuals, or **Load .lrc…** to preview a timed lyric file. Import during playback to save the lyrics for that recording. Both line-timed and enhanced word-timed LRC are supported. Choose **Use online lyrics** in Playback & Sync to remove the saved copy and look up lyrics again.
@@ -307,13 +302,13 @@ Use `uname -m` to check your architecture: `x86_64` is the currently published a
 | | Requirements |
 | :-- | :-- |
 | Media players | Spotify, YouTube Music (`ytm-rs`), MPD, VLC, Firefox, Chromium and other MPRIS-compatible players |
-| Architecture | Published: x86_64 (amd64); ARM64 packaging in development |
+| Architecture | x86_64 (amd64); ARM64 (aarch64) Debian package and tarball |
 | Graphics | GTK 4.14 and OpenGL 3.3 or newer |
 | Display | Wayland or X11 |
 | Audio effects | `parec` with PipeWire-Pulse or PulseAudio |
 
 > [!NOTE]
-> Verselyr is currently in alpha. See the [v0.2.1-alpha release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha). Word-level accuracy depends on the lyrics available for each track.
+> Verselyr is currently in alpha. See the [v0.2.2-alpha release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.2-alpha). Word-level accuracy depends on the lyrics available for each track.
 
 <a id="keyboard-controls"></a>
 

@@ -4,7 +4,7 @@
 
 - Website: https://kaix-jr.github.io/verselyr/
 - GitHub Repository: https://github.com/KaiX-Jr/verselyr
-- Latest Release (`v0.2.1-alpha`): https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha
+- Latest alpha (`v0.2.2-alpha`): https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.2-alpha
 - All Releases: https://github.com/KaiX-Jr/verselyr/releases
 - Discussions: https://github.com/KaiX-Jr/verselyr/discussions/1
 - License: MIT
@@ -19,6 +19,7 @@
 - Persistent preferences and per-song timing offsets (`~/.config/verselyr/settings.json`), instant clipboard quote copy (`C`), and `1600x900` PNG card export (`P` -> `~/Pictures/Verselyr/`).
 
 ## Release History
+- `v0.2.2-alpha` (2026-11-29): recording-aware lyric matching, remembered enhanced LRC imports, offset-aware transcript seeks, improved Reduce Motion and High Contrast, a compact toolbar, and ARM64 Debian and tarball builds.
 - `v0.2.1-alpha` (2026-11-28): responsive background lyric/artwork lookups, explicit empty states with demo and `.lrc` import, MPRIS player pinning, paused idle redraws, and AppImage/.deb/.rpm/.tar.gz packages with SHA-256 checksums.
 - `v0.2.0-alpha` (2026-11-27): six new visual styles (Vinyl Spin, Cassette, Polaroid, Audio Spectrum, Karaoke Sweep, Kinetic Poster), Border glow shader, Native Design and Messages Thread styles, and the first multi-format Linux packages.
 

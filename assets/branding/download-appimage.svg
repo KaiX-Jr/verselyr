@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="150" viewBox="0 0 560 150" role="img" aria-labelledby="title desc">
-<title id="title">AppImage — DOWNLOAD</title><desc id="desc">Portable · no system installation. .AppImage · 5.6 MB</desc>
+<title id="title">AppImage — DOWNLOAD</title><desc id="desc">Portable · no system installation. .AppImage · x86_64</desc>
 <defs><linearGradient id="panel" x2="1" y2="1"><stop stop-color="#191A23"/><stop offset="1" stop-color="#101116"/></linearGradient></defs>
 <rect x="1" y="1" width="558" height="148" rx="16" fill="url(#panel)" stroke="#33343F" stroke-width="2"/>
 <path d="M16 2h528" stroke="#DB749E" stroke-opacity=".65" stroke-width="2"/>
 <rect x="19" y="17" width="64" height="64" rx="14" fill="#DB749E" fill-opacity=".10" stroke="#DB749E" stroke-opacity=".25"/>
 <g color="#DB749E"><path d="m51 24 22 12v22L51 70 29 58V36Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="m29 36 22 13 22-13M51 49v21M41 30l22 13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></g>
-<g font-family="Arial,Helvetica,sans-serif"><text x="101" y="35" fill="#DB749E" font-size="12" font-weight="700" letter-spacing="1.5">.APPIMAGE / 5.6 MB</text>
+<g font-family="Arial,Helvetica,sans-serif"><text x="101" y="35" fill="#DB749E" font-size="12" font-weight="700" letter-spacing="1.5">.APPIMAGE / X86_64</text>
 <text x="100" y="60" fill="#F5F1F6" font-size="24" font-weight="700" letter-spacing="-.5">AppImage</text>
 <text x="101" y="80" fill="#A3A8B6" font-size="14">Portable · no system installation</text>
 <path d="M20 95h520" stroke="#F5F1F6" stroke-opacity=".09"/>
