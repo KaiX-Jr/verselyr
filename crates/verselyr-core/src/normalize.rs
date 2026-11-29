@@ -33,6 +33,39 @@ pub fn normalize_title(raw: &str) -> String {
     p.spaces.replace_all(s.trim(), " ").into_owned()
 }
 
+/// Remove presentation labels without collapsing live, acoustic, remix or edit
+/// versions into the studio recording.
+pub(crate) fn recording_title(raw: &str) -> String {
+    static LABELS: OnceLock<Regex> = OnceLock::new();
+    let labels = LABELS.get_or_init(|| {
+        Regex::new(
+            r"(?i)[\[(](?:(?:[0-9]{4} )?re-?master(?:ed)?(?: [0-9]{4})?|official(?: music)? (?:video|audio)|lyrics?(?: video)?)[\])]",
+        )
+        .unwrap()
+    });
+    let title = labels.replace_all(raw, "");
+    patterns().spaces.replace_all(title.trim(), " ").into_owned()
+}
+
+pub(crate) fn recording_title_key(raw: &str) -> String {
+    let title = recording_title(raw);
+    let words: Vec<_> = title
+        .split(|c: char| c.is_whitespace() || matches!(c, '(' | ')' | '[' | ']' | '–' | '—' | '-'))
+        .filter(|part| !part.is_empty())
+        .collect();
+    words.join(" ").to_lowercase()
+}
+
+pub(crate) fn recording_artist_key(raw: &str) -> String {
+    let artist = raw.trim().to_lowercase();
+    let artist = artist.strip_suffix(" - topic").unwrap_or(&artist);
+    comparison_key(&primary_artist(artist))
+}
+
+pub(crate) fn comparison_key(raw: &str) -> String {
+    raw.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
+}
+
 /// Normalize artist strings (taking primary artist if comma/feat separated).
 pub fn primary_artist(raw: &str) -> String {
     let base = raw
@@ -73,5 +106,13 @@ mod tests {
         assert_eq!(primary_artist("Daft Punk, Pharrell Williams"), "Daft Punk");
         assert_eq!(primary_artist("The Weeknd feat. Daft Punk"), "The Weeknd");
     }
-}
 
+    #[test]
+    fn retains_recording_qualifiers_while_removing_upload_labels() {
+        assert_eq!(recording_title("Signal - Live (Official Video)"), "Signal - Live");
+        assert_eq!(recording_title_key("Signal (2020 Remastered)"), "signal");
+        assert_ne!(recording_title_key("Signal (Radio Edit)"), recording_title_key("Signal"));
+        assert_eq!(recording_title_key("Signal (Live)"), recording_title_key("Signal - Live"));
+        assert_eq!(recording_artist_key("Björk - Topic"), "björk");
+    }
+}

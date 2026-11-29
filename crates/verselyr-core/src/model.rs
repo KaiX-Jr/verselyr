@@ -105,6 +105,9 @@ impl LyricTrack {
             .rfind(|(_, l)| position_ms >= l.start_ms)
             .map(|(i, _)| i)?;
         let line = &self.lines[line_idx];
+        if line.words.is_empty() {
+            return None;
+        }
         if position_ms > line.end_ms + 800 && line_idx + 1 < self.lines.len() {
             return Some((line_idx, None));
         }

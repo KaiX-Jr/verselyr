@@ -300,7 +300,7 @@ The [release workflow](.github/workflows/release.yml) now defines an ARM64 job f
 Use `uname -m` to check your architecture: `x86_64` is the currently published architecture; `aarch64` needs a compatible ARM64 build.
 
 > [!TIP]
-> No music playing? Choose **Try demo** to explore the visuals, or **Load .lrc…** to preview a timed lyric file. If a song is playing, imported lyrics follow that song until you switch tracks or refresh from the providers.
+> No music playing? Choose **Try demo** to explore the visuals, or **Load .lrc…** to preview a timed lyric file. Import during playback to save the lyrics for that recording. Both line-timed and enhanced word-timed LRC are supported. Choose **Use online lyrics** in Playback & Sync to remove the saved copy and look up lyrics again.
 
 ### Compatibility
 
@@ -341,7 +341,7 @@ Leave the player picker on **Automatic**, or select a specific MPRIS player. It 
 | <kbd>S</kbd> | Toggle Auto-Shuffle |
 | <kbd>C</kbd> | Copy current lyric and track credit |
 | <kbd>P</kbd> | Export a 1600 × 900 PNG lyric card |
-| <kbd>R</kbd> | Refresh lyrics from NetEase / LRCLib |
+| <kbd>R</kbd> | Refresh online lyrics from NetEase / LRCLib |
 | <kbd>[</kbd> / <kbd>]</kbd> | Adjust timing −1 / +1 second |
 | <kbd>0</kbd> | Reset timing offset |
 | <kbd>F</kbd> / <kbd>F11</kbd> / <kbd>Esc</kbd> | Toggle or exit fullscreen lyrics |
@@ -391,6 +391,7 @@ crates/
 | :-- | :-- |
 | `~/.config/verselyr/settings.json` | Preferences, window geometry and per-song offsets |
 | `~/.cache/verselyr/lyrics/` | Cached YRC and LRC lyric data |
+| `~/.local/share/verselyr/lyrics/` | Imported lyrics saved for individual recordings |
 | `~/Pictures/Verselyr/` | Exported PNG lyric cards |
 
 </details>

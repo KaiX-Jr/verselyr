@@ -41,6 +41,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.2.2-alpha" date="2026-11-29">
+      <description>
+        <p>More accurate recording matches, enhanced LRC imports remembered per track, and a more accessible stage and playback toolbar.</p>
+      </description>
+    </release>
     <release version="0.2.1-alpha" date="2026-11-28">
       <description>
         <p>Multi-distro Linux packages (.deb, .rpm, AppImage, .tar.gz), responsive lyric/artwork lookups, local .lrc import, pinned player selection, and idle redraw throttling.</p>

@@ -3,9 +3,9 @@ use reqwest::Client;
 use serde::Deserialize;
 
 use crate::model::{LyricLine, LyricSource, LyricTrack, LyricWord, TimingMode};
-use crate::normalize::normalize_title;
+use crate::normalize::{primary_artist, recording_artist_key, recording_title, recording_title_key};
 use crate::providers::{
-    parse_standard_lrc, ProviderError, RELAXED_DURATION_TOLERANCE_MS,
+    parse_lrc, ProviderError, RELAXED_DURATION_TOLERANCE_MS,
     STRICT_DURATION_TOLERANCE_MS,
 };
 
@@ -57,10 +57,12 @@ pub async fn fetch_netease(
     artist: &str,
     duration_ms: Option<u64>,
 ) -> Result<Option<LyricTrack>, ProviderError> {
-    let query = if artist.is_empty() {
-        title.to_string()
+    let search_title = recording_title(title);
+    let search_artist = primary_artist(artist.strip_suffix(" - Topic").unwrap_or(artist));
+    let query = if search_artist.is_empty() {
+        search_title
     } else {
-        format!("{title} {artist}")
+        format!("{search_title} {search_artist}")
     };
 
     let resp: SearchResponse = client
@@ -80,6 +82,7 @@ pub async fn fetch_netease(
     let candidates = rank_candidates(&songs, title, artist, duration_ms);
 
     let mut fallback_lrc: Option<LyricTrack> = None;
+    let mut instrumental = None;
 
     for (song, gap_ms) in candidates.into_iter().take(4) {
         let lyric_resp: LyricResponse = client
@@ -101,7 +104,8 @@ pub async fn fetch_netease(
             continue;
         }
         if lyric_resp.pure_music || lyric_resp.nolyric {
-            return Ok(Some(build_track(song, TimingMode::Instrumental, gap_ms, Vec::new())));
+            instrumental.get_or_insert_with(|| build_track(song, TimingMode::Instrumental, gap_ms, Vec::new()));
+            continue;
         }
 
         if let Some(yrc_text) = lyric_resp.yrc.and_then(|b| b.lyric) {
@@ -113,15 +117,15 @@ pub async fn fetch_netease(
 
         if fallback_lrc.is_none() {
             if let Some(lrc_text) = lyric_resp.lrc.and_then(|b| b.lyric) {
-                let lines = parse_standard_lrc(&lrc_text);
+                let (lines, timing_mode) = parse_lrc(&lrc_text);
                 if !lines.is_empty() {
-                    fallback_lrc = Some(build_track(song, TimingMode::Interpolated, gap_ms, lines));
+                    fallback_lrc = Some(build_track(song, timing_mode, gap_ms, lines));
                 }
             }
         }
     }
 
-    Ok(fallback_lrc)
+    Ok(fallback_lrc.or(instrumental))
 }
 
 fn build_track(
@@ -150,8 +154,8 @@ fn rank_candidates<'a>(
     artist: &str,
     duration_ms: Option<u64>,
 ) -> Vec<(&'a SongCandidate, i64)> {
-    let target_title = title.to_lowercase();
-    let target_artist = artist.to_lowercase();
+    let target_title = recording_title_key(title);
+    let target_artist = recording_artist_key(artist);
 
     let mut scored: Vec<(&SongCandidate, i64, i64)> = songs
         .iter()
@@ -169,23 +173,19 @@ fn rank_candidates<'a>(
             }
 
             let gap = duration_ms
-                .map(|d| s.duration as i64 - d as i64)
+                .map(|duration| {
+                    i64::try_from(s.duration).unwrap_or(i64::MAX)
+                        - i64::try_from(duration).unwrap_or(i64::MAX)
+                })
                 .unwrap_or(0);
             if duration_ms.is_some() && gap.abs() > RELAXED_DURATION_TOLERANCE_MS {
                 return None;
             }
-            let cand_title = normalize_title(&s.name).to_lowercase();
-            let title_match = cand_title == target_title
-                || cand_title.contains(&target_title)
-                || target_title.contains(&cand_title);
-            if !title_match {
+            if recording_title_key(&s.name) != target_title {
                 return None;
             }
             let artist_match = target_artist.is_empty()
-                || s.artists.iter().any(|a| {
-                    let al = a.name.to_lowercase();
-                    al.contains(&target_artist) || target_artist.contains(&al)
-                });
+                || s.artists.iter().any(|a| recording_artist_key(&a.name) == target_artist);
             if !target_artist.is_empty() && !artist_match {
                 return None;
             }
@@ -276,5 +276,21 @@ mod tests {
         assert_eq!(lines[0].words[1].start_ms, 1400);
         assert_eq!(lines[0].words[2].end_ms, 3200);
     }
-}
 
+    #[test]
+    fn ranking_rejects_studio_and_covers_for_a_live_recording() {
+        let song = |name: &str, artist: &str, id| SongCandidate {
+            id,
+            name: name.into(),
+            duration: 100_000,
+            artists: vec![ArtistInfo { name: artist.into() }],
+        };
+        let songs = [
+            song("Signal", "Artist", 1),
+            song("Signal - Live", "Other Artist", 2),
+            song("Signal (Live)", "Artist", 3),
+        ];
+        let ranked = rank_candidates(&songs, "Signal - Live", "Artist", Some(100_000));
+        assert_eq!(ranked.iter().map(|(song, _)| song.id).collect::<Vec<_>>(), [3]);
+    }
+}

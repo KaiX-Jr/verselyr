@@ -16,7 +16,7 @@ use verselyr_core::model::{
 };
 use verselyr_core::mpris::MprisMonitor;
 use verselyr_core::palette::{resolve_artwork_data, ArtworkData, ArtworkLookup};
-use verselyr_core::providers::{parse_standard_lrc, LookupOutcome, LookupRequest, LyricsResolver};
+use verselyr_core::providers::{parse_lrc, LookupOutcome, LookupRequest, LyricsResolver};
 use verselyr_core::visuals::WordVisualResolver;
 
 use crate::ambient::{monitor_audio, AmbientSettings};
@@ -47,12 +47,14 @@ pub enum EngineCommand {
     Nudge(i64),
     ResetNudge,
     ForceRefresh,
+    UseOnlineLyrics,
     PlayPause,
     Next,
     Previous,
     SetVolume(f64),
     SetUncensored(bool),
     SeekTo(u64),
+    SeekToLyric { cue_ms: u64, lyrics_revision: u64 },
     SelectPlayer(Option<String>),
     ImportLyrics { path: PathBuf, track_revision: Option<u64> },
 }
@@ -107,6 +109,7 @@ pub struct AppState {
     pub active_title: String,
     pub active_artist: String,
     pub active_identity_key: Option<String>,
+    active_local_lyrics_key: Option<String>,
     pub track_offsets: HashMap<String, i64>,
     pub window_size: (i32, i32),
     pub toast_message: Option<(String, Instant)>,
@@ -114,7 +117,7 @@ pub struct AppState {
     pub volume: f64,
     pub fetching_lyrics: bool,
     pub checklist: PlayerChecklist,
-    lyrics_imported: bool,
+    pub lyrics_imported: bool,
 }
 
 impl AppState {
@@ -195,6 +198,7 @@ impl AppState {
             active_title: String::new(),
             active_artist: String::new(),
             active_identity_key: None,
+            active_local_lyrics_key: None,
             track_offsets: prefs.track_offsets,
             window_size: (prefs.window_width, prefs.window_height),
             toast_message: None,
@@ -239,6 +243,14 @@ impl AppState {
             self.demo_palette
         } else {
             self.artwork_palette
+        }
+    }
+
+    pub fn effective_background(&self) -> BackgroundPreset {
+        if self.reduced_motion || self.high_contrast {
+            BackgroundPreset::SolidDark
+        } else {
+            self.background
         }
     }
 
@@ -308,6 +320,11 @@ impl AppState {
             EngineCommand::SeekTo(position) => {
                 self.preview_clock.seek_to((*position).min(self.active_duration_ms(true)), now);
             }
+            EngineCommand::SeekToLyric { cue_ms, lyrics_revision } => {
+                if *lyrics_revision == self.lyrics_revision {
+                    self.preview_clock.seek_to((*cue_ms).min(self.active_duration_ms(true)), now);
+                }
+            }
             EngineCommand::SetVolume(_) => {}
             _ => return false,
         }
@@ -347,6 +364,7 @@ impl AppState {
         self.active_title.clear();
         self.active_artist.clear();
         self.active_identity_key = None;
+        self.active_local_lyrics_key = None;
         self.playback_status = PlaybackStatus::Stopped;
         if self.artwork.is_some() {
             self.set_artwork(None);
@@ -425,7 +443,7 @@ fn parse_local_lyrics(
     artist: String,
     visuals: &WordVisualResolver,
 ) -> Result<LyricTrack, &'static str> {
-    let lines = parse_standard_lrc(content);
+    let (lines, timing_mode) = parse_lrc(content);
     if lines.is_empty() {
         return Err("This file has no timed LRC lines");
     }
@@ -434,7 +452,7 @@ fn parse_local_lyrics(
         artist,
         lines,
         source: LyricSource::LocalFile,
-        timing_mode: TimingMode::Interpolated,
+        timing_mode,
         duration_gap_ms: 0,
     };
     visuals.annotate_track(&mut track);
@@ -454,6 +472,7 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
             tokio::spawn(monitor_audio(Arc::clone(&state)));
             let mut monitor = MprisMonitor::connect().await.ok();
             let resolver = LyricsResolver::new(LyricCache::open_default());
+            let local_library = LyricCache::open_local_library();
             let visuals = WordVisualResolver::default();
 
             let mut active_art: Option<String> = None;
@@ -473,6 +492,8 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
                         let mut guard = state.lock().unwrap();
                         guard.fetching_lyrics = false;
                         if let Some(outcome) = result {
+                            guard.lyrics_imported = outcome.track.as_ref()
+                                .is_some_and(|track| track.source == LyricSource::LocalFile);
                             guard.set_live_track(outcome.track);
                             guard.checklist.lyrics_status = outcome.status_label;
                         } else {
@@ -494,12 +515,22 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
                             }
                             Some((Some(_), Ok(track))) => {
                                 lyrics.cancel();
+                                let key = guard.active_local_lyrics_key.clone();
+                                drop(guard);
+                                let saved = local_library.as_ref().zip(key.as_deref())
+                                    .is_some_and(|(library, key)| library.store(key, &track).is_ok());
+                                let mut guard = state.lock().unwrap();
                                 guard.set_demo_mode(false);
                                 guard.save_preferences();
                                 guard.set_live_track(Some(track));
                                 guard.lyrics_imported = true;
                                 guard.fetching_lyrics = false;
-                                guard.checklist.lyrics_status = "Using local LRC lyrics".into();
+                                guard.checklist.lyrics_status = if saved {
+                                    "Using saved local lyrics".into()
+                                } else {
+                                    guard.set_toast("Could not save lyrics. Using them for this session.");
+                                    "Using local lyrics for this session".into()
+                                };
                             }
                             Some((None, Ok(track))) => {
                                 guard.set_demo_mode(false);
@@ -549,7 +580,32 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
                                 guard.set_toast("Sync offset reset");
                             }
                             EngineCommand::ForceRefresh => {
-                                force_refresh = !state.lock().unwrap().using_preview();
+                                let mut guard = state.lock().unwrap();
+                                if !guard.using_preview() && guard.lyrics_imported {
+                                    guard.set_toast("Choose Use online lyrics to replace the saved lyrics");
+                                } else {
+                                    force_refresh = !guard.using_preview();
+                                }
+                            }
+                            EngineCommand::UseOnlineLyrics => {
+                                let key = {
+                                    let guard = state.lock().unwrap();
+                                    if guard.using_preview() {
+                                        continue;
+                                    }
+                                    if !guard.lyrics_imported {
+                                        continue;
+                                    }
+                                    guard.active_local_lyrics_key.clone()
+                                };
+                                if let Some((library, key)) = local_library.as_ref().zip(key.as_deref()) {
+                                    if library.remove(key).is_err() {
+                                        state.lock().unwrap().set_toast("Could not remove saved lyrics");
+                                        continue;
+                                    }
+                                }
+                                local.cancel();
+                                force_refresh = true;
                             }
                             EngineCommand::SetUncensored(val) => {
                                 let mut guard = state.lock().unwrap();
@@ -589,14 +645,26 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
                                 });
                                 continue;
                             }
-                            EngineCommand::SeekTo(target_ms) => {
+                            EngineCommand::SeekTo(target_ms)
+                            | EngineCommand::SeekToLyric { cue_ms: target_ms, .. } => {
                                 let now = Instant::now();
-                                let (bus, track_id, current) = {
+                                let (bus, track_id, current, target_ms) = {
                                     let guard = state.lock().unwrap();
+                                    let target = match cmd {
+                                        EngineCommand::SeekToLyric { lyrics_revision, .. } => {
+                                            if lyrics_revision != guard.lyrics_revision {
+                                                continue;
+                                            }
+                                            guard.live_clock.player_position_for_lyric(target_ms)
+                                        }
+                                        _ => target_ms,
+                                    };
                                     (
                                         guard.active_bus_name.clone(),
                                         guard.active_track_id.clone(),
                                         guard.live_clock.raw_position_ms(now),
+                                        guard.active_track_duration_ms.filter(|length| *length > 0)
+                                            .map_or(target, |length| target.min(length)),
                                     )
                                 };
                                 if let (Some(mon), Some(bus)) = (&monitor, bus) {
@@ -673,16 +741,19 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
                 match snapshot {
                     Some(snap) => {
                         let key = snap.track.identity_key();
+                        let local_key = format!("{key}\x1f{}", snap.track.album.trim().to_lowercase());
                         let artwork_changed = snap.track.artwork_url != active_art;
                         let (track_changed, prefer_uncensored) = {
                             let mut guard = state.lock().unwrap();
                             let track_changed = guard.active_identity_key.as_ref() != Some(&key)
+                                || guard.active_local_lyrics_key.as_ref() != Some(&local_key)
                                 || guard.active_bus_name.as_ref() != Some(&snap.track.bus_name)
                                 || guard.active_track_id != snap.track.track_id;
                             if track_changed {
                                 seek_at = None;
                                 guard.track_revision = guard.track_revision.wrapping_add(1);
                                 guard.active_identity_key = Some(key.clone());
+                                guard.active_local_lyrics_key = Some(local_key.clone());
                                 guard.live_clock.reset_for_track(snap.position_ms, snap.status, now);
                                 if let Some(&saved_nudge) = guard.track_offsets.get(&key) {
                                     guard.live_clock.set_nudge(saved_nudge);
@@ -692,6 +763,7 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
                                 guard.fetching_lyrics = true;
                                 guard.checklist.lyrics_status = "Looking for lyrics…".into();
                                 if guard.style_shuffle
+                                    && !guard.reduced_motion
                                     && !guard.using_preview()
                                     && !guard.transcript_open
                                     && guard.style_preview.is_none()
@@ -766,8 +838,20 @@ pub fn spawn_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender<Engine
                                 prefer_uncensored,
                             };
                             let resolver = resolver.clone();
+                            let local_library = local_library.clone();
                             let visuals = visuals.clone();
-                            lyrics.start(async move { resolver.resolve(&req, Some(&visuals)).await });
+                            lyrics.start(async move {
+                                if !req.force_refresh {
+                                    if let Some(track) = local_library.and_then(|lib| lib.get(&local_key)) {
+                                        return LookupOutcome {
+                                            track: Some(track),
+                                            status_label: "Using saved local lyrics".into(),
+                                            from_cache: true,
+                                        };
+                                    }
+                                }
+                                resolver.resolve(&req, Some(&visuals)).await
+                            });
                         }
                     }
                     None => {

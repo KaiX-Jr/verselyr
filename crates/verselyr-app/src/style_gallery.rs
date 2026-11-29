@@ -299,6 +299,7 @@ fn draw_thumbnail(
             audio_level: 0.45,
             artwork: None,
             duration_ms: Some(demo.lines.last().map_or(24_000, |l| l.end_ms)),
+            reduced_motion: false,
         };
         draw_lyrics(cr, width / scale, render_height, Some(demo), position, &cfg);
     }

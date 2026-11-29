@@ -1661,7 +1661,8 @@ pub fn create_gradient_wave_area(state: Arc<Mutex<AppState>>) -> GLArea {
                 let now = Instant::now();
                 let preview_style = guard.style_preview.is_some();
                 let use_demo = preview_style || guard.using_preview();
-                let palette = if !guard.high_contrast && guard.auto_sync_colors && use_demo && guard.background.is_dynamic_shader() {
+                let preset = guard.effective_background();
+                let palette = if guard.auto_sync_colors && use_demo && preset.is_dynamic_shader() {
                     LyricPalette {
                         highlight: RgbColor::new(123, 181, 250),
                         secondary: RgbColor::new(25, 54, 112),
@@ -1702,28 +1703,12 @@ pub fn create_gradient_wave_area(state: Arc<Mutex<AppState>>) -> GLArea {
                 } else {
                     (0.0, 1.0)
                 };
-                let reduced_motion = guard.reduced_motion;
-                let ripples = if reduced_motion { Vec::new() } else { std::mem::take(&mut guard.pending_ripples) };
-                let wipes = if reduced_motion { Vec::new() } else { std::mem::take(&mut guard.pending_wipes) };
-                let splats = if reduced_motion { Vec::new() } else { std::mem::take(&mut guard.pending_splats) };
-                if reduced_motion {
-                    guard.pending_ripples.clear();
-                    guard.pending_wipes.clear();
-                    guard.pending_splats.clear();
-                }
+                let ripples = std::mem::take(&mut guard.pending_ripples);
+                let wipes = std::mem::take(&mut guard.pending_wipes);
+                let splats = std::mem::take(&mut guard.pending_splats);
                 let art_ver = if use_demo { 0 } else { guard.artwork_version };
                 let art_opt = if use_demo { None } else { guard.artwork.clone() };
-                let beat = if reduced_motion { 0.0 } else { guard.ambient_level };
-                let word_energy = if reduced_motion { 0.0 } else { word_energy };
-                let preset = if reduced_motion && guard.background.is_dynamic_shader() {
-                    if guard.auto_sync_colors {
-                        BackgroundPreset::AlbumSync
-                    } else {
-                        BackgroundPreset::SolidDark
-                    }
-                } else {
-                    guard.background
-                };
+                let beat = guard.ambient_level;
                 (
                     preset,
                     palette,

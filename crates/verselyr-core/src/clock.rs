@@ -130,8 +130,12 @@ impl PlaybackClock {
 
     /// Effective lyric lookup position including the per-track nudge offset.
     pub fn effective_position_ms(&self, now: Instant) -> u64 {
-        let raw = self.raw_position_ms(now) as i64;
-        (raw + self.nudge_ms).max(0) as u64
+        self.raw_position_ms(now).saturating_add_signed(self.nudge_ms)
+    }
+
+    /// Convert a lyric cue to the player position where it should be displayed.
+    pub fn player_position_for_lyric(&self, cue_ms: u64) -> u64 {
+        cue_ms.saturating_add_signed(-self.nudge_ms)
     }
 }
 
@@ -196,5 +200,15 @@ mod tests {
         clock.reset_for_track(0, PlaybackStatus::Playing, t2);
         assert_eq!(clock.nudge_ms(), 0);
         assert_eq!(clock.effective_position_ms(t2), 0);
+    }
+
+    #[test]
+    fn lyric_seeks_reverse_the_offset_and_clamp_at_zero() {
+        let mut clock = PlaybackClock::default();
+        clock.set_nudge(1_000);
+        assert_eq!(clock.player_position_for_lyric(3_500), 2_500);
+        assert_eq!(clock.player_position_for_lyric(450), 0);
+        clock.set_nudge(-750);
+        assert_eq!(clock.player_position_for_lyric(3_500), 4_250);
     }
 }

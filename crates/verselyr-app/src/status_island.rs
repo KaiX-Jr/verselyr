@@ -15,7 +15,7 @@ use crate::engine::{AppState, EngineCommand};
 use crate::styles::LyricFont;
 
 pub struct StatusIslandHandle {
-    pub root: DrawingArea,
+    pub root: Button,
     pub panel: GtkBox,
     pub update: Box<dyn Fn()>,
 }
@@ -31,7 +31,13 @@ pub fn create_status_island(
     let pill = DrawingArea::new();
     pill.set_content_width(228);
     pill.set_content_height(36);
-    pill.set_tooltip_text(Some("Playback, timeline, sync offset & export"));
+    pill.set_can_target(false);
+    let root = Button::new();
+    root.add_css_class("status-trigger");
+    root.set_child(Some(&pill));
+    root.set_tooltip_text(Some("Playback, timeline, sync offset & export"));
+    root.update_property(&[gtk4::accessible::Property::Label("Playback & Sync")]);
+    root.update_state(&[gtk4::accessible::State::Expanded(Some(false))]);
 
     let panel = GtkBox::new(Orientation::Vertical, 8);
     panel.add_css_class("floating-card");
@@ -181,11 +187,19 @@ pub fn create_status_island(
     refresh_btn.set_hexpand(true);
     refresh_btn.set_tooltip_text(Some("Refresh lyrics from providers (R)"));
     {
-        let tx = cmd_tx;
+        let tx = cmd_tx.clone();
         refresh_btn.connect_clicked(move |_| {
             let _ = tx.send(EngineCommand::ForceRefresh);
         });
     }
+    let online_btn = crisp_button("Use online lyrics");
+    online_btn.add_css_class("pill-btn");
+    online_btn.set_hexpand(true);
+    online_btn.set_visible(false);
+    online_btn.set_tooltip_text(Some("Remove the saved local lyrics for this song and search online"));
+    online_btn.connect_clicked(move |_| {
+        let _ = cmd_tx.send(EngineCommand::UseOnlineLyrics);
+    });
     let copy_btn = crisp_button("Copy line");
     copy_btn.add_css_class("pill-btn");
     copy_btn.set_hexpand(true);
@@ -199,6 +213,7 @@ pub fn create_status_island(
     save_btn.connect_clicked(move |_| on_save_card());
 
     action_row.append(&refresh_btn);
+    action_row.append(&online_btn);
     action_row.append(&copy_btn);
     action_row.append(&save_btn);
 
@@ -259,7 +274,7 @@ pub fn create_status_island(
             let now = Instant::now();
             let elapsed_s = now.duration_since(start_instant).as_secs_f64();
 
-            let (label, detail, is_fetching, is_ready, accent) = {
+            let (label, detail, is_fetching, is_ready, accent, reduced_motion) = {
                 let mut guard = state.lock().unwrap();
                 let use_demo = guard.using_preview();
                 let pos_ms = if use_demo {
@@ -287,6 +302,7 @@ pub fn create_status_island(
                     fetching,
                     has_live || use_demo,
                     pal.highlight,
+                    guard.reduced_motion,
                 )
             };
 
@@ -294,7 +310,7 @@ pub fn create_status_island(
                 cr,
                 w as f64,
                 h as f64,
-                elapsed_s,
+                if reduced_motion { 0.0 } else { elapsed_s },
                 &label,
                 &detail,
                 is_fetching,
@@ -327,7 +343,7 @@ pub fn create_status_island(
 
     let updater = Box::new(move || {
         let now = Instant::now();
-        let (pill_sig, player_txt, lyrics_txt, nudge_txt, time_txt, toast_txt, is_playing, prog, pos_ms, dur_ms, accent, can_control, preview, picker) = {
+        let (pill_sig, player_txt, lyrics_txt, nudge_txt, time_txt, toast_txt, is_playing, prog, pos_ms, dur_ms, accent, can_control, preview, local_lyrics, picker) = {
             let mut guard = state.lock().unwrap();
             let use_demo = guard.using_preview();
             let pos_ms = if use_demo {
@@ -379,7 +395,7 @@ pub fn create_status_island(
                 c.lyrics_status.clone()
             };
             let n_txt = format!("Sync offset: {:+.2}s (per-song saved)", c.nudge_ms as f64 / 1000.0);
-            let spin_tick = if fetching {
+            let spin_tick = if fetching && !guard.reduced_motion {
                 (now.duration_since(start_instant).as_millis() / 80) as u64
             } else {
                 0
@@ -406,6 +422,7 @@ pub fn create_status_island(
                 pal.highlight,
                 use_demo || c.player_open,
                 use_demo,
+                !use_demo && guard.lyrics_imported,
                 (guard.players.clone(), guard.preferred_player.clone()),
             )
         };
@@ -420,6 +437,8 @@ pub fn create_status_island(
         chk_nudge.set_visible(!preview && can_control);
         nudge_row.set_visible(!preview && can_control);
         refresh_btn.set_sensitive(!preview && can_control);
+        refresh_btn.set_visible(!local_lyrics);
+        online_btn.set_visible(local_lyrics);
         exit_preview.set_visible(preview);
         if last_picker.borrow().as_ref() != Some(&picker) {
             let (players, preferred) = &picker;
@@ -484,7 +503,7 @@ pub fn create_status_island(
     });
 
     StatusIslandHandle {
-        root: pill,
+        root,
         panel,
         update: updater,
     }

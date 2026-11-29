@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use gtk4::cairo;
 use gtk4::pango;
-use verselyr_core::model::{LyricLine, LyricPalette, LyricTrack, LyricWord, RgbColor};
+use verselyr_core::model::{LyricLine, LyricPalette, LyricTrack, LyricWord, RgbColor, TimingMode};
 use verselyr_core::palette::ArtworkData;
 
 use crate::styles::{LyricFont, LyricStyle};
@@ -16,6 +16,7 @@ pub struct RenderConfig {
     pub audio_level: f64,
     pub artwork: Option<Arc<ArtworkData>>,
     pub duration_ms: Option<u64>,
+    pub reduced_motion: bool,
 }
 
 /// Convert premultiplied/straight `ArtworkData` RGBA into a Cairo ARGB32 image surface.
@@ -167,14 +168,23 @@ pub fn draw_lyrics(
     };
 
     if track.lines.is_empty() {
-        draw_centered_message(cr, width, height, "No timed lyrics for this track", cfg);
+        let message = if track.timing_mode == TimingMode::Instrumental {
+            "Instrumental track"
+        } else {
+            "No timed lyrics for this track"
+        };
+        draw_centered_message(cr, width, height, message, cfg);
         return;
     }
 
     let Some((active_line_idx, active_word_idx)) = track.active_at(position_ms) else {
-        draw_centered_message(cr, width, height, "Instrumental · Listening", cfg);
         return;
     };
+
+    if cfg.reduced_motion {
+        draw_static_lyric(cr, width, height, &track.lines[active_line_idx], active_word_idx, cfg);
+        return;
+    }
 
     match cfg.style {
         LyricStyle::Ship => draw_ship(
@@ -481,6 +491,41 @@ pub fn draw_lyrics(
             draw_transcript_preview(cr, width, height, track, active_line_idx, active_word_idx, cfg);
         }
     }
+}
+
+fn draw_static_lyric(
+    cr: &cairo::Context,
+    width: f64,
+    height: f64,
+    line: &LyricLine,
+    active_word: Option<usize>,
+    cfg: &RenderConfig,
+) {
+    let pt = ((width.min(height) * 0.066).clamp(22.0, 51.0) * cfg.text_scale).min(74.0);
+    let layout = create_styled_layout(cr, cfg.font, pt, pango::Weight::Semibold);
+    layout.set_width((width * 0.82 * f64::from(pango::SCALE)) as i32);
+    layout.set_height((height * 0.65 * f64::from(pango::SCALE)) as i32);
+    layout.set_alignment(pango::Alignment::Center);
+    layout.set_wrap(pango::WrapMode::WordChar);
+    layout.set_ellipsize(pango::EllipsizeMode::End);
+    layout.set_text(&line.plain_text());
+    if let Some(index) = active_word {
+        let start = line.words[..index].iter().map(|word| word.text.len()).sum::<usize>();
+        let end = start + line.words[index].text.len();
+        let color = cfg.palette.highlight;
+        let mut highlight = pango::AttrColor::new_foreground(
+            u16::from(color.r) * 257, u16::from(color.g) * 257, u16::from(color.b) * 257,
+        );
+        highlight.set_start_index(start as u32);
+        highlight.set_end_index(end as u32);
+        let attrs = layout.attributes().unwrap_or_default();
+        attrs.insert(highlight);
+        layout.set_attributes(Some(&attrs));
+    }
+    let (_, text_height) = layout.pixel_size();
+    set_rgb(cr, cfg.palette.text, 1.0);
+    cr.move_to(width * 0.09, (height - f64::from(text_height)) * 0.5);
+    pangocairo::functions::show_layout(cr, &layout);
 }
 
 fn draw_centered_message(cr: &cairo::Context, w: f64, h: f64, msg: &str, cfg: &RenderConfig) {
@@ -4739,6 +4784,7 @@ mod tests {
                     audio_level: 0.45,
                     artwork: None,
                     duration_ms: Some(6_500),
+                    reduced_motion: false,
                 };
                 let pos = match style {
                     LyricStyle::NativeDesign | LyricStyle::MessagesThread => 4_900,
@@ -4780,6 +4826,7 @@ mod tests {
                         audio_level: 0.68,
                         artwork: None,
                         duration_ms: Some(6_500),
+                        reduced_motion: false,
                     };
                     let _ = export_lyric_card_png(&path, Some(&track), pos, &cfg);
                 }

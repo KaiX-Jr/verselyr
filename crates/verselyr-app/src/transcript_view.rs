@@ -30,6 +30,8 @@ struct WordHit {
 #[derive(Default)]
 struct TranscriptVisualState {
     hits: Vec<WordHit>,
+    lyrics_revision: u64,
+    reduced_motion: bool,
     content_height: f64,
     mark_x: f64,
     mark_y: f64,
@@ -125,14 +127,14 @@ pub fn create_synced_transcript(
                     .hits
                     .iter()
                     .find(|h| x >= h.x - 4.0 && x <= h.x + h.w + 4.0 && y >= h.y - 3.0 && y <= h.y + h.h + 3.0)
-                    .map(|h| h.start_ms);
+                    .map(|h| (h.start_ms, v.lyrics_revision));
                 if found.is_some() {
                     v.following = true;
                 }
                 found
             };
-            if let Some(target_ms) = hit {
-                let _ = tx.send(EngineCommand::SeekTo(target_ms));
+            if let Some((cue_ms, lyrics_revision)) = hit {
+                let _ = tx.send(EngineCommand::SeekToLyric { cue_ms, lyrics_revision });
             }
         });
         canvas.add_controller(click);
@@ -144,7 +146,7 @@ pub fn create_synced_transcript(
         let vis_d = Rc::clone(&vis);
         let scroller_d = scroller.clone();
         canvas.set_draw_func(move |_area, cr, w, _h| {
-            let (track_opt, pos_ms, palette, font, scale) = {
+            let (track_opt, pos_ms, palette, font, scale, revision, reduced_motion) = {
                 let mut guard = state.lock().unwrap();
                 let now = Instant::now();
                 let use_demo = guard.using_preview();
@@ -159,8 +161,13 @@ pub fn create_synced_transcript(
                 } else {
                     guard.live_track.clone()
                 };
-                (trk, pos, pal, guard.font, guard.text_scale)
+                (trk, pos, pal, guard.font, guard.text_scale, guard.lyrics_revision, guard.reduced_motion)
             };
+            {
+                let mut vis = vis_d.borrow_mut();
+                vis.lyrics_revision = revision;
+                vis.reduced_motion = reduced_motion;
+            }
 
             let vadj = scroller_d.vadjustment();
             let scroll_top = vadj.value();
@@ -213,6 +220,7 @@ pub fn create_synced_transcript(
         let mark_y = v.mark_y;
         let mark_h = v.mark_h;
         let mark_alpha = v.mark_alpha;
+        let reduced_motion = v.reduced_motion;
         drop(v);
 
         let vadj = scroller_u.vadjustment();
@@ -222,7 +230,7 @@ pub fn create_synced_transcript(
         if following && mark_alpha > 0.05 {
             // Keep the active lyric a third of the way down
             let target = (mark_y - page / 3.0).clamp(0.0, (vadj.upper() - page).max(0.0));
-            let next = cur + (target - cur) * 0.16;
+            let next = if reduced_motion { target } else { cur + (target - cur) * 0.16 };
             if (next - cur).abs() > 0.4 {
                 vis_u.borrow_mut().programmatic_scroll = true;
                 vadj.set_value(next);
@@ -269,12 +277,12 @@ fn draw_transcript_canvas(
     let content_x = x0 + pad_x;
     let content_w = sheet_w - pad_x * 2.0;
 
-    let Some(track) = track else {
-        return;
-    };
-
     let mut vis = vis_rc.borrow_mut();
     vis.hits.clear();
+    let Some(track) = track else {
+        vis.mark_alpha = 0.0;
+        return;
+    };
 
     // First compute positions and hits
     let pt = (18.0 * scale).clamp(15.0, 26.0);
@@ -306,6 +314,9 @@ fn draw_transcript_canvas(
     let mut word_draws: Vec<(WordHit, String, bool, bool)> = Vec::new();
 
     for (li, line) in track.lines.iter().enumerate() {
+        if line.words.is_empty() {
+            continue;
+        }
         let secs = line.start_ms / 1000;
         let time_str = format!("{}:{:02}", secs / 60, secs % 60);
         let is_current_line = active_pair.is_some_and(|(al, _)| al == li);
@@ -367,7 +378,7 @@ fn draw_transcript_canvas(
     if let Some((tx, ty, tw, th, li)) = target_mark {
         let same_line = vis.last_line_idx == Some(li);
         vis.last_line_idx = Some(li);
-        if !same_line || vis.mark_alpha < 0.05 {
+        if vis.reduced_motion || !same_line || vis.mark_alpha < 0.05 {
             vis.mark_x = tx;
             vis.mark_y = ty;
             vis.mark_w = tw;
@@ -378,9 +389,9 @@ fn draw_transcript_canvas(
             vis.mark_w += (tw - vis.mark_w) * 0.28;
             vis.mark_h += (th - vis.mark_h) * 0.28;
         }
-        vis.mark_alpha = (vis.mark_alpha + 0.18).min(1.0);
+        vis.mark_alpha = if vis.reduced_motion { 1.0 } else { (vis.mark_alpha + 0.18).min(1.0) };
     } else {
-        vis.mark_alpha = (vis.mark_alpha - 0.14).max(0.0);
+        vis.mark_alpha = if vis.reduced_motion { 0.0 } else { (vis.mark_alpha - 0.14).max(0.0) };
     }
 
     // Translucent Liquid Glass transcript surface with specular rim

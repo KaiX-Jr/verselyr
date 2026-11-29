@@ -1,12 +1,15 @@
 pub mod lrclib;
 pub mod netease;
+mod lrc;
+
+pub use lrc::parse_lrc;
 
 use reqwest::Client;
 use thiserror::Error;
 
 use crate::cache::LyricCache;
 use crate::model::{LyricLine, LyricTrack, LyricWord, TimingMode};
-use crate::normalize::{normalize_title, primary_artist};
+use crate::normalize::{comparison_key, recording_artist_key, recording_title_key};
 use crate::visuals::WordVisualResolver;
 
 /// Strict duration match tolerance (`±6s`), matching Verci's candidate filtering.
@@ -65,8 +68,8 @@ impl LyricsResolver {
         req: &LookupRequest,
         visuals: Option<&WordVisualResolver>,
     ) -> LookupOutcome {
-        let clean_title = normalize_title(&req.title);
-        if clean_title.is_empty() {
+        let title = req.title.trim();
+        if title.is_empty() {
             return LookupOutcome {
                 track: None,
                 status_label: "No lyrics without a title".into(),
@@ -74,11 +77,12 @@ impl LyricsResolver {
             };
         }
 
-        let clean_artist = primary_artist(&req.artist);
+        let artist = req.artist.trim();
         let cache_key = format!(
-            "{}\x1f{}\x1f{}\x1f{}",
-            clean_title.to_lowercase(),
-            clean_artist.to_lowercase(),
+            "recording-v2\x1f{}\x1f{}\x1f{}\x1f{}\x1f{}",
+            recording_title_key(title),
+            recording_artist_key(artist),
+            comparison_key(req.album.as_deref().unwrap_or_default()),
             req.duration_ms.unwrap_or(0) / 1000,
             if req.prefer_uncensored { "raw" } else { "std" }
         );
@@ -116,8 +120,7 @@ impl LyricsResolver {
         let mut instrumental_track: Option<LyricTrack> = None;
         let mut saw_network_error = false;
 
-        match netease::fetch_netease(&self.client, &clean_title, &clean_artist, req.duration_ms)
-            .await
+        match netease::fetch_netease(&self.client, title, artist, req.duration_ms).await
         {
             Ok(Some(track)) if track.timing_mode == TimingMode::WordLevel => {
                 if !req.prefer_uncensored || !has_censored_tokens(&track) {
@@ -141,8 +144,8 @@ impl LyricsResolver {
         // 2. Query LRCLIB (also used to uncensor masked NetEase word-level lyrics).
         match lrclib::fetch_lrclib(
             &self.client,
-            &clean_title,
-            &clean_artist,
+            title,
+            artist,
             req.album.as_deref(),
             req.duration_ms,
         )
@@ -230,65 +233,9 @@ fn status_for_track(track: &LyricTrack, cached: bool) -> String {
     }
 }
 
-/// Split an LRC string (`[mm:ss.xx]text`) into timed lines with weighted word interpolation.
+/// Read timed LRC lines, including enhanced word cues.
 pub fn parse_standard_lrc(lrc: &str) -> Vec<LyricLine> {
-    static LINE_RE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
-    let line_re = LINE_RE.get_or_init(|| {
-        regex::Regex::new(r"\[(\d{1,3}):(\d{2})(?:\.(\d{1,3}))?\]").expect("valid LRC regex")
-    });
-    let mut raw_entries: Vec<(u64, String)> = Vec::new();
-
-    for raw_line in lrc.lines() {
-        let mut timestamps = Vec::new();
-        let mut last_end = 0;
-        for cap in line_re.captures_iter(raw_line) {
-            let Some(m) = cap.get(0) else {
-                continue;
-            };
-            last_end = m.end();
-            let mins: u64 = cap[1].parse().unwrap_or(0);
-            let secs: u64 = cap[2].parse().unwrap_or(0);
-            let frac_str = cap.get(3).map(|g| g.as_str()).unwrap_or("0");
-            let frac_ms: u64 = match frac_str.len() {
-                1 => frac_str.parse::<u64>().unwrap_or(0) * 100,
-                2 => frac_str.parse::<u64>().unwrap_or(0) * 10,
-                3 => frac_str.parse::<u64>().unwrap_or(0),
-                _ => frac_str.get(..3).unwrap_or(frac_str).parse::<u64>().unwrap_or(0),
-            };
-            timestamps.push(mins * 60_000 + secs * 1_000 + frac_ms);
-        }
-        if timestamps.is_empty() {
-            continue;
-        }
-        let text = raw_line.get(last_end..).unwrap_or("").trim();
-        if text.is_empty() {
-            continue;
-        }
-        for ts in timestamps {
-            raw_entries.push((ts, text.to_string()));
-        }
-    }
-
-    raw_entries.sort_by_key(|(ts, _)| *ts);
-
-    let mut lines = Vec::with_capacity(raw_entries.len());
-    for i in 0..raw_entries.len() {
-        let (start_ms, ref text) = raw_entries[i];
-        let next_start = raw_entries
-            .get(i + 1)
-            .map(|(t, _)| *t)
-            .unwrap_or(start_ms + 4_500);
-        let end_ms = next_start.max(start_ms + 400).min(start_ms + 8_000);
-        let words = interpolate_words(text, start_ms, end_ms);
-        if !words.is_empty() {
-            lines.push(LyricLine {
-                start_ms,
-                end_ms,
-                words,
-            });
-        }
-    }
-    lines
+    parse_lrc(lrc).0
 }
 
 /// Distribute line duration across words weighted by visible character length.
@@ -582,4 +529,3 @@ mod tests {
         assert_eq!(target.lines[0].words[4].text, " fuckin'");
     }
 }
-

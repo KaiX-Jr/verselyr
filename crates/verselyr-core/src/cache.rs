@@ -39,6 +39,11 @@ impl LyricCache {
         Ok(Self { dir })
     }
 
+    pub fn open_local_library() -> Option<Self> {
+        let dirs = ProjectDirs::from("xyz", "verselyr", "verselyr")?;
+        Self::with_dir(dirs.data_dir().join("lyrics")).ok()
+    }
+
     pub fn get(&self, key: &str) -> Option<LyricTrack> {
         let path = self.entry_path(key);
         let meta = fs::metadata(&path).ok()?;
@@ -51,12 +56,25 @@ impl LyricCache {
     }
 
     pub fn put(&self, key: &str, track: &LyricTrack) {
+        let _ = self.store(key, track);
+    }
+
+    pub fn store(&self, key: &str, track: &LyricTrack) -> std::io::Result<()> {
         let entry = CachedEntry {
             cached_at_secs: now_secs(),
             track: track.clone(),
         };
-        if let Ok(json) = serde_json::to_string(&entry) {
-            let _ = write_atomic(&self.entry_path(key), json.as_bytes());
+        let json = serde_json::to_vec(&entry)?;
+        if json.len() as u64 > MAX_CACHE_FILE_BYTES {
+            return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "Lyric entry is too large"));
+        }
+        write_atomic(&self.entry_path(key), &json)
+    }
+
+    pub fn remove(&self, key: &str) -> std::io::Result<()> {
+        match fs::remove_file(self.entry_path(key)) {
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            result => result,
         }
     }
 
@@ -168,8 +186,10 @@ mod tests {
         };
         cache.put(key, &track);
         assert_eq!(cache.get(key).map(|t| t.title), Some("Song".into()));
+        cache.remove(key).unwrap();
+        cache.remove(key).unwrap();
+        assert!(cache.get(key).is_none());
 
         let _ = fs::remove_dir_all(&dir);
     }
 }
-

@@ -6,6 +6,14 @@ Notable changes to Verselyr, organized by release. For downloads and release-spe
 
 ---
 
+## [v0.2.2-alpha](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.2-alpha) · 2026-11-29
+
+- Lyric providers check title, artist and recording qualifiers, so a studio track is less likely to pick up live, acoustic or radio-edit lyrics.
+- Import enhanced LRC with word timings, offsets, repeated timestamps and blank cues. Imports during playback are saved for the recording; **Playback & Sync → Use online lyrics** restores automatic lookup.
+- Click a word in the transcript to seek to its cue even when a saved sync offset is active.
+- Reduce Motion shows steady word highlighting without kinetic effects, and High Contrast uses a dark backdrop.
+- Playback & Sync opens from the keyboard, and narrow windows use a two-row toolbar and scrollable controls.
+
 ## [v0.2.1-alpha](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha) · 2026-11-28
 
 - Playback controls stay responsive while lyrics and artwork are fetched. Rapid track changes cancel older lookups.

@@ -48,6 +48,13 @@ window.verselyr-main {
     color: #f5f6f8;
     font-family: "Inter", "Adwaita Sans", sans-serif;
 }
+window.verselyr-main .titlebar {
+    background: #14161c;
+    color: #f5f6f8;
+}
+window.verselyr-main .titlebar button {
+    color: #f5f6f8;
+}
 window.verselyr-main button:focus-visible,
 window.verselyr-main switch:focus-visible {
     outline: 2px solid rgba(245, 246, 248, 0.45);
@@ -81,6 +88,10 @@ window.verselyr-main switch:focus-visible {
 }
 .topbar.topbar-idle {
     opacity: 0;
+}
+.reduce-motion .topbar, .reduce-motion .top-glass-veil,
+.reduce-motion .toolbar-capsule > button, .reduce-motion .toolbar-capsule > togglebutton {
+    transition: none;
 }
 .track-badge {
     background-color: rgba(24, 27, 36, 0.40);
@@ -145,6 +156,12 @@ window.verselyr-main switch:focus-visible {
 .toolbar-capsule > button.icon-control {
     padding: 4px 8px;
 }
+.status-trigger, .status-trigger:hover, .status-trigger:active {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+}
 .floating-card {
     background-color: rgba(22, 24, 32, 0.80);
     background-image: linear-gradient(
@@ -159,6 +176,12 @@ window.verselyr-main switch:focus-visible {
     border-radius: 14px;
     padding: 14px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 36px rgba(0, 0, 0, 0.44);
+}
+.high-contrast .floating-card {
+    background: #14161c;
+}
+.high-contrast .muted {
+    color: #a3a8b6;
 }
 .floating-card.choice-card {
     padding: 8px;
@@ -393,9 +416,11 @@ fn build_ui(app: &Application) {
     top_glass_veil.set_size_request(-1, 116);
     top_glass_veil.set_can_target(false);
 
-    let topbar = CenterBox::new();
+    let topbar = GtkBox::new(Orientation::Vertical, 8);
     topbar.add_css_class("topbar");
     topbar.set_valign(Align::Start);
+    let topbar_row = CenterBox::new();
+    topbar.append(&topbar_row);
 
     // Top-left content-first track badge (album cover thumb + song · artist)
     let track_badge = GtkBox::new(Orientation::Horizontal, 8);
@@ -473,18 +498,19 @@ fn build_ui(app: &Application) {
     track_badge.append(&cover_thumb);
     track_badge.append(&track_title_lbl);
     track_badge.append(&track_artist_lbl);
-    topbar.set_start_widget(Some(&track_badge));
+    topbar_row.set_start_widget(Some(&track_badge));
 
     let settings = GtkBox::new(Orientation::Horizontal, 4);
     settings.set_valign(Align::Center);
+    settings.set_halign(Align::Center);
     settings.add_css_class("toolbar-capsule");
-    topbar.set_center_widget(Some(&settings));
+    topbar_row.set_center_widget(Some(&settings));
     let utilities = GtkBox::new(Orientation::Horizontal, 8);
     let utility_buttons = GtkBox::new(Orientation::Horizontal, 4);
     utility_buttons.set_valign(Align::Center);
     utility_buttons.add_css_class("toolbar-capsule");
     utilities.append(&utility_buttons);
-    topbar.set_end_widget(Some(&utilities));
+    topbar_row.set_end_widget(Some(&utilities));
 
     // Size overlay panel
     let size_box = GtkBox::new(Orientation::Vertical, 8);
@@ -722,6 +748,7 @@ fn build_ui(app: &Application) {
     reduced_lbl.set_hexpand(true);
     reduced_lbl.set_xalign(0.0);
     let reduced_sw = Switch::new();
+    reduced_sw.update_property(&[gtk4::accessible::Property::Label("Reduce motion")]);
     reduced_sw.set_active(init_reduced_motion);
     {
         let state = Arc::clone(&state);
@@ -741,6 +768,7 @@ fn build_ui(app: &Application) {
     contrast_lbl.set_hexpand(true);
     contrast_lbl.set_xalign(0.0);
     let contrast_sw = Switch::new();
+    contrast_sw.update_property(&[gtk4::accessible::Property::Label("High contrast")]);
     contrast_sw.set_active(init_high_contrast);
     {
         let state = Arc::clone(&state);
@@ -920,6 +948,7 @@ fn build_ui(app: &Application) {
                     audio_level: f64::from(guard.ambient_level),
                     artwork: if use_demo { None } else { guard.artwork.clone() },
                     duration_ms: Some(dur),
+                    reduced_motion: false,
                 };
                 let raw_name = trk
                     .as_ref()
@@ -985,8 +1014,12 @@ fn build_ui(app: &Application) {
                 } else {
                     500
                 };
-                (now.duration_since(started).as_millis() as u64 + start_ms)
-                    % guard.demo_duration_ms.max(1)
+                if guard.reduced_motion {
+                    start_ms
+                } else {
+                    (now.duration_since(started).as_millis() as u64 + start_ms)
+                        % guard.demo_duration_ms.max(1)
+                }
             } else if use_demo {
                 guard.tick_preview(now)
             } else {
@@ -1001,6 +1034,7 @@ fn build_ui(app: &Application) {
                 audio_level: f64::from(guard.ambient_level),
                 artwork: if use_demo { None } else { guard.artwork.clone() },
                 duration_ms: Some(dur),
+                reduced_motion: guard.reduced_motion,
             };
             let track_ref = if preview.is_some() {
                 Some(&guard.demo_track)
@@ -1072,7 +1106,7 @@ fn build_ui(app: &Application) {
                 let y01 = (y as f32 / h).clamp(0.0, 1.0);
                 *lp.borrow_mut() = Some((x, y, Instant::now()));
                 let mut guard = st.lock().unwrap();
-                if !guard.background.accepts_pointer() {
+                if !guard.effective_background().accepts_pointer() {
                     return;
                 }
                 guard.pointer_down = true;
@@ -1110,7 +1144,7 @@ fn build_ui(app: &Application) {
                 let mut guard = st_move.lock().unwrap();
                 guard.pointer_norm = [nx, ny];
                 guard.pointer_inside = true;
-                if !guard.background.accepts_pointer() {
+                if !guard.effective_background().accepts_pointer() {
                     *prev = None;
                     return;
                 }
@@ -1256,7 +1290,12 @@ fn build_ui(app: &Application) {
     menu_backdrop.set_visible(false);
     stage.add_overlay(&menu_backdrop);
 
-    let island_card = island.panel.clone();
+    let island_card = ScrolledWindow::new();
+    island_card.set_policy(PolicyType::Never, PolicyType::Automatic);
+    island_card.set_overlay_scrolling(false);
+    island_card.set_propagate_natural_width(true);
+    island_card.set_propagate_natural_height(true);
+    island_card.set_child(Some(&island.panel));
     island_card.set_halign(Align::End);
     island_card.set_valign(Align::Start);
     island_card.set_margin_top(64);
@@ -1269,6 +1308,12 @@ fn build_ui(app: &Application) {
         (Some(bg_btn.clone()), bg_card.clone().upcast()),
         (Some(aes_btn.clone()), aes_card.clone().upcast()),
         (None, island_card.clone().upcast()),
+    ];
+    let menu_scrollers = [
+        font_card.first_child().and_downcast::<ScrolledWindow>(),
+        bg_card.first_child().and_downcast::<ScrolledWindow>(),
+        Some(aes_scroll),
+        Some(island_card),
     ];
     for (_, card) in &menu_slots {
         let absorb = GestureClick::new();
@@ -1283,7 +1328,10 @@ fn build_ui(app: &Application) {
         let syncing = Rc::clone(&syncing_menu);
         let backdrop = menu_backdrop.clone();
         let slots = menu_slots.clone();
+        let island_trigger = island.root.clone();
+        let win = main_win.downgrade();
         Rc::new(move |target| {
+            let previous = active_menu.get();
             syncing.set(true);
             active_menu.set(target);
             backdrop.set_visible(target.is_some());
@@ -1294,7 +1342,19 @@ fn build_ui(app: &Application) {
                     btn.set_active(is_open);
                 }
             }
+            island_trigger.update_state(&[gtk4::accessible::State::Expanded(Some(target == Some(4)))]);
             syncing.set(false);
+            if let Some(index) = target {
+                slots[index].1.child_focus(gtk4::DirectionType::TabForward);
+            } else if let Some(index) = previous {
+                if win.upgrade().is_some_and(|window| !window.is_fullscreen()) {
+                    if let Some(button) = &slots[index].0 {
+                        button.grab_focus();
+                    } else {
+                        island_trigger.grab_focus();
+                    }
+                }
+            }
         })
     };
 
@@ -1313,11 +1373,9 @@ fn build_ui(app: &Application) {
     {
         let set_open = Rc::clone(&set_open_menu);
         let active = Rc::clone(&active_menu);
-        let click = GestureClick::new();
-        click.connect_pressed(move |_, _, _, _| {
+        island.root.connect_clicked(move |_| {
             set_open(if active.get() == Some(4) { None } else { Some(4) });
         });
-        island.root.add_controller(click);
     }
     {
         let set_open = Rc::clone(&set_open_menu);
@@ -1608,6 +1666,7 @@ fn build_ui(app: &Application) {
         let stage = stage_area.clone();
         let stack = stage_stack.clone();
         let topbar_idle = topbar.clone();
+        let content = ui_root.clone();
         let veil_idle = top_glass_veil.clone();
         let active_menu_tick = Rc::clone(&active_menu);
         let styles_open_tick = Rc::clone(&styles_open);
@@ -1623,10 +1682,37 @@ fn build_ui(app: &Application) {
         let last_lyric_frame = Cell::new(None);
         let last_background_frame = Cell::new(None);
         let wave_active_until = Cell::new(Instant::now());
+        let compact_topbar = Cell::new(false);
+        let menu_height = Cell::new(0);
 
         main_win.add_tick_callback(move |window, _clock| {
             let visible = window.is_mapped() && !window.is_suspended();
             let now = Instant::now();
+            let compact = window.width() > 0 && window.width() < 900;
+            let menu_top = if compact { 124 } else { 64 };
+            if compact_topbar.replace(compact) != compact {
+                let focus = gtk4::prelude::GtkWindowExt::focus(window)
+                    .filter(|widget| widget.is_ancestor(&settings));
+                if compact {
+                    topbar_row.set_center_widget(None::<&Widget>);
+                    topbar_idle.append(&settings);
+                } else {
+                    topbar_idle.remove(&settings);
+                    topbar_row.set_center_widget(Some(&settings));
+                }
+                for (_, card) in &menu_slots {
+                    card.set_margin_top(menu_top);
+                }
+                if let Some(widget) = focus {
+                    widget.grab_focus();
+                }
+            }
+            let max_menu_height = (content.height() - menu_top - 16).clamp(160, 420);
+            if menu_height.replace(max_menu_height) != max_menu_height {
+                for scroller in menu_scrollers.iter().flatten() {
+                    scroller.set_max_content_height(max_menu_height);
+                }
+            }
             let (
                 show_transcript,
                 show_ambient,
@@ -1646,12 +1732,15 @@ fn build_ui(app: &Application) {
                 animate_background,
                 pointer_activity,
                 has_lyric_animation,
+                reduced_motion,
+                high_contrast,
             ) = {
                 let mut guard = state.lock().unwrap();
-                let ambient = guard.background == BackgroundPreset::AmbientLight;
+                let background = guard.effective_background();
+                let ambient = background == BackgroundPreset::AmbientLight;
                 let audio_reactive = guard.style == LyricStyle::SpectrumStage
                     || matches!(
-                        guard.background,
+                         background,
                         BackgroundPreset::AmbientLight
                             | BackgroundPreset::AlbumSync
                             | BackgroundPreset::PrismaticFlow
@@ -1668,7 +1757,7 @@ fn build_ui(app: &Application) {
                 } else {
                     guard.live_clock.is_playing()
                 };
-                guard.ambient_active = visible && audio_reactive && playing && !use_demo;
+                guard.ambient_active = visible && audio_reactive && playing && !use_demo && !guard.reduced_motion;
                 let previewing = guard.style_preview.is_some();
                 if playing
                     && guard.style_shuffle
@@ -1697,17 +1786,24 @@ fn build_ui(app: &Application) {
                 } else {
                     guard.live_clock.effective_position_ms(now)
                 };
+                let cue = if guard.reduced_motion && !transcript && !previewing {
+                    let track = if use_demo { Some(guard.preview_track()) } else { guard.live_track.as_ref() };
+                    track.and_then(|track| track.active_at(position))
+                } else {
+                    None
+                };
+                let style = guard.style_preview.map_or(guard.style, |(style, _)| style);
                 let lyric_frame = (
-                    guard.lyrics_revision, saved_art, position, guard.style, guard.font,
-                    guard.text_scale, palette, transcript, previewing,
+                    guard.lyrics_revision, saved_art, if guard.reduced_motion && !transcript { 0 } else { position },
+                    style, guard.font, guard.text_scale, palette, transcript, previewing, guard.reduced_motion, cue,
                 );
                 let background_frame = (
-                    guard.background, saved_art, palette, guard.auto_sync_colors,
+                    background, saved_art, palette, guard.auto_sync_colors,
                     use_demo || previewing, guard.ambient,
                 );
-                let pointer_activity = guard.background.accepts_pointer()
+                let pointer_activity = background.accepts_pointer()
                     && (!guard.pending_ripples.is_empty() || !guard.pending_wipes.is_empty()
-                        || !guard.pending_splats.is_empty() || (guard.background.is_metaballs() && guard.pointer_inside));
+                        || !guard.pending_splats.is_empty() || (background.is_metaballs() && guard.pointer_inside));
                 let (b_title, b_artist, b_ver) = if use_demo {
                     let track = guard.preview_track();
                     (
@@ -1745,11 +1841,28 @@ fn build_ui(app: &Application) {
                     empty_message,
                     lyric_frame,
                     background_frame,
-                    (playing || previewing) && guard.background != BackgroundPreset::SolidDark,
+                    (playing || previewing) && background != BackgroundPreset::SolidDark,
                     pointer_activity,
-                    playing || previewing,
+                    (playing || previewing) && (!guard.reduced_motion || transcript),
+                    guard.reduced_motion,
+                    guard.high_contrast,
                 )
             };
+            if window.has_css_class("reduce-motion") != reduced_motion {
+                if reduced_motion {
+                    window.add_css_class("reduce-motion");
+                } else {
+                    window.remove_css_class("reduce-motion");
+                }
+                stack.set_transition_duration(if reduced_motion { 0 } else { 220 });
+            }
+            if window.has_css_class("high-contrast") != high_contrast {
+                if high_contrast {
+                    window.add_css_class("high-contrast");
+                } else {
+                    window.remove_css_class("high-contrast");
+                }
+            }
 
             let should_inhibit = visible && keep_awake && playing;
             if should_inhibit && cookie_tick.get().is_none() {
@@ -1775,6 +1888,8 @@ fn build_ui(app: &Application) {
                 && !window.is_fullscreen()
                 && !popover_open
                 && !styles_open_tick.get()
+                && !gtk4::prelude::GtkWindowExt::focus(window)
+                    .is_some_and(|widget| widget.has_visible_focus() && widget.is_ancestor(&topbar_idle))
                 && playing
                 && now.duration_since(act_tick.get()) >= Duration::from_secs(3);
             if idle_hide != topbar_is_hidden.get() {
@@ -1831,7 +1946,8 @@ fn build_ui(app: &Application) {
                 wave_active_until.set(now + Duration::from_secs(2));
             }
             if !show_ambient && wave.error().is_none()
-                && (background_changed || animate_background || now < wave_active_until.get())
+                && (background_changed || animate_background
+                    || (background_frame.0.accepts_pointer() && now < wave_active_until.get()))
             {
                 wave.queue_render();
             } else if wave.error().is_some() && wave.opacity() != 0.0 {
