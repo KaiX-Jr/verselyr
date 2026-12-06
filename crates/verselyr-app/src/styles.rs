@@ -1,75 +1,51 @@
-use std::time::{SystemTime, UNIX_EPOCH};
-
-use verselyr_core::model::{LyricPalette, RgbColor};
 use serde::{Deserialize, Serialize};
+use verselyr_core::model::{LyricPalette, RgbColor};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TileGradient {
+    pub start: RgbColor,
+    pub mid: RgbColor,
+    pub end: RgbColor,
+    pub glow: RgbColor,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum LyricStyle {
+    // Needle Reels 1 & 2
+    #[serde(alias = "DepthTunnel")]
+    DepthFocus,
+    #[serde(alias = "EditorialSplit", alias = "KineticPoster")]
+    PosterLockup,
+    #[serde(alias = "PulseRibbon", alias = "KaraokeSweep")]
+    MetroPath,
+    #[serde(alias = "LinerNotes", alias = "PolaroidCard")]
+    MagazineStamp,
+
+    // Verci 2 Kinetic Type
     Ship,
     Fisheye,
     Visual,
-    Codestyle,
-    Constellation,
-    NativeDesign,
-    MessagesThread,
-    Glitch,
-    SplitFlap,
-    DynamicText,
-    ShimmerText,
-    Typewriter,
-    MatrixText,
-    SlicedText,
-    LiquidMorph,
-    NeonPulse,
-    DepthTunnel,
-    Spotlight,
-    SyncedTranscript,
-    AppleScroll,
-    EditorialSplit,
-    WaveRider,
-    CinemaFade,
-    LinerNotes,
-    PulseRibbon,
-    VinylSpin,
-    CassetteTape,
-    PolaroidCard,
-    SpectrumStage,
-    KaraokeSweep,
-    KineticPoster,
     FisheyeVisual,
+
+    // Verci 2 Motion Scenes
+    Codestyle,
     CodestyleVisual,
     Branches,
     Web,
+    Constellation,
+
+    // Verci 2 Native Design & Interactive Sheet
+    #[serde(alias = "MessagesThread")]
+    NativeDesign,
+    SyncedTranscript,
 }
 
 impl LyricStyle {
-    pub const ALL: [Self; 35] = [
-        Self::AppleScroll,
-        Self::NativeDesign,
-        Self::MessagesThread,
-        Self::VinylSpin,
-        Self::KaraokeSweep,
-        Self::KineticPoster,
-        Self::PolaroidCard,
-        Self::CassetteTape,
-        Self::SpectrumStage,
-        Self::LiquidMorph,
-        Self::EditorialSplit,
-        Self::CinemaFade,
-        Self::LinerNotes,
-        Self::PulseRibbon,
-        Self::WaveRider,
-        Self::NeonPulse,
-        Self::DepthTunnel,
-        Self::Spotlight,
-        Self::Glitch,
-        Self::SplitFlap,
-        Self::DynamicText,
-        Self::ShimmerText,
-        Self::Typewriter,
-        Self::MatrixText,
-        Self::SlicedText,
-        Self::SyncedTranscript,
+    pub const ALL: [Self; 15] = [
+        Self::DepthFocus,
+        Self::PosterLockup,
+        Self::MetroPath,
+        Self::MagazineStamp,
         Self::Ship,
         Self::Fisheye,
         Self::Visual,
@@ -79,62 +55,24 @@ impl LyricStyle {
         Self::Branches,
         Self::Web,
         Self::Constellation,
-    ];
-
-    /// Immersive text and stage styles used in automatic shuffle mode.
-    pub const SHUFFLE_POOL: [Self; 25] = [
-        Self::AppleScroll,
         Self::NativeDesign,
-        Self::MessagesThread,
-        Self::VinylSpin,
-        Self::KaraokeSweep,
-        Self::KineticPoster,
-        Self::PolaroidCard,
-        Self::CassetteTape,
-        Self::SpectrumStage,
-        Self::LiquidMorph,
-        Self::EditorialSplit,
-        Self::CinemaFade,
-        Self::LinerNotes,
-        Self::PulseRibbon,
-        Self::WaveRider,
-        Self::NeonPulse,
-        Self::DepthTunnel,
-        Self::Spotlight,
-        Self::Glitch,
-        Self::SplitFlap,
-        Self::DynamicText,
-        Self::ShimmerText,
-        Self::Typewriter,
-        Self::MatrixText,
-        Self::SlicedText,
+        Self::SyncedTranscript,
     ];
 
-    /// Pick a pseudo-random style from `SHUFFLE_POOL`, avoiding `avoid` when provided.
-    pub fn pick_shuffled(avoid: Option<Self>, salt: u64) -> Self {
-        let nanos = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_or(0u64, |d| d.as_nanos() as u64);
-        let mut x = nanos ^ salt.wrapping_mul(0x9E37_79B9_7F4A_7C15);
-        x ^= x >> 30;
-        x = x.wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        x ^= x >> 27;
-        x = x.wrapping_mul(0x94D0_49BB_1331_11EB);
-        x ^= x >> 31;
-
-        let len = Self::SHUFFLE_POOL.len();
-        let mut idx = (x as usize) % len;
-        if let Some(prev) = avoid {
-            if Self::SHUFFLE_POOL[idx] == prev {
-                let step = 1 + ((x >> 16) as usize % (len - 1));
-                idx = (idx + step) % len;
-            }
-        }
-        Self::SHUFFLE_POOL[idx]
-    }
+    /// Needle Reel 2 phrase/beat intra-song cycle pool.
+    pub const REEL_CYCLE_POOL: [Self; 4] = [
+        Self::PosterLockup,
+        Self::MetroPath,
+        Self::MagazineStamp,
+        Self::DepthFocus,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
+            Self::DepthFocus => "Depth Focus",
+            Self::PosterLockup => "Poster Lockup",
+            Self::MetroPath => "Metro Path",
+            Self::MagazineStamp => "Magazine Stamp",
             Self::Ship => "Ship",
             Self::Fisheye => "Fisheye",
             Self::Visual => "Visual",
@@ -145,292 +83,309 @@ impl LyricStyle {
             Self::Web => "Web",
             Self::Constellation => "Constellation",
             Self::NativeDesign => "Native Design",
-            Self::MessagesThread => "Messages Thread",
-            Self::Glitch => "Glitch Text",
-            Self::SplitFlap => "Split Flap",
-            Self::DynamicText => "Dynamic Text",
-            Self::ShimmerText => "Shimmer Text",
-            Self::Typewriter => "Typewriter",
-            Self::MatrixText => "Matrix Text",
-            Self::SlicedText => "Sliced Text",
-            Self::LiquidMorph => "Liquid Morph",
-            Self::NeonPulse => "Neon Pulse",
-            Self::DepthTunnel => "Depth Tunnel",
-            Self::Spotlight => "Spotlight",
             Self::SyncedTranscript => "Synced Transcript",
-            Self::AppleScroll => "Stage Scroll",
-            Self::EditorialSplit => "Editorial Split",
-            Self::WaveRider => "Harmonic Wave",
-            Self::CinemaFade => "Cinema Fade",
-            Self::LinerNotes => "Liner Notes",
-            Self::PulseRibbon => "Pulse Ribbon",
-            Self::VinylSpin => "Vinyl Spin",
-            Self::CassetteTape => "Cassette",
-            Self::PolaroidCard => "Polaroid",
-            Self::SpectrumStage => "Audio Spectrum",
-            Self::KaraokeSweep => "Karaoke Sweep",
-            Self::KineticPoster => "Kinetic Poster",
         }
     }
 
     pub fn family(self) -> &'static str {
         match self {
-            Self::Ship | Self::Fisheye | Self::Visual | Self::FisheyeVisual | Self::WaveRider => {
-                "Kinetic type"
+            Self::DepthFocus | Self::PosterLockup | Self::MetroPath | Self::MagazineStamp => {
+                "Needle kinetic"
             }
-            Self::VinylSpin
-            | Self::CassetteTape
-            | Self::PolaroidCard
-            | Self::SpectrumStage => "Visualizers",
+            Self::Ship | Self::Fisheye | Self::Visual | Self::FisheyeVisual => "Kinetic type",
             Self::Codestyle
             | Self::CodestyleVisual
             | Self::Branches
             | Self::Web
             | Self::Constellation => "Motion scenes",
-            Self::NativeDesign | Self::MessagesThread => "Messages",
-            Self::EditorialSplit | Self::LinerNotes | Self::KineticPoster => "Editorial",
-            Self::AppleScroll
-            | Self::CinemaFade
-            | Self::PulseRibbon
-            | Self::KaraokeSweep
-            | Self::Glitch
-            | Self::SplitFlap
-            | Self::DynamicText
-            | Self::ShimmerText
-            | Self::Typewriter
-            | Self::MatrixText
-            | Self::SlicedText
-            | Self::LiquidMorph
-            | Self::NeonPulse
-            | Self::DepthTunnel
-            | Self::Spotlight
-            | Self::SyncedTranscript => "Typography",
+            Self::NativeDesign | Self::SyncedTranscript => "Native & sheet",
         }
     }
 
     pub fn description(self) -> &'static str {
         match self {
-            Self::Ship => "Words land one by one as the stack settles into view",
-            Self::Fisheye => "Stacked words curve gently across a cylindrical lens",
-            Self::Visual => "Balanced vertical word stack with subtle cue marks",
-            Self::FisheyeVisual => "Curved word stack paired with quiet cue marks",
-            Self::Codestyle => "Lyrics type across a quiet editor canvas with a blinking caret",
-            Self::CodestyleVisual => "Typed lines paired with minimal inline symbol cues",
-            Self::Branches => "Words connect sequentially along a branching path",
-            Self::Web => "Each word links into a delicate geometric web",
-            Self::Constellation => "Each lyric line traces a quiet star path",
-            Self::NativeDesign => "Floating Apple OS cards, Maps, Wallet sheets, and iMessage bubbles",
-            Self::MessagesThread => "Dark iMessage conversation with word highlights and Tapbacks",
-            Self::VinylSpin => "Spinning micro-groove vinyl disc with live album label and synced lyrics",
-            Self::CassetteTape => "Analog cassette deck with turning reels, tape counter, and lyrics",
-            Self::PolaroidCard => "Tactile instant-print album frame paired with synced lyric captions",
-            Self::SpectrumStage => "Live audio-reactive equalizer bars anchored beneath active lyrics",
-            Self::KaraokeSweep => "Smooth syllable-timed color fill sweeping left to right per word",
-            Self::KineticPoster => "Swiss editorial stacked poster with punchy active-word scale",
-            Self::Glitch => "Crisp stepped horizontal slices settling on beat changes",
-            Self::SplitFlap => "Departure-board hinged tiles flipping cleanly per beat",
-            Self::DynamicText => "Shared characters glide across while new words drop in",
-            Self::ShimmerText => "A soft highlight sweep moves across each active phrase",
-            Self::Typewriter => "Characters reveal smoothly in time beside a steady cursor",
-            Self::MatrixText => "Characters resolve cleanly from glyph noise into the active word",
-            Self::SlicedText => "Split horizon reveal that aligns crisply on each word",
-            Self::LiquidMorph => "Gentle spring emphasis with a subtle album-tinted backdrop",
-            Self::NeonPulse => "Crisp vector outline and baseline progress track per word",
-            Self::DepthTunnel => "Upcoming lines glide smoothly toward the center plane",
-            Self::Spotlight => "Soft directional light follows the active word across the line",
-            Self::SyncedTranscript => "Scrollable song sheet with active highlight and click-to-seek",
-            Self::AppleScroll => "Multi-line vertical stage with smooth active line glide",
-            Self::EditorialSplit => "Asymmetric Swiss grid phrase paired with a live timecode rule",
-            Self::WaveRider => "Words trace a gentle harmonic arc across the active beat",
-            Self::CinemaFade => "Understated title-card dissolve with generous breathing room",
-            Self::LinerNotes => "Numbered vinyl-sleeve index alongside crisp synced lyrics",
-            Self::PulseRibbon => "Centered phrase anchored over a live word-by-word timeline",
+            Self::DepthFocus => {
+                "Z-depth kinetic blur with razor-sharp foreground focus and radial streaks"
+            }
+            Self::PosterLockup => {
+                "Bold condensed type mixed with hollow strokes, italic connectors, and accent pills"
+            }
+            Self::MetroPath => {
+                "Connected horizontal node-graph timeline lit by a traveling playhead orb"
+            }
+            Self::MagazineStamp => {
+                "Stacked editorial typography paired with a rotated vertical accent stamp"
+            }
+            Self::Ship => {
+                "Words land one by one on a drifting 3D wall with inverted highlight boxes"
+            }
+            Self::Fisheye => "Tight 5-word stack bulging across a cylindrical optical lens",
+            Self::Visual => "Tiered phrase stack paired with matched vector symbols on key words",
+            Self::FisheyeVisual => "Cylindrical fisheye lens combined with matched word symbols",
+            Self::Codestyle => {
+                "Multi-line TypeScript IDE canvas typed live with a blinking red cursor"
+            }
+            Self::CodestyleVisual => "Typed syntax-highlighted code lines with inline word symbols",
+            Self::Branches => "An organic branching line draws itself and lights a node per word",
+            Self::Web => "Each phrase spins a delicate geometric web one strand per word",
+            Self::Constellation => {
+                "Four-point diamond stars joined by thin lines with enlarged sung words"
+            }
+            Self::NativeDesign => {
+                "iOS iMessage bubbles with curved tails and word-by-word highlight pops"
+            }
+            Self::SyncedTranscript => {
+                "Interactive scrollable lyric sheet with click-to-seek and auto-follow"
+            }
+        }
+    }
+
+    /// Exact Verci 2 (`verci.xyz`) & Needle radial+linear card gradients.
+    pub fn tile_gradient(self) -> TileGradient {
+        let hex = |s: &str| RgbColor::from_hex(s).unwrap_or(RgbColor::new(24, 24, 28));
+        match self {
+            Self::DepthFocus => TileGradient {
+                start: hex("#0B0B0E"),
+                mid: hex("#4C111B"),
+                end: hex("#C81E2B"),
+                glow: hex("#D4A045"),
+            },
+            Self::PosterLockup => TileGradient {
+                start: hex("#07070C"),
+                mid: hex("#1A4BFF"),
+                end: hex("#D91E85"),
+                glow: hex("#FF4DA6"),
+            },
+            Self::MetroPath => TileGradient {
+                start: hex("#090C1C"),
+                mid: hex("#1F3B8F"),
+                end: hex("#701F88"),
+                glow: hex("#FB6E90"),
+            },
+            Self::MagazineStamp => TileGradient {
+                start: hex("#160812"),
+                mid: hex("#6E1349"),
+                end: hex("#C72473"),
+                glow: hex("#F6A4C8"),
+            },
+            Self::Ship => TileGradient {
+                start: hex("#0A1B33"),
+                mid: hex("#123C63"),
+                end: hex("#2A6C93"),
+                glow: hex("#D9783F"),
+            },
+            Self::Fisheye => TileGradient {
+                start: hex("#24093A"),
+                mid: hex("#5E1A68"),
+                end: hex("#B8326F"),
+                glow: hex("#EE8A58"),
+            },
+            Self::Visual => TileGradient {
+                start: hex("#062B27"),
+                mid: hex("#0E6253"),
+                end: hex("#2C9C80"),
+                glow: hex("#E3BE62"),
+            },
+            Self::FisheyeVisual => TileGradient {
+                start: hex("#280D2C"),
+                mid: hex("#732145"),
+                end: hex("#CF504B"),
+                glow: hex("#EDB37C"),
+            },
+            Self::Codestyle => TileGradient {
+                start: hex("#0B0F16"),
+                mid: hex("#151A2D"),
+                end: hex("#1E3759"),
+                glow: hex("#A83329"),
+            },
+            Self::CodestyleVisual => TileGradient {
+                start: hex("#0D0E19"),
+                mid: hex("#211A42"),
+                end: hex("#472C7C"),
+                glow: hex("#B84166"),
+            },
+            Self::Branches => TileGradient {
+                start: hex("#03130E"),
+                mid: hex("#0A382A"),
+                end: hex("#126646"),
+                glow: hex("#74C883"),
+            },
+            Self::Web => TileGradient {
+                start: hex("#130904"),
+                mid: hex("#451D0D"),
+                end: hex("#97441B"),
+                glow: hex("#E99E55"),
+            },
+            Self::Constellation => TileGradient {
+                start: hex("#040518"),
+                mid: hex("#0E103B"),
+                end: hex("#292872"),
+                glow: hex("#8775B9"),
+            },
+            Self::NativeDesign => TileGradient {
+                start: hex("#08172E"),
+                mid: hex("#0E3870"),
+                end: hex("#2876D2"),
+                glow: hex("#96C6F4"),
+            },
+            Self::SyncedTranscript => TileGradient {
+                start: hex("#0B0B0D"),
+                mid: hex("#1E1E28"),
+                end: hex("#3A2436"),
+                glow: hex("#FB6E90"),
+            },
         }
     }
 }
 
+/// Verci 2 (`verci.xyz`) 7 typeface presets + cross-platform fallbacks + CJK/Arabic coverage.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LyricFont {
-    Display,
-    Sans,
-    LightSans,
-    Rounded,
-    Geometric,
-    Condensed,
-    Serif,
-    Editorial,
-    Classic,
-    Script,
-    Mono,
-    MapleMono,
+    #[serde(alias = "Display", alias = "Sans", alias = "LightSans")]
+    SfPro,
+    #[serde(alias = "Rounded")]
+    SfRounded,
+    #[serde(alias = "Serif", alias = "Editorial")]
+    NewYork,
+    HelveticaNeue,
+    AvenirNext,
+    #[serde(alias = "Geometric", alias = "Condensed")]
+    Futura,
+    #[serde(alias = "Classic", alias = "Script", alias = "Mono", alias = "MapleMono")]
+    Didot,
 }
 
 impl LyricFont {
-    pub const ALL: [Self; 12] = [
-        Self::Display,
-        Self::Sans,
-        Self::LightSans,
-        Self::Rounded,
-        Self::Geometric,
-        Self::Condensed,
-        Self::Serif,
-        Self::Editorial,
-        Self::Classic,
-        Self::Script,
-        Self::Mono,
-        Self::MapleMono,
+    pub const ALL: [Self; 7] = [
+        Self::SfPro,
+        Self::SfRounded,
+        Self::NewYork,
+        Self::HelveticaNeue,
+        Self::AvenirNext,
+        Self::Futura,
+        Self::Didot,
     ];
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Display => "Inter Display",
-            Self::Sans => "Inter Sans",
-            Self::LightSans => "Inter Light",
-            Self::Rounded => "Adwaita Sans",
-            Self::Geometric => "Space Grotesk",
-            Self::Condensed => "Nimbus Condensed",
-            Self::Serif => "Noto Serif",
-            Self::Editorial => "Fraunces Serif",
-            Self::Classic => "Century Schoolbook",
-            Self::Script => "Chancery Script",
-            Self::Mono => "JetBrains Mono",
-            Self::MapleMono => "Maple Mono",
+            Self::SfPro => "SF Pro",
+            Self::SfRounded => "SF Rounded",
+            Self::NewYork => "New York",
+            Self::HelveticaNeue => "Helvetica Neue",
+            Self::AvenirNext => "Avenir Next",
+            Self::Futura => "Futura",
+            Self::Didot => "Didot",
+        }
+    }
+
+    pub fn subtitle(self) -> &'static str {
+        match self {
+            Self::SfPro => "Crisp modern sans",
+            Self::SfRounded => "Soft geometric terminals",
+            Self::NewYork => "Editorial serif",
+            Self::HelveticaNeue => "Tight Swiss neo-grotesk",
+            Self::AvenirNext => "Warm humanist geometric",
+            Self::Futura => "Bold architectural display",
+            Self::Didot => "High-contrast fashion serif",
         }
     }
 
     pub fn pango_family(self) -> &'static str {
         match self {
-            Self::Display => "Inter Display, Inter, Adwaita Sans, Noto Sans CJK JP, Noto Sans CJK KR, Noto Sans CJK SC, Noto Sans Arabic, Sans",
-            Self::Sans | Self::LightSans => "Inter, Adwaita Sans, Noto Sans CJK JP, Noto Sans CJK KR, Noto Sans CJK SC, Noto Sans Arabic, Sans",
-            Self::Rounded => "Adwaita Sans, Inter, Noto Sans CJK JP, Noto Sans CJK KR, Noto Sans CJK SC, Noto Sans Arabic, Sans",
-            Self::Geometric => "Space Grotesk, Inter, Adwaita Sans, Noto Sans CJK JP, Noto Sans Arabic, Sans",
-            Self::Condensed => "Nimbus Sans Narrow, Inter, Adwaita Sans, Noto Sans CJK JP, Sans",
-            Self::Serif => "Noto Serif, Noto Serif CJK JP, Serif",
-            Self::Editorial => "Fraunces, Noto Serif Display, Noto Serif CJK JP, Serif",
-            Self::Classic => "C059, P052, Noto Serif, Noto Serif CJK JP, Serif",
-            Self::Script => "Z003, Fraunces, Noto Serif, Serif",
-            Self::Mono => "JetBrainsMono Nerd Font, FiraCode Nerd Font, Monospace",
-            Self::MapleMono => "Maple Mono NF, Adwaita Mono, JetBrainsMono Nerd Font, Monospace",
+            Self::SfPro => "SF Pro Display, Instrument Sans, Inter, Segoe UI, Adwaita Sans, Noto Sans CJK JP, Noto Sans CJK KR, Noto Sans CJK SC, Noto Sans Arabic, Sans",
+            Self::SfRounded => "SF Pro Rounded, Adwaita Sans, Nunito, Inter, Segoe UI, Noto Sans CJK JP, Noto Sans CJK SC, Sans",
+            Self::NewYork => "New York, Fraunces, Noto Serif Display, Noto Serif, Georgia, Noto Serif CJK JP, Serif",
+            Self::HelveticaNeue => "Helvetica Neue, Inter, Liberation Sans, Arial, Noto Sans CJK JP, Sans",
+            Self::AvenirNext => "Avenir Next, Instrument Sans, Bricolage Grotesque, Inter, Segoe UI, Noto Sans CJK JP, Sans",
+            Self::Futura => "Futura, Space Grotesk, Bricolage Grotesque, Nimbus Sans Narrow, Inter, Sans",
+            Self::Didot => "Didot, Bodoni Moda, C059, P052, Noto Serif, Georgia, Serif",
         }
     }
 
     pub fn weight(self) -> gtk4::pango::Weight {
         match self {
-            Self::Display | Self::Condensed => gtk4::pango::Weight::Semibold,
-            Self::LightSans => gtk4::pango::Weight::Light,
+            Self::SfPro | Self::Futura => gtk4::pango::Weight::Semibold,
+            Self::Didot | Self::NewYork => gtk4::pango::Weight::Medium,
             _ => gtk4::pango::Weight::Medium,
         }
     }
 
-    /// Deliberate display-only tracking in Pango units; avoids negative tracking on small text.
     pub fn tracking_pango(self, pt: f64) -> i32 {
-        let em = if pt >= 56.0 {
+        let em = if pt >= 52.0 {
             match self {
-                Self::Display | Self::Geometric => -0.028,
-                Self::Sans | Self::Rounded => -0.022,
-                Self::LightSans | Self::Condensed => -0.012,
-                Self::Serif | Self::Editorial | Self::Classic => -0.015,
-                Self::Script => 0.0,
-                Self::Mono | Self::MapleMono => -0.008,
+                Self::SfPro | Self::Futura | Self::HelveticaNeue => -0.032,
+                Self::AvenirNext | Self::SfRounded => -0.020,
+                Self::NewYork | Self::Didot => -0.018,
             }
-        } else if pt >= 36.0 {
+        } else if pt >= 30.0 {
             match self {
-                Self::Display | Self::Geometric => -0.020,
-                Self::Sans | Self::Rounded => -0.015,
-                Self::LightSans | Self::Condensed => -0.008,
-                Self::Serif | Self::Editorial | Self::Classic => -0.010,
-                Self::Script => 0.0,
-                Self::Mono | Self::MapleMono => 0.0,
+                Self::SfPro | Self::Futura | Self::HelveticaNeue => -0.020,
+                Self::AvenirNext | Self::SfRounded => -0.012,
+                Self::NewYork | Self::Didot => -0.010,
             }
         } else {
             0.0
         };
-        (pt * em * gtk4::pango::SCALE as f64).round() as i32
+        (pt * em * f64::from(gtk4::pango::SCALE)).round() as i32
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BackgroundPreset {
-    AlbumSync,
-    PrismaticFlow,
-    StarfieldNebula,
-    SonoraPulse,
+    #[serde(alias = "AlbumSync", alias = "AmbientLight")]
+    AlbumAura,
+    #[serde(alias = "MidnightRose", alias = "CyanWave", alias = "Aurora")]
+    NeonStage,
+    #[serde(alias = "PrismaticFlow", alias = "RainGlass", alias = "Ink", alias = "Caustics")]
+    SilkDrift,
+    #[serde(alias = "StarfieldNebula")]
+    Starfield,
+    #[serde(alias = "Metaballs", alias = "MetaballsAlbumSync")]
     Metaballs,
-    MetaballsAlbumSync,
-    RainGlass,
-    Ink,
-    Caustics,
-    MidnightRose,
-    CyanWave,
-    Aurora,
-    EdgeGlow,
-    SolidDark,
-    AmbientLight,
+    #[serde(alias = "EdgeGlow", alias = "SonoraPulse")]
+    EdgeHorizon,
+    #[serde(alias = "SolidDark")]
+    PureVoid,
 }
 
 impl BackgroundPreset {
-    pub const ALL: [Self; 15] = [
-        Self::AlbumSync,
-        Self::PrismaticFlow,
-        Self::StarfieldNebula,
-        Self::SonoraPulse,
+    pub const ALL: [Self; 7] = [
+        Self::AlbumAura,
+        Self::NeonStage,
+        Self::SilkDrift,
+        Self::Starfield,
         Self::Metaballs,
-        Self::MetaballsAlbumSync,
-        Self::RainGlass,
-        Self::Ink,
-        Self::Caustics,
-        Self::MidnightRose,
-        Self::CyanWave,
-        Self::Aurora,
-        Self::EdgeGlow,
-        Self::SolidDark,
-        Self::AmbientLight,
+        Self::EdgeHorizon,
+        Self::PureVoid,
     ];
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::AlbumSync => "Album glow",
-            Self::PrismaticFlow => "Silk drift",
-            Self::StarfieldNebula => "Starfield",
-            Self::SonoraPulse => "Halo rings",
-            Self::Metaballs => "Metaballs · Crimson",
-            Self::MetaballsAlbumSync => "Metaballs · Album",
-            Self::RainGlass => "Rain glass",
-            Self::Ink => "Fluid ink",
-            Self::Caustics => "Water caustics",
-            Self::MidnightRose => "Wave · Rose",
-            Self::CyanWave => "Wave · Cyan",
-            Self::Aurora => "Wave · Aurora",
-            Self::EdgeGlow => "Border glow",
-            Self::SolidDark => "Ink dark",
-            Self::AmbientLight => "Ambient frame",
+            Self::AlbumAura => "Album Aura (Reel 1)",
+            Self::NeonStage => "Neon Stage (Reel 2)",
+            Self::SilkDrift => "Silk Drift",
+            Self::Starfield => "Starfield Streaks",
+            Self::Metaballs => "Liquid Metaballs",
+            Self::EdgeHorizon => "Edge Horizon",
+            Self::PureVoid => "Pure Black (Verci)",
         }
     }
 
-    pub fn is_metaballs(self) -> bool {
-        matches!(self, Self::Metaballs | Self::MetaballsAlbumSync)
-    }
-
     pub fn accepts_pointer(self) -> bool {
-        matches!(self, Self::RainGlass | Self::Ink | Self::Caustics) || self.is_metaballs()
+        matches!(self, Self::Metaballs | Self::SilkDrift)
     }
 
-    pub fn is_dynamic_shader(self) -> bool {
-        matches!(
-            self,
-            Self::AlbumSync
-                | Self::PrismaticFlow
-                | Self::StarfieldNebula
-                | Self::SonoraPulse
-                | Self::EdgeGlow
-        )
+    pub fn is_animated(self) -> bool {
+        self != Self::PureVoid
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum LyricColorTheme {
-    AlbumTint,
-    WarmPaper,
+    #[serde(alias = "AlbumTint")]
+    AlbumMatch,
+    #[serde(alias = "WarmPaper")]
+    CoralRose,
     WarmAmber,
     IceSlate,
     Custom,
@@ -438,18 +393,18 @@ pub enum LyricColorTheme {
 
 impl LyricColorTheme {
     pub const PRESETS: [Self; 4] = [
-        Self::AlbumTint,
-        Self::WarmPaper,
+        Self::AlbumMatch,
+        Self::CoralRose,
         Self::WarmAmber,
         Self::IceSlate,
     ];
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::AlbumTint => "Album",
-            Self::WarmPaper => "Paper",
-            Self::WarmAmber => "Amber",
-            Self::IceSlate => "Ice",
+            Self::AlbumMatch => "Album Match",
+            Self::CoralRose => "Verci Rose",
+            Self::WarmAmber => "Warm Amber",
+            Self::IceSlate => "Ice Slate",
             Self::Custom => "Custom",
         }
     }
@@ -461,10 +416,10 @@ impl LyricColorTheme {
             secondary: RgbColor::new(sec.0, sec.1, sec.2),
         };
         match self {
-            Self::WarmPaper => Some(p((239, 233, 222), (232, 139, 90), (170, 163, 152))),
-            Self::WarmAmber => Some(p((243, 231, 204), (242, 169, 59), (184, 160, 122))),
-            Self::IceSlate => Some(p((238, 240, 245), (108, 178, 250), (150, 168, 196))),
-            Self::AlbumTint | Self::Custom => None,
+            Self::CoralRose => Some(p((244, 244, 245), (251, 110, 144), (161, 161, 170))),
+            Self::WarmAmber => Some(p((245, 236, 214), (242, 169, 59), (182, 162, 130))),
+            Self::IceSlate => Some(p((240, 244, 250), (118, 186, 255), (154, 168, 192))),
+            Self::AlbumMatch | Self::Custom => None,
         }
     }
 }

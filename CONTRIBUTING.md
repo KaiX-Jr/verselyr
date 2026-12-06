@@ -106,8 +106,8 @@ verselyr/
 ## Design with intent
 
 <div align="center">
-  <img src="docs/showcase/kinetic-poster-demo-still.webp" alt="Kinetic Poster — synchronized lyrics on an editorial grid" width="100%" />
-  <sub>Kinetic Poster · Verselyr's typography-first visual language</sub>
+  <img src="docs/showcase/poster-lockup.png" alt="Poster Lockup — synchronized lyrics with condensed editorial typography" width="100%" />
+  <sub>Poster Lockup · Verselyr's typography-first visual language</sub>
 </div>
 
 Read the [desktop design system](DESIGN.md) before changing the UI. Favor legibility, smooth motion, accessible controls and restrained chrome. Use the built-in demo track to capture screenshots or recordings where practical.

@@ -6,6 +6,21 @@ Notable changes to Verselyr, organized by release. For downloads and release-spe
 
 ---
 
+## [v0.2.3-alpha](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.3-alpha) · 2026-12-06
+
+**Alpha · Rebuilt GTK 4 & OpenGL 3.3 UI · 15 curated lyric styles · 7 typefaces · 7 shaders**
+
+### Highlights
+- **From-Scratch Stage & UI Rebuild**: Replaced the legacy chrome with dark floating capsules (`Size`, `Font`, `Screen`, `Aesthetics`), pinned style & gradient drawer tiles (`Styles`), an interactive `Transcript` drawer, a white diagnostics pill (`Midnight Signals` / source / live status), and a 2.5-second automatic HUD hide with fullscreen cursor hiding.
+- **15 Curated Lyric Styles & Intra-Song Cycling**:
+  - *Needle Kinetic*: `Depth Focus` (Z-depth kinetic blur), `Poster Lockup` (condensed uppercase, accent highlight fill, italic connectors, outlined stroke words), `Metro Path` (angled node timeline with traveling orb), and `Magazine Stamp` (stacked typography blocks with rotated accent pill), plus `Reel Auto-Cycle` to switch styles dynamically within a track.
+  - *Kinetic Type & Motion Scenes*: `Ship`, `Fisheye`, `Visual`, `Fisheye Visual`, `Codestyle`, `Codestyle Visual`, `Branches`, `Web`, and `Constellation`.
+  - *Native & Sheet*: `Native Design` and `Synced Transcript`.
+- **Album-Art Screen-Edge Aura & 7 GPU Shaders**: Added 7 OpenGL 3.3 Core ambience scenes (`Album Aura (Reel 1)`, `Neon Stage (Reel 2)`, `Silk Drift`, `Starfield Streaks`, `Liquid Metaballs`, `Edge Horizon`, `Pure Black (Verci)`) paired with album-art-matched Screen-Edge Aura lighting, toggleable Radial Depth Streaks, and 5-band PipeWire/PulseAudio monitor audio reactivity.
+- **Lock-Screen Standby & Anchored Clock**: Centered rounded-square artwork card (`210×210`) with scrubbed frosted transport pill (`Prev` / `Play-Pause` / `Next`) when paused/idle, anchored top-center clock (`56px` active / `86px` standby) with date label, and `M` shortcut for Minimal Corner HUD.
+- **Music Picker & 4-Step Diagnostics**: Quick-switch between Spotify, Apple Music, Firefox, Chromium, or any detected MPRIS2 player, adjust sync latency in `-1s` / `-0.1s` / `0s` / `+0.1s` / `+1s` presets (or `[` / `]`), trigger built-in Demo Mode (`D`), or inspect step-by-step playback/lyric pipeline status.
+- **60 FPS Stage Performance**: Eliminated per-frame track cloning via `Arc<LyricTrack>`, cached GLSL uniform locations (`ShaderProg`) and thread-local Pango `FontDescription` lookups, and cached diagnostics status strings.
+
 ## [v0.2.2-alpha](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.2-alpha) · 2026-11-29
 
 - Lyric providers check title, artist and recording qualifiers, so a studio track is less likely to pick up live, acoustic or radio-edit lyrics.

@@ -16,7 +16,7 @@
     <a href="#in-motion"><img alt="See Verselyr in motion" src="https://img.shields.io/badge/Explore-See_it_in_motion-DB749E?style=for-the-badge" /></a>
     <a href="https://kaix-jr.github.io/verselyr/"><img alt="Visit website" src="https://img.shields.io/badge/Visit-Website-24242C?style=for-the-badge" /></a>
   </p>
-  <p><sub>v0.2.2-alpha · Linux x86_64 and ARM64 · Wayland / X11</sub></p>
+  <p><sub>v0.2.3-alpha · Linux x86_64 and ARM64 · Wayland / X11</sub></p>
   <p>
     <a href="#in-motion">In motion</a> ·
     <a href="#experience">Experience</a> ·
@@ -43,20 +43,17 @@
 ### Live application preview
 
 <div align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: no-preference)" srcset="docs/showcase/kinetic-poster-demo.webp" />
-    <img src="docs/showcase/kinetic-poster-demo-still.webp" width="100%" alt="Kinetic Poster animates synchronized lyrics across a dark stage" />
-  </picture>
-  <sub>Kinetic Poster · Built-in demo track, Midnight Signals</sub>
+  <img src="docs/showcase/depth-focus.png" width="100%" alt="Depth Focus renders Z-depth kinetic blur lyrics with album-art screen-edge aura and anchored clock" />
+  <sub>Depth Focus · Built-in demo track, Midnight Signals</sub>
 </div>
 
-Verselyr transforms the song you're already listening to into a living lyric canvas. It follows your existing media player through MPRIS, retrieves synchronized lyrics, and renders them with expressive typography, artwork-inspired palettes and audio-reactive motion. No need to switch music players.
+Verselyr transforms the song you're already listening to into a living lyric canvas. It follows your existing media player through MPRIS, retrieves synchronized lyrics, and renders them with expressive typography, album-art screen-edge aura, and audio-reactive shaders. No need to switch music players.
 
 <div align="center">
 <table>
   <tr>
-    <td align="center" width="33%"><h2>35</h2><sub>LYRIC STYLES</sub></td>
-    <td align="center" width="33%"><h2>15</h2><sub>SHADER EFFECTS</sub></td>
+    <td align="center" width="33%"><h2>15</h2><sub>LYRIC STYLES</sub></td>
+    <td align="center" width="33%"><h2>7</h2><sub>SHADER BACKDROPS</sub></td>
     <td align="center" width="33%"><h2>60 FPS</h2><sub>RENDERING TARGET</sub></td>
   </tr>
 </table>
@@ -78,8 +75,8 @@ Verselyr transforms the song you're already listening to into a living lyric can
     <td valign="top"><h3>Colour with character</h3>Automatic palettes derived from album artwork, customizable ink colours and a soft afterglow that follows sung words.</td>
   </tr>
   <tr>
-    <td valign="top"><h3>Make every song yours</h3>Adjust timing per track, switch fonts and effects, or shuffle styles automatically. Your preferences are remembered.</td>
-    <td valign="top"><h3>Made for the desktop</h3>Native GTK 4 controls, fullscreen lyrics, a seekable transcript, and one-key exports of shareable lyric cards.</td>
+    <td valign="top"><h3>Make every song yours</h3>Adjust timing per track, switch typefaces and shaders, pin your favorite tiles, or enable intra-song phrase switching. Your preferences are remembered.</td>
+    <td valign="top"><h3>Made for the desktop</h3>Floating dark capsules, Minimal Corner HUD (<kbd>M</kbd>), 2.5-second auto-hiding controls, Lock-Screen Standby, and a seekable transcript (<kbd>T</kbd>).</td>
   </tr>
 </table>
 
@@ -87,24 +84,24 @@ Verselyr transforms the song you're already listening to into a living lyric can
 
 ## Gallery
 
-Analog decks, kinetic type and immersive scenes, all from the actual desktop application.
+Curated kinetic typography, orbital timelines, motion scenes, and native bubbles, captured directly from the rebuilt desktop application.
 
 <div align="center">
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/showcase/vinyl-spin-live.webp" width="100%" alt="Animated vinyl record with lyrics" /><br /><strong>Vinyl Spin</strong><br /><sub>Analog nostalgia, in motion.</sub></td>
-    <td width="50%" align="center"><img src="docs/showcase/messages-thread-live.webp" width="100%" alt="Lyrics displayed as animated chat bubbles" /><br /><strong>Messages Thread</strong><br /><sub>Lyrics as a conversation.</sub></td>
+    <td width="50%" align="center"><img src="docs/showcase/depth-focus.png" width="100%" alt="Depth Focus lyric style" /><br /><strong>Depth Focus</strong><br /><sub>Z-depth kinetic blur behind the sung word.</sub></td>
+    <td width="50%" align="center"><img src="docs/showcase/poster-lockup.png" width="100%" alt="Poster Lockup lyric style" /><br /><strong>Poster Lockup</strong><br /><sub>Condensed uppercase, fills, and hollow stroke words.</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/showcase/cassette.png" width="100%" alt="Cassette lyric style" /><br /><strong>Cassette</strong><br /><sub>Rewind the aesthetic.</sub></td>
-    <td align="center"><img src="docs/showcase/audio-spectrum.png" width="100%" alt="Audio Spectrum lyric style" /><br /><strong>Audio Spectrum</strong><br /><sub>See the sound.</sub></td>
+    <td align="center"><img src="docs/showcase/metro-path.png" width="100%" alt="Metro Path lyric style" /><br /><strong>Metro Path</strong><br /><sub>Glowing orb gliding across an angled node timeline.</sub></td>
+    <td align="center"><img src="docs/showcase/magazine-stamp.png" width="100%" alt="Magazine Stamp lyric style" /><br /><strong>Magazine Stamp</strong><br /><sub>Mixed editorial weight with a vertical accent pill.</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/showcase/karaoke-sweep.png" width="100%" alt="Karaoke Sweep typography" /><br /><strong>Karaoke Sweep</strong><br /><sub>Follow every word.</sub></td>
-    <td align="center"><img src="docs/showcase/constellation.png" width="100%" alt="Constellation motion scene" /><br /><strong>Constellation</strong><br /><sub>A universe of lyrics.</sub></td>
+    <td align="center"><img src="docs/showcase/branches.png" width="100%" alt="Branches motion scene" /><br /><strong>Branches</strong><br /><sub>Organic branching curve lighting a node per word.</sub></td>
+    <td align="center"><img src="docs/showcase/native-design.png" width="100%" alt="Native Design interface scene" /><br /><strong>Native Design</strong><br /><sub>Clean dark message bubbles over Edge Horizon.</sub></td>
   </tr>
 </table>
-<sub>Press <kbd>T</kbd> to explore styles without interrupting playback.</sub>
+<sub>Press <kbd>T</kbd> for the Synced Transcript or open <strong>Styles</strong> in the floating bar to pin styles and inspect live gradient tiles.</sub>
 <p><a href="https://kaix-jr.github.io/verselyr/#showcase">Explore the interactive gallery on the website</a></p>
 </div>
 
@@ -115,13 +112,12 @@ Analog decks, kinetic type and immersive scenes, all from the actual desktop app
 
 | Collection | Styles |
 | :-- | :-- |
-| **Visualizers** · 4 | Vinyl Spin, Cassette, Polaroid, Audio Spectrum |
-| **Interfaces** · 2 | Native Design, Messages Thread |
-| **Editorial** · 3 | Editorial Split, Liner Notes, Kinetic Poster |
-| **Typography** · 16 | Stage Scroll, Karaoke Sweep, Liquid Morph, Cinema Fade, Pulse Ribbon, Neon Pulse, Depth Tunnel, Spotlight, Glitch Text, Split Flap, Dynamic Text, Shimmer Text, Typewriter, Matrix Text, Sliced Text, Synced Transcript |
-| **Motion scenes** · 10 | Ship, Fisheye, Visual, Fisheye Visual, Harmonic Wave, Codestyle, Codestyle Visual, Branches, Web, Constellation |
+| **Needle kinetic** · 4 | Depth Focus, Poster Lockup, Metro Path, Magazine Stamp (with optional Reel Auto-Cycle intra-song switching) |
+| **Kinetic type** · 4 | Ship, Fisheye, Visual, Fisheye Visual |
+| **Motion scenes** · 5 | Codestyle, Codestyle Visual, Branches, Web, Constellation |
+| **Native & sheet** · 2 | Native Design, Synced Transcript |
 
-More screenshots: [Polaroid](docs/showcase/polaroid.png) · [Visual](docs/showcase/visual.png) · [Codestyle](docs/showcase/codestyle.png) · [Native Design](docs/showcase/native-design.png).
+More screenshots: [Fisheye](docs/showcase/fisheye.png) · [Visual](docs/showcase/visual.png) · [Codestyle](docs/showcase/codestyle.png) · [Constellation](docs/showcase/constellation.png).
 
 </details>
 
@@ -130,13 +126,12 @@ More screenshots: [Polaroid](docs/showcase/polaroid.png) · [Visual](docs/showca
 
 | Collection | Options |
 | :-- | :-- |
-| **Audio & edge** · 6 | Border glow, Album glow, Silk drift, Starfield, Halo rings, Ambient frame |
-| **Interactive physics** · 5 | Rain glass, Fluid ink, Water caustics, Metaballs · Crimson, Metaballs · Album |
-| **Atmospheric** · 4 | Wave · Rose, Wave · Cyan, Wave · Aurora, Ink dark |
-| **Typefaces** · 12 | Inter Display, Inter Sans, Inter Light, Adwaita Sans, Space Grotesk, Nimbus Condensed, Noto Serif, Fraunces Serif, Century Schoolbook, Chancery Script, JetBrains Mono, Maple Mono |
-| **Ink palettes** · 5 | Album, Paper, Amber, Ice, Custom |
+| **OpenGL shaders** · 7 | Album Aura (Reel 1), Neon Stage (Reel 2), Silk Drift, Starfield Streaks, Liquid Metaballs, Edge Horizon, Pure Black (Verci) |
+| **Screen & atmosphere** · 2 | Toggleable album-art-matched Screen-Edge Aura and Radial Depth Streaks |
+| **Typefaces** · 7 | SF Pro, SF Rounded, New York, Helvetica Neue, Avenir Next, Futura, Didot |
+| **Color themes** · 5 | Album Match, Verci Rose, Warm Amber, Ice Slate, Custom |
 
-Rain glass responds to wiping, Fluid ink creates fluid splats, and Water caustics produces interactive ripples. Auto-Shuffle cycles through 25 stage styles every five seconds until locked.
+Screen-Edge Aura samples edge highlights directly from your track's artwork, while multi-band PipeWire/PulseAudio monitor telemetry drives reactive shaders and lighting.
 
 </details>
 
@@ -146,23 +141,23 @@ Rain glass responds to wiping, Fluid ink creates fluid splats, and Water caustic
 
 <div align="center">
   <p><strong>One experience. Your choice of Linux.</strong></p>
-  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.2-alpha"><img src="https://img.shields.io/badge/v0.2.2--alpha-Latest_alpha-DB749E?style=flat-square" alt="v0.2.2-alpha latest alpha" /></a></p>
+  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.3-alpha"><img src="https://img.shields.io/badge/v0.2.3--alpha-Latest_alpha-DB749E?style=flat-square" alt="v0.2.3-alpha latest alpha" /></a></p>
 </div>
 
 ### Ready to download
 
 <div align="center">
   <p>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr_0.2.2_amd64.deb"><img src="assets/branding/download-debian.svg" width="48%" alt="Download Debian and Ubuntu .deb (x86_64)" /></a>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-1.x86_64.rpm"><img src="assets/branding/download-fedora.svg" width="48%" alt="Download Fedora .rpm (x86_64)" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr_0.2.3_amd64.deb"><img src="assets/branding/download-debian.svg" width="48%" alt="Download Debian and Ubuntu .deb (x86_64)" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr-0.2.3-1.x86_64.rpm"><img src="assets/branding/download-fedora.svg" width="48%" alt="Download Fedora .rpm (x86_64)" /></a>
   </p>
   <p>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/Verselyr-0.2.2-x86_64.AppImage"><img src="assets/branding/download-appimage.svg" width="48%" alt="Download AppImage (x86_64)" /></a>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-x86_64-linux.tar.gz"><img src="assets/branding/download-tarball.svg" width="48%" alt="Download portable tarball (x86_64)" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/Verselyr-0.2.3-x86_64.AppImage"><img src="assets/branding/download-appimage.svg" width="48%" alt="Download AppImage (x86_64)" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr-0.2.3-x86_64-linux.tar.gz"><img src="assets/branding/download-tarball.svg" width="48%" alt="Download portable tarball (x86_64)" /></a>
   </p>
   <p><sub><strong>Installation:</strong> <a href="#debian-ubuntu">Debian / Ubuntu</a> · <a href="#fedora-rpm">Fedora / RPM</a> · <a href="#appimage">AppImage</a> · <a href="#portable-tarball">Tarball</a></sub></p>
   <p><a href="#arm64"><img src="assets/branding/download-arm64.svg" width="48%" alt="ARM64 downloads — Debian package and portable tarball" /></a></p>
-  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.2-alpha">Release notes</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases">All releases</a></p>
+  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.3-alpha">Release notes</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases">All releases</a></p>
 </div>
 
 ### More ways to install — packaging previews
@@ -182,15 +177,15 @@ Rain glass responds to wiping, Fluid ink creates fluid splats, and Water caustic
 > The four prebuilt downloads above are for x86_64 (amd64); ARM64 has a Debian package and a portable tarball. Arch recipes are available in this repository; AUR publication has not been confirmed. Flatpak packaging is in development. Verselyr is alpha software and requires GTK 4.14+, OpenGL 3.3+, and compatible runtime libraries.
 
 <details>
-<summary><strong>What's new in v0.2.2-alpha</strong></summary>
+<summary><strong>What's new in v0.2.3-alpha</strong></summary>
 
-- Lyric matching keeps alternate recordings distinct.
-- Enhanced LRC preserves word timing and is remembered per recording when imported during playback.
-- Transcript clicks respect the saved sync offset.
-- A steadier Reduce Motion mode, dark High Contrast backdrop, and keyboard-friendly compact playback controls.
-- ARM64 Debian and tarball builds join the x86_64 downloads.
+- Full GTK 4 & OpenGL 3.3 UI rebuild with dark floating capsules (`Size`, `Font`, `Screen`, `Aesthetics`), pinned style & gradient drawer tiles, and 2.5-second auto-hiding HUD chrome.
+- Four Needle kinetic styles (`Depth Focus`, `Poster Lockup`, `Metro Path`, `Magazine Stamp`) with optional intra-song phrase switching alongside Kinetic type, Motion scenes, and `Native Design` / `Synced Transcript`.
+- 7 OpenGL 3.3 Core shaders paired with album-art-matched Screen-Edge Aura, toggleable Radial Depth Streaks, Lock-Screen Standby, and an anchored top clock.
+- Music Picker & 4-step Diagnostics pill (`Spotify`, `Apple Music`, browsers, `-1s` to `+1s` presets) and Minimal Corner HUD (`M`).
+- 60 fps stage rendering via `Arc<LyricTrack>`, cached GLSL uniform locations, and thread-local Pango font descriptions.
 
-[Read the release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.2-alpha).
+[Read the release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.3-alpha).
 
 </details>
 
@@ -209,10 +204,10 @@ Choose the package matching your distribution. Run the commands in a terminal fr
 <sub>Debian · Ubuntu · compatible Mint and Pop!_OS versions</sub>
 
 ```sh
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr_0.2.2_amd64.deb &&
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/SHA256SUMS.txt &&
-grep -F 'verselyr_0.2.2_amd64.deb' SHA256SUMS.txt | sha256sum -c - &&
-sudo apt install ./verselyr_0.2.2_amd64.deb
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr_0.2.3_amd64.deb &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/SHA256SUMS.txt &&
+grep -F 'verselyr_0.2.3_amd64.deb' SHA256SUMS.txt | sha256sum -c - &&
+sudo apt install ./verselyr_0.2.3_amd64.deb
 ```
 
 Launch **Verselyr** from your application menu or run `verselyr`.
@@ -222,13 +217,13 @@ Launch **Verselyr** from your application menu or run `verselyr`.
 <sub>Fedora and compatible RPM-based systems</sub>
 
 ```sh
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-1.x86_64.rpm &&
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/SHA256SUMS.txt &&
-grep -F 'verselyr-0.2.2-1.x86_64.rpm' SHA256SUMS.txt | sha256sum -c - &&
-sudo dnf install ./verselyr-0.2.2-1.x86_64.rpm
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr-0.2.3-1.x86_64.rpm &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/SHA256SUMS.txt &&
+grep -F 'verselyr-0.2.3-1.x86_64.rpm' SHA256SUMS.txt | sha256sum -c - &&
+sudo dnf install ./verselyr-0.2.3-1.x86_64.rpm
 ```
 
-For openSUSE, the equivalent local-package command is `sudo zypper install ./verselyr-0.2.2-1.x86_64.rpm` after downloading and verifying the file. The RPM uses Fedora-style dependency names; successful installation on openSUSE, RHEL or other RPM distributions is not guaranteed.
+For openSUSE, the equivalent local-package command is `sudo zypper install ./verselyr-0.2.3-1.x86_64.rpm` after downloading and verifying the file. The RPM uses Fedora-style dependency names; successful installation on openSUSE, RHEL or other RPM distributions is not guaranteed.
 
 ### Arch Linux
 
@@ -256,11 +251,11 @@ For now, the recommended prebuilt alternatives are the [AppImage](#appimage) and
 <sub>Portable application · no system package installation</sub>
 
 ```sh
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/Verselyr-0.2.2-x86_64.AppImage &&
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/SHA256SUMS.txt &&
-grep -F 'Verselyr-0.2.2-x86_64.AppImage' SHA256SUMS.txt | sha256sum -c - &&
-chmod +x Verselyr-0.2.2-x86_64.AppImage &&
-./Verselyr-0.2.2-x86_64.AppImage
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/Verselyr-0.2.3-x86_64.AppImage &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/SHA256SUMS.txt &&
+grep -F 'Verselyr-0.2.3-x86_64.AppImage' SHA256SUMS.txt | sha256sum -c - &&
+chmod +x Verselyr-0.2.3-x86_64.AppImage &&
+./Verselyr-0.2.3-x86_64.AppImage
 ```
 
 If your desktop lacks FUSE support, consult your distribution's AppImage/FUSE documentation. The AppImage still requires a compatible runtime environment.
@@ -270,11 +265,11 @@ If your desktop lacks FUSE support, consult your distribution's AppImage/FUSE do
 <sub>Extract and run or install for your own user account</sub>
 
 ```sh
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-x86_64-linux.tar.gz &&
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/SHA256SUMS.txt &&
-grep -F 'verselyr-0.2.2-x86_64-linux.tar.gz' SHA256SUMS.txt | sha256sum -c - &&
-tar -xzf verselyr-0.2.2-x86_64-linux.tar.gz &&
-cd verselyr-0.2.2-x86_64-linux &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr-0.2.3-x86_64-linux.tar.gz &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/SHA256SUMS.txt &&
+grep -F 'verselyr-0.2.3-x86_64-linux.tar.gz' SHA256SUMS.txt | sha256sum -c - &&
+tar -xzf verselyr-0.2.3-x86_64-linux.tar.gz &&
+cd verselyr-0.2.3-x86_64-linux &&
 ./bin/verselyr
 ```
 
@@ -292,10 +287,10 @@ The local manifest still needs offline Rust dependency sources and build validat
 
 <sub>aarch64 · Debian package and portable tarball</sub>
 
-If `uname -m` reports `aarch64`, download the [ARM64 Debian package](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr_0.2.2_arm64.deb) or [ARM64 portable tarball](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-aarch64-linux.tar.gz). Use the same verification and installation steps above with the ARM64 filename.
+If `uname -m` reports `aarch64`, download the [ARM64 Debian package](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr_0.2.3_arm64.deb) or [ARM64 portable tarball](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr-0.2.3-aarch64-linux.tar.gz). Use the same verification and installation steps above with the ARM64 filename.
 
 > [!TIP]
-> No music playing? Choose **Try demo** to explore the visuals, or **Load .lrc…** to preview a timed lyric file. Import during playback to save the lyrics for that recording. Both line-timed and enhanced word-timed LRC are supported. Choose **Use online lyrics** in Playback & Sync to remove the saved copy and look up lyrics again.
+> No music playing? Press <kbd>D</kbd> or toggle **Demo** in the Music Picker to preview the built-in track, or import a local `.lrc` file (saved per recording during playback). Choose **Use online lyrics** in the Music Picker to restore automatic lookup.
 
 ### Compatibility
 
@@ -308,38 +303,29 @@ If `uname -m` reports `aarch64`, download the [ARM64 Debian package](https://git
 | Audio effects | `parec` with PipeWire-Pulse or PulseAudio |
 
 > [!NOTE]
-> Verselyr is currently in alpha. See the [v0.2.2-alpha release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.2-alpha). Word-level accuracy depends on the lyrics available for each track.
+> Verselyr is currently in alpha. See the [v0.2.3-alpha release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.3-alpha). Word-level accuracy depends on the lyrics available for each track.
 
 <a id="keyboard-controls"></a>
 
 ## Controls
 
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.png" />
-    <img src="docs/assets/hero-dark.png" alt="Verselyr with its playback and timing controls expanded" width="100%" />
-  </picture>
-  <sub>Status Island · Playback, progress and lyric timing at your fingertips.</sub>
+  <img src="docs/assets/hero-dark.png" alt="Verselyr stage showing Depth Focus lyrics, anchored top clock, and album-art screen-edge aura" width="100%" />
+  <sub>Depth Focus stage · Anchored lock-screen clock, Screen-Edge Aura, and 2.5s auto-hiding capsules.</sub>
 </div>
 
-Expand the **Status Island** at the top right for playback, scrubbing, export and lyric timing controls. Fine-tune synchronization in 0.25-second or 1-second steps (up to ±10 seconds); the offset is saved for each song.
-
-Leave the player picker on **Automatic**, or select a specific MPRIS player. It stays selected when it stops or disconnects.
+Open the **Music Picker** in the top-left pill or the top floating capsules (`Size`, `Font`, `Screen`, `Aesthetics`, `Styles`, `Transcript`) to switch players, inspect diagnostics, adjust timing presets (`-1s`, `-0.1s`, `0s`, `+0.1s`, `+1s`), typography, and shaders. Controls fade out after 2.5 seconds of inactivity.
 
 | Shortcut | Action |
 | :-- | :-- |
 | <kbd>Space</kbd> | Play / pause |
-| <kbd>Ctrl</kbd> + <kbd>←</kbd> / <kbd>→</kbd> | Previous / next track |
-| <kbd>T</kbd> | Open / close style gallery |
-| <kbd>L</kbd> | Toggle synced transcript; click a word to seek |
-| <kbd>S</kbd> | Toggle Auto-Shuffle |
-| <kbd>C</kbd> | Copy current lyric and track credit |
-| <kbd>P</kbd> | Export a 1600 × 900 PNG lyric card |
-| <kbd>R</kbd> | Refresh online lyrics from NetEase / LRCLib |
-| <kbd>[</kbd> / <kbd>]</kbd> | Adjust timing −1 / +1 second |
-| <kbd>0</kbd> | Reset timing offset |
-| <kbd>F</kbd> / <kbd>F11</kbd> / <kbd>Esc</kbd> | Toggle or exit fullscreen lyrics |
+| <kbd>S</kbd> | Open / close All Styles gallery drawer |
+| <kbd>T</kbd> | Open / close Synced Transcript drawer (click any word to seek) |
+| <kbd>M</kbd> | Toggle Minimal Corner HUD |
+| <kbd>D</kbd> | Toggle built-in demo mode |
+| <kbd>[</kbd> / <kbd>]</kbd> | Nudge lyric sync offset −500 ms / +500 ms |
+| <kbd>F</kbd> / <kbd>F11</kbd> | Toggle fullscreen stage |
+| <kbd>Esc</kbd> | Close open drawer / picker or exit fullscreen |
 
 <a id="how-it-works"></a>
 
@@ -351,24 +337,24 @@ Built in Rust, Verselyr separates media synchronization, lyric resolution and GP
 flowchart TD
     A["Music player · MPRIS2"] --> B["Drift-locked playback clock"]
     A --> C["Lyrics & artwork resolver"]
-    C --> D["NetEase YRC → LRCLib fallback"]
-    C --> E["Artwork → colour palette"]
-    F["Desktop audio · parec"] --> G["OpenGL + Cairo lyric stage"]
+    C --> D["NetEase YRC → LRCLib / LRC fallback"]
+    C --> E["Artwork → palette & edge colors"]
+    F["Desktop audio · parec"] --> G["OpenGL 3.3 + Cairo stage"]
     B --> G
     D --> G
     E --> G
-    G --> H["35 styles · 15 shaders"]
+    G --> H["15 styles · 7 typefaces · 7 shaders"]
 ```
 
 <details>
 <summary><strong>Synchronization & rendering details</strong></summary>
 
-- **Lyrics resolution:** NetEase YRC supplies millisecond word timings where available. LRCLib provides fallback line-synced LRC with length-weighted timing interpolation. Clean reference lines can restore masked words.
-- **Drift correction:** A monotonic playback anchor, 350 ms drift threshold and stored track offsets maintain smooth progression even when a player reports stale timestamps.
-- **Audio monitoring:** `parec` reads `@DEFAULT_MONITOR@` through PipeWire-Pulse or PulseAudio; microphone access is not needed for the visualizer.
-- **Artwork pipeline:** Upgraded artwork from Apple/Spotify sources feeds k-means palette extraction for readable text, highlights and secondary colours. Sung words retain a two-second afterglow.
-- **Graphics:** GTK 4, OpenGL 3.3, Cairo and Pango provide the visual stage. Custom `CrispLabel` rendering addresses Wayland glyph issues, while `ProgressiveBlurBox` adds the two-band blur behind the auto-hiding Liquid Glass controls.
-- **Seeking:** Transport controls use MPRIS2 `SetPosition` or `Seek` to move playback.
+- **Lyrics resolution:** NetEase YRC supplies millisecond word timings where available. LRCLib and local enhanced LRC supply fallback synced lines with length-weighted interpolation.
+- **Drift correction:** A monotonic playback anchor and stored per-track offsets maintain smooth progression even when a player reports stale timestamps.
+- **Audio monitoring:** `parec` reads `@DEFAULT_MONITOR@` through PipeWire-Pulse or PulseAudio across bass, mid, treble, beat, and level bands without microphone permissions.
+- **Artwork pipeline:** Upgraded cover artwork feeds k-means palette extraction plus edge color sampling for the OpenGL 3.3 Screen-Edge Aura.
+- **Graphics:** GTK 4, OpenGL 3.3 Core (`ShaderProg`), Cairo, and thread-local cached Pango `FontDescription`s render the stage at 60 fps alongside Lock-Screen Standby and auto-hiding floating capsules.
+- **Seeking:** Transport and transcript controls use MPRIS2 `SetPosition` or `Seek` to move playback.
 
 </details>
 
@@ -378,16 +364,15 @@ flowchart TD
 ```text
 crates/
 ├── verselyr-core/   # MPRIS, timing, lyrics, artwork and palette cache
-├── verselyr-app/    # GTK, OpenGL, shaders, Cairo/Pango, Status Island
+├── verselyr-app/    # GTK 4, OpenGL 3.3 shaders, Cairo/Pango kinetic stage & floating HUD
 └── verselyr-cli/    # Terminal diagnostics and lyric lookup
 ```
 
 | Path | Contents |
 | :-- | :-- |
-| `~/.config/verselyr/settings.json` | Preferences, window geometry and per-song offsets |
+| `~/.config/verselyr/settings.json` | Preferences, window geometry, pinned styles and per-song offsets |
 | `~/.cache/verselyr/lyrics/` | Cached YRC and LRC lyric data |
 | `~/.local/share/verselyr/lyrics/` | Imported lyrics saved for individual recordings |
-| `~/Pictures/Verselyr/` | Exported PNG lyric cards |
 
 </details>
 

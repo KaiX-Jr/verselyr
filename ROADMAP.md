@@ -25,6 +25,13 @@ This is a **proposed discussion roadmap**, not a release commitment or a dated s
 - [x] Offset-aware transcript seeking, improved accessibility modes, and compact playback controls
 - [x] ARM64 Debian and portable tarball builds with SHA-256 checksums
 
+## Shipped in v0.2.3-alpha
+
+- [x] From-scratch GTK 4 & OpenGL 3.3 aesthetic rebuild with dark floating capsules and Minimal Corner HUD
+- [x] 15 curated lyric styles (including `Depth Focus`, `Poster Lockup`, `Metro Path`, `Magazine Stamp`, `Ship`, `Fisheye`, `Native Design`, `Synced Transcript`), 7 typefaces, and optional intra-song phrase cycling
+- [x] 7 OpenGL 3.3 Core shaders paired with album-art-matched Screen-Edge Aura, Radial Depth Streaks, Lock-Screen Standby, and anchored clock
+- [x] Music Picker with 4-step pipeline diagnostics, 2.5-second auto-hiding HUD chrome, and zero-copy 60 fps stage rendering
+
 ## Packaging in development
 
 | Route | Current repository status |

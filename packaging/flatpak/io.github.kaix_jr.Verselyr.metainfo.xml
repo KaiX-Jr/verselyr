@@ -20,27 +20,32 @@
       with GTK 4 and OpenGL 3.3 Core shaders.
     </p>
     <ul>
-      <li>35 visual lyric styles including Vinyl Spin, Cassette, Polaroid, Karaoke Sweep, and Kinetic Poster</li>
-      <li>15 interactive and audio-reactive OpenGL shaders</li>
+      <li>15 curated lyric styles including Depth Focus, Poster Lockup, Metro Path, Magazine Stamp, and Native Design</li>
+      <li>7 OpenGL 3.3 Core shader backdrops with album-art Screen-Edge Aura and Radial Depth Streaks</li>
       <li>Syllable-level NetEase YRC and interpolated LRCLib lyric resolution, plus local .lrc import</li>
-      <li>Automatic album-art palette extraction, per-song timing nudge, and PNG card export</li>
+      <li>Lock-Screen Standby with anchored clock, Music Picker with 4-step diagnostics, and auto-hiding controls</li>
     </ul>
   </description>
   <screenshots>
     <screenshot type="default">
-      <caption>Verselyr in Vinyl Spin style with playback and timing controls</caption>
+      <caption>Verselyr Depth Focus stage with Screen-Edge Aura and anchored top clock</caption>
       <image>https://kaix-jr.github.io/verselyr/assets/hero-dark.png</image>
     </screenshot>
     <screenshot>
-      <caption>Kinetic Poster style highlighting the active word</caption>
-      <image>https://kaix-jr.github.io/verselyr/showcase/kinetic-poster.png</image>
+      <caption>Poster Lockup style with condensed uppercase, highlight fills, and hollow stroke words</caption>
+      <image>https://kaix-jr.github.io/verselyr/showcase/poster-lockup.png</image>
     </screenshot>
     <screenshot>
-      <caption>Messages Thread style</caption>
-      <image>https://kaix-jr.github.io/verselyr/showcase/messages-thread.png</image>
+      <caption>Metro Path style with an illuminated orb traveling along connected word nodes</caption>
+      <image>https://kaix-jr.github.io/verselyr/showcase/metro-path.png</image>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.2.3-alpha" date="2026-12-06">
+      <description>
+        <p>From-scratch GTK 4 and OpenGL 3.3 UI rebuild featuring 15 curated styles, 7 typefaces, 7 shaders, album-art Screen-Edge Aura, Lock-Screen Standby with anchored clock, Music Picker with 4-step diagnostics, and 2.5-second auto-hiding HUD chrome.</p>
+      </description>
+    </release>
     <release version="0.2.2-alpha" date="2026-11-29">
       <description>
         <p>More accurate recording matches, enhanced LRC imports remembered per track, and a more accessible stage and playback toolbar.</p>
