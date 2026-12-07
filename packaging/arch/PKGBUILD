@@ -1,7 +1,7 @@
 # Maintainer: KaiX-Jr <https://github.com/KaiX-Jr/verselyr>
 pkgname=verselyr
 pkgver=0.2.4
-pkgrel=2
+pkgrel=3
 pkgdesc="Real-time word-by-word kinetic lyrics visualizer for Linux"
 arch=('x86_64' 'aarch64')
 url="https://kaix-jr.github.io/verselyr/"
@@ -10,7 +10,7 @@ depends=('gtk4' 'libepoxy' 'libglvnd' 'pango' 'cairo' 'glib2' 'graphene')
 optdepends=('pipewire-pulse: audio-reactive lyric styles' 'pulseaudio-utils: audio-reactive lyric styles')
 makedepends=('cargo' 'rust')
 source=("$pkgname-$pkgver-HOTFIX.tar.gz::https://github.com/KaiX-Jr/verselyr/archive/refs/tags/v${pkgver}-HOTFIX.tar.gz")
-sha256sums=('b0e5c3f8329277ac5245166bd618f21dd82655bfaa77888fd085df126a10a80f')
+sha256sums=('ff67eeddfe79cff383a698b5bcd3905fee7bb76e989bd29e7ea169ae8881a006')
 
 build() {
     cd "$srcdir/verselyr-${pkgver}-HOTFIX"

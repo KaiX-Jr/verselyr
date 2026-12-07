@@ -1,7 +1,7 @@
 pkgbase = verselyr-bin
 	pkgdesc = Real-time word-by-word kinetic lyrics visualizer for Linux (prebuilt binary)
 	pkgver = 0.2.4
-	pkgrel = 2
+	pkgrel = 3
 	url = https://kaix-jr.github.io/verselyr/
 	arch = x86_64
 	license = MIT
@@ -17,6 +17,6 @@ pkgbase = verselyr-bin
 	provides = verselyr
 	conflicts = verselyr
 	source = verselyr-bin-0.2.4-HOTFIX.tar.gz::https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr-0.2.4-x86_64-linux.tar.gz
-	sha256sums = 1aea91f3b0367b007ff0945a42a86a16818d7631a95dd0157c8bb97c254803f0
+	sha256sums = 06fc5ed42e6e74e7aeba1114d61c1f21627e4e3d3bd931d6a887c36502c88c66
 
 pkgname = verselyr-bin
