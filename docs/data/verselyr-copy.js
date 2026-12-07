@@ -72,7 +72,7 @@ window.VERSELYR_DATA = {
     appimage: {
       title: "AppImage · x86_64",
       file: "Verselyr-0.2.4-x86_64.AppImage",
-      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/Verselyr-0.2.4-x86_64.AppImage && chmod +x Verselyr-0.2.4-x86_64.AppImage && ./Verselyr-0.2.4-x86_64.AppImage",
+      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/Verselyr-0.2.4-x86_64.AppImage && curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/SHA256SUMS.txt && grep -F 'Verselyr-0.2.4-x86_64.AppImage' SHA256SUMS.txt | sha256sum -c -",
     },
     deb: {
       title: "Debian / Ubuntu · amd64",

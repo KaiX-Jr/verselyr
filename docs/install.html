@@ -140,10 +140,15 @@
             <div id="wizard-complete" hidden>
               <p class="chip" style="color: var(--phos);">VERIFIED COMMAND READY · EXIT 0</p>
               <pre class="quote-box__pre" style="margin: 14px 0;"><code id="wizard-cmd"></code></pre>
+              <div id="wizard-run-wrap" hidden>
+                <p class="mono" style="color: var(--dim); font-size: var(--text-xs); margin: 8px 0 6px;">Once SHA-256 prints <code>OK</code>, mark executable &amp; launch:</p>
+                <pre class="quote-box__pre" style="margin: 0 0 14px;"><code id="wizard-run-cmd"></code></pre>
+              </div>
               <div class="hero__cta">
-                <button type="button" class="btn btn--phos" id="wizard-copy">copy install script</button>
+                <button type="button" class="btn btn--phos" id="wizard-copy">copy verify command</button>
+                <button type="button" class="btn btn--ghost" id="wizard-copy-run" hidden>copy launch command</button>
+                <a class="btn btn--ghost" id="wizard-direct" href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-alpha">Download file ↗</a>
                 <button type="button" class="btn btn--ghost" id="wizard-reset">configure another</button>
-                <a class="btn btn--ghost" href="https://github.com/KaiX-Jr/verselyr/releases">All GitHub releases ↗</a>
               </div>
             </div>
           </div>

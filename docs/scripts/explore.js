@@ -311,6 +311,10 @@
     const outputBox = document.querySelector("#wizard-complete");
     const outCmd = document.querySelector("#wizard-cmd");
     const copyCmdBtn = document.querySelector("#wizard-copy");
+    const runWrap = document.querySelector("#wizard-run-wrap");
+    const outRunCmd = document.querySelector("#wizard-run-cmd");
+    const copyRunBtn = document.querySelector("#wizard-copy-run");
+    const directLink = document.querySelector("#wizard-direct");
     let step = 0;
 
     const pkgSelect = wizard.querySelector("#wiz-pkg");
@@ -412,7 +416,7 @@
 
         const runCmd =
           pkgKey === "appimage"
-            ? `${verifyLine} && \\\nchmod +x ${pkg.file} && ./${pkg.file}`
+            ? verifyLine
             : pkgKey === "arch"
             ? `${verifyLine} && verselyr`
             : `${verifyLine} && \\\n${pkg.cmd.split("&& ").slice(-1)[0]}`;
@@ -421,25 +425,54 @@
           outCmd.textContent =
             `# Target: ${pkg.title} · Player: ${player} · Monitor: ${audio}\n` + runCmd;
         }
+        const isAppImage = pkgKey === "appimage";
+        if (runWrap && outRunCmd && copyRunBtn) {
+          runWrap.hidden = !isAppImage;
+          copyRunBtn.hidden = !isAppImage;
+          if (isAppImage) {
+            outRunCmd.textContent = `chmod +x ${pkg.file} && ./${pkg.file}`;
+          }
+        }
+        if (directLink) {
+          directLink.href =
+            pkgKey === "arch"
+              ? `https://github.com/KaiX-Jr/verselyr/tree/main/${pkg.file}`
+              : `${data.downloadBase}/${pkg.file}`;
+          directLink.textContent =
+            pkgKey === "arch" ? "View PKGBUILD ↗" : `Download ${pkg.file} ↗`;
+        }
+        if (copyCmdBtn) {
+          const nextLabel = isAppImage ? "copy verify command" : "copy install script";
+          copyCmdBtn.textContent = nextLabel;
+          copyCmdBtn.setAttribute("data-label", nextLabel);
+        }
+        if (copyRunBtn) {
+          copyRunBtn.setAttribute("data-label", "copy launch command");
+        }
         if (form) form.hidden = true;
         if (outputBox) outputBox.hidden = false;
         if (liveStatus) liveStatus.textContent = "Verified install script generated. EXIT 0.";
       });
     }
 
-    if (copyCmdBtn && outCmd) {
-      copyCmdBtn.addEventListener("click", async () => {
+    const bindCopy = (btn, src, defaultLabel) => {
+      if (!btn || !src) return;
+      btn.addEventListener("click", async () => {
+        const label = btn.getAttribute("data-label") || defaultLabel;
         try {
-          await navigator.clipboard.writeText(outCmd.textContent || "");
-          copyCmdBtn.textContent = "copied command ✓";
+          await navigator.clipboard.writeText(src.textContent || "");
+          btn.textContent = "copied ✓";
           setTimeout(() => {
-            copyCmdBtn.textContent = "copy install script";
+            btn.textContent = btn.getAttribute("data-label") || label;
           }, 1800);
         } catch {
-          copyCmdBtn.textContent = "select & copy block";
+          btn.textContent = "select & copy block";
         }
       });
-    }
+    };
+
+    bindCopy(copyCmdBtn, outCmd, "copy install script");
+    bindCopy(copyRunBtn, outRunCmd, "copy launch command");
 
     const resetBtn = document.querySelector("#wizard-reset");
     if (resetBtn && form && outputBox) {
