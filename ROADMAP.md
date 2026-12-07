@@ -32,11 +32,13 @@ This is a **proposed discussion roadmap**, not a release commitment or a dated s
 - [x] 7 OpenGL 3.3 Core shaders paired with album-art-matched Screen-Edge Aura, Radial Depth Streaks, Lock-Screen Standby, and anchored clock
 - [x] Music Picker with 4-step pipeline diagnostics, 2.5-second auto-hiding HUD chrome, and zero-copy 60 fps stage rendering
 
-## Shipped in v0.2.4-alpha
+## Shipped in v0.2.4-alpha & v0.2.4-HOTFIX
 
 - [x] Expanded from 15 to 26 curated lyric styles (`Spotlight Beam`, `Duet Split`, `Marquee Tape`, `Split Flap`, `Wave Baseline`, `Echo Trail`, `Audio Equalizer`, `Terminal Stream`, `Piano Roll`, `Orbital Ring`, `Notification Stack`)
 - [x] 5-band PipeWire/PulseAudio `AudioBands` reactivity, OpenGL `Kinetic word bloom`, and `Pinned Pool` intra-song cycling
+- [x] Audio-reactive instrumental / intro / tune-only stage visualizer (`instrumental.rs`) with randomized vibe messages and vocal-countdown pill
 - [x] Guided one-time First-Time Setup screen checking runtime dependencies with distro-tailored install steps
+- [x] Reliable 3.5-second idle HUD fade and collapse across Wayland/X11 GTK 4 renderers
 - [x] Revamped Bootloader-styled multi-page website (`docs/index.html`, `docs/styles.html`, `docs/install.html`)
 
 ## Packaging in development

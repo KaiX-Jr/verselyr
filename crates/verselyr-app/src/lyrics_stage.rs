@@ -3,6 +3,7 @@ use std::f64::consts::{PI, TAU};
 use gtk4::{cairo, pango};
 use verselyr_core::model::{LyricLine, LyricPalette, LyricTrack, LyricWord, RgbColor};
 
+use crate::instrumental::{detect_non_vocal_state, draw_instrumental};
 use crate::styles::{LyricFont, LyricStyle};
 use crate::typography::{
     create_layout, draw_vector_glyph, ease_out_cubic, lerp_rgb, rounded_rect, set_rgb, set_stop,
@@ -21,6 +22,10 @@ pub struct RenderConfig {
     pub treble_level: f64,
     pub beat_level: f64,
     pub reduced_motion: bool,
+    pub playing: bool,
+    pub fetching: bool,
+    pub track_title: String,
+    pub track_artist: String,
 }
 
 pub fn draw_lyrics(
@@ -32,15 +37,14 @@ pub fn draw_lyrics(
     cfg: &RenderConfig,
 ) {
     cr.set_antialias(cairo::Antialias::Fast);
-    let Some(track) = track else {
-        draw_message(cr, w, h, "Play a song or enable Demo mode", cfg);
-        return;
-    };
-    if track.lines.is_empty() {
-        draw_message(cr, w, h, "No timed lyrics for this track", cfg);
+    if let Some(cue) = detect_non_vocal_state(track, position_ms, cfg) {
+        draw_instrumental(cr, w, h, &cue, position_ms, cfg);
         return;
     }
 
+    let Some(track) = track else {
+        return;
+    };
     let Some((line_idx, word_idx)) = track.active_at(position_ms) else {
         return;
     };
@@ -215,15 +219,6 @@ pub fn draw_style_tile(cr: &cairo::Context, w: f64, h: f64, style: LyricStyle, f
             pangocairo::functions::show_layout(cr, &l);
         }
     }
-}
-
-fn draw_message(cr: &cairo::Context, w: f64, h: f64, msg: &str, cfg: &RenderConfig) {
-    let l = create_layout(cr, cfg.font, 18.0 * cfg.text_scale, pango::Weight::Medium, false);
-    l.set_text(msg);
-    let (tw, th) = l.pixel_size();
-    set_rgb(cr, cfg.palette.secondary, 0.78);
-    cr.move_to((w - f64::from(tw)) * 0.5, (h - f64::from(th)) * 0.5);
-    pangocairo::functions::show_layout(cr, &l);
 }
 
 fn draw_static_lyric(
@@ -1579,6 +1574,10 @@ mod tests {
                     treble_level: 0.35,
                     beat_level: 0.6,
                     reduced_motion: false,
+                    playing: true,
+                    fetching: false,
+                    track_title: "Midnight".into(),
+                    track_artist: "Nova".into(),
                 };
                 draw_lyrics(&cr, 640.0, 360.0, Some(&track), 700, &cfg);
             }

@@ -1,9 +1,9 @@
-// Central copy & structured metadata for Verselyr v0.2.4-alpha
+// Central copy & structured metadata for Verselyr v0.2.4-HOTFIX
 // Keeping copy and specs in one module allows instant sitewide edits while static HTML remains SSR/no-JS safe.
 window.VERSELYR_DATA = {
-  version: "0.2.4-alpha",
-  tagUrl: "https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-alpha",
-  downloadBase: "https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha",
+  version: "0.2.4-HOTFIX",
+  tagUrl: "https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-HOTFIX",
+  downloadBase: "https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX",
   demoLines: [
     {
       end: 4800,
@@ -72,27 +72,27 @@ window.VERSELYR_DATA = {
     appimage: {
       title: "AppImage · x86_64",
       file: "Verselyr-0.2.4-x86_64.AppImage",
-      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/Verselyr-0.2.4-x86_64.AppImage && curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/SHA256SUMS.txt && grep -F 'Verselyr-0.2.4-x86_64.AppImage' SHA256SUMS.txt | sha256sum -c -",
+      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/Verselyr-0.2.4-x86_64.AppImage && curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/SHA256SUMS.txt && grep -F 'Verselyr-0.2.4-x86_64.AppImage' SHA256SUMS.txt | sha256sum -c -",
     },
     deb: {
       title: "Debian / Ubuntu · amd64",
       file: "verselyr_0.2.4_amd64.deb",
-      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr_0.2.4_amd64.deb && sudo apt install ./verselyr_0.2.4_amd64.deb",
+      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr_0.2.4_amd64.deb && sudo apt install ./verselyr_0.2.4_amd64.deb",
     },
     arm64: {
       title: "Debian / Ubuntu · ARM64",
       file: "verselyr_0.2.4_arm64.deb",
-      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr_0.2.4_arm64.deb && sudo apt install ./verselyr_0.2.4_arm64.deb",
+      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr_0.2.4_arm64.deb && sudo apt install ./verselyr_0.2.4_arm64.deb",
     },
     rpm: {
       title: "Fedora / RPM · x86_64",
       file: "verselyr-0.2.4-1.x86_64.rpm",
-      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr-0.2.4-1.x86_64.rpm && sudo dnf install ./verselyr-0.2.4-1.x86_64.rpm",
+      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr-0.2.4-1.x86_64.rpm && sudo dnf install ./verselyr-0.2.4-1.x86_64.rpm",
     },
     tarball: {
       title: "Portable tarball · x86_64",
       file: "verselyr-0.2.4-x86_64-linux.tar.gz",
-      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr-0.2.4-x86_64-linux.tar.gz && tar -xzf verselyr-0.2.4-x86_64-linux.tar.gz && ./verselyr-0.2.4-x86_64-linux/bin/verselyr",
+      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr-0.2.4-x86_64-linux.tar.gz && tar -xzf verselyr-0.2.4-x86_64-linux.tar.gz && ./verselyr-0.2.4-x86_64-linux/bin/verselyr",
     },
     arch: {
       title: "Arch Linux · PKGBUILD",

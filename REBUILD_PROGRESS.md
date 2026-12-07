@@ -17,11 +17,12 @@
 | `picker.rs` | Rebuilt Music Picker & Diagnostics engine: `250ms` MPRIS2 loop, `worker_threads(2)`, `PlayerBrand` detection (`Spotify`, `Apple Music`, browsers, media players), Verci 4-step checklist, `-1s`/`-0.1s`/`0s`/`+0.1s`/`+1s` nudge, Reel 2 + Pinned Pool intra-song phrase switching (`resolved_render_style`), `.lrc` import, unit tests | Done |
 | `backgrounds.rs` | OpenGL 3.3 Core (`glow`) shader stage (`AlbumAura`, `NeonStage`, `SilkDrift`, `Starfield`, `Metaballs`, `EdgeHorizon`, `PureVoid`) + additive Reel 1 Screen-Edge Aura, Radial Speed-Line Streaks, and Kinetic Word-Onset Bloom (`WORD_BLOOM_OVERLAY_FRAG`) passes | Done |
 | `typography.rs` | `thread_local!` cached Pango `FontDescription` factory + Cairo rounded-rect, palette, artwork surface, and vector glyph helpers | Done |
-| `lyrics_stage.rs` | Clean-room Cairo renderers for core `LyricStyle` modes + shared token measurement helpers + `draw_style_tile` Verci gradient thumbnails + pixel render verification test across all 26 styles | Done |
+| `lyrics_stage.rs` | Clean-room Cairo renderers for core `LyricStyle` modes + delegates non-vocal phases cleanly + `draw_style_tile` Verci gradient thumbnails + pixel render verification test across all 26 styles | Done |
+| `instrumental.rs` | Audio-reactive instrumental / intro / break / outro visualizer (`detect_non_vocal_state`, `draw_instrumental`) with 28-bar multi-band spectrum, concentric beat rings, randomized vibe copy, and vocal countdowns | Done |
 | `styles_extended.rs` | 11 new kinetic, multi-band audio-reactive, DAW/terminal/orbital scene, and lock-screen notification lyric renderers (`SpotlightReveal`, `DuetSplit`, `MarqueeTape`, `SplitBoard`, `WaveBaseline`, `EchoTrail`, `AudioStagger`, `TerminalStream`, `PianoRoll`, `OrbitalRing`, `NotificationStack`) + bespoke tile motifs | Done |
 | `transcript.rs` | Interactive Verci/Kokonut synced lyric sheet with click-to-seek and auto-follow (`Jump to active line`) | Done |
 | `chrome.rs` | Music Picker & Diagnostics popover, All Styles gallery drawer (`Select`, `Pin ★`, `Reel Auto-Cycle`, `Pinned Pool`, pagination dots, `<`/`>` preview arrows), Reel 1 Standby stage (`210x210` cover + editorial clock + frosted scrubbable mini-player), and `Size`/`Font`/`Screen` (with `Kinetic word bloom` & `Run setup check…`)/`Aesthetics` overlay popovers | Done |
-| `main.rs` | Unified GTK4 window shell with Verci floating bar, first-run `setup` gate overlay, Reel 1 anchored top-center serif clock, Minimal Corner HUD (`M`), auto-hiding top bar, keyboard shortcuts (`Space`, `F`/`F11`, `M`, `S`, `T`, `D`, `[`/`]`, `Esc`), and throttled VSync loop | Done |
+| `main.rs` | Unified GTK4 window shell (`Verselyr v0.2.4-HOTFIX`) with Verci floating bar, first-run `setup` gate overlay, Reel 1 anchored top-center serif clock, Minimal Corner HUD (`M`), distance-filtered 3.5s auto-hiding HUD + collapse, keyboard shortcuts, and throttled VSync loop | Done |
 
 **Removed Legacy Files:** `ambient.rs`, `crisp_label.rs`, `engine.rs`, `gradient_wave.rs`, `kokonut_bg.rs`, `progressive_blur.rs`, `renderer.rs`, `status_island.rs`, `style_gallery.rs`, `transcript_view.rs`.
 
@@ -39,11 +40,13 @@
 
 ---
 
-- **Verified:** `cargo test --locked --workspace` (29 tests passing: 7 `verselyr-app` including `setup::tests::*`, all 26 styles pixel test, and pinned pool test; 22 `verselyr-core`), `cargo build --release --locked -p verselyr-app`, `./packaging/appimage/smoke_test.sh dist/Verselyr-0.2.4-x86_64.AppImage x11` (`OK`), and live `xvfb-run` visual captures across styles and the first-time setup screen.
-- **Latest Expansions (`v0.2.3+` Style Suite):**
+- **Verified (`v0.2.4-HOTFIX`):** `cargo test --locked --workspace` (31 tests passing: 9 `verselyr-app` including `instrumental::tests::*`, `setup::tests::*`, all 26 styles pixel test, and pinned pool test; 22 `verselyr-core`), `cargo build --release --locked -p verselyr-app`, `./packaging/appimage/build_appimage.sh v0.2.4-HOTFIX`, `./packaging/appimage/smoke_test.sh dist/Verselyr-0.2.4-x86_64.AppImage x11` (`OK`), and live `xvfb-run` HUD active vs 3.5s idle auto-hide visual verification.
+- **Latest Expansions (`v0.2.4-HOTFIX` Stage & Docs):**
+  - Replaced blank non-vocal gaps (intros, instrumental breaks, outros, and pure-audio tracks) with an audio-reactive multi-band waveform & acoustic ring canvas and deterministic-per-track randomized phrases (*"Enjoy the beat"*, *"Song is starting…"*, etc.).
+  - Fixed HUD 3.5-second idle hiding (`HUD_IDLE_DELAY`) by ignoring synthetic zero-delta pointer motion events (`> 3px` delta on `Capture` controller) and collapsing widgets (`set_visible(false)`) after the opacity fade finishes.
   - Expanded from 15 to **26 curated lyric styles**, adding 4 Needle kinetic (`Spotlight Beam`, `Duet Split`, `Marquee Tape`, `Split Flap`), 3 multi-band Audio kinetic (`Wave Baseline`, `Echo Trail`, `Audio Equalizer`), 3 Motion scenes (`Terminal Stream`, `Piano Roll`, `Orbital Ring`), and `Notification Stack`.
   - Plumbed full `AudioBands` (`bass`, `mid`, `treble`, `beat`, `level`) into `RenderConfig`, exposed **`Pinned Pool`** phrase cycling beside `Reel Auto-Cycle` in the Styles drawer, and added the OpenGL 3.3 Core **`Kinetic word bloom`** overlay (`WORD_BLOOM_OVERLAY_FRAG`) in `backgrounds.rs`.
-  - Revamped `docs/` locally for `v0.2.4-alpha` in the green/amber CRT Bootloader aesthetic (`#000000`, `#04140A`, `#0A3D1A`, `#33FF66`, `#7FBF8F`, `#FFB000`, `#E8FFE8`, `Major Mono Display` + `JetBrains Mono`) across `index.html`, `styles.html`, `install.html`, modular `styles/*.css`, `scripts/*.js`, `data/verselyr-copy.js`, `llms.txt`, `sitemap.xml`, and new `v0.2.4` screenshots (`wave-baseline.png`, `split-flap.png`, `piano-roll.png`, `orbital-ring.png`, `echo-trail.png`, `audio-equalizer.png`) — verified at `1440x900` and `375x812` with `0` console/network errors before pushing.
+  - Revamped `docs/` for `v0.2.4-HOTFIX` in the green/amber CRT Bootloader aesthetic (`#000000`, `#04140A`, `#0A3D1A`, `#33FF66`, `#7FBF8F`, `#FFB000`, `#E8FFE8`, `Major Mono Display` + `JetBrains Mono`) across `index.html`, `styles.html`, `install.html`, modular `styles/*.css`, `scripts/*.js`, `data/verselyr-copy.js`, `llms.txt`, `sitemap.xml`, and new showcase captures (`wave-baseline.png`, `split-flap.png`, `piano-roll.png`, `orbital-ring.png`, `echo-trail.png`, `audio-equalizer.png`).
 - **Latest Polish Applied:**
   - Removed per-frame `LyricTrack` deep cloning (`Arc<LyricTrack>`), cached all GL uniform locations at shader link time (`ShaderProg`), throttled Music Picker UI updates (`prev_pill`/`prev_diag`), reduced `DepthFocus` ghost pass overhead + switched Cairo antialias to `Fast`, and gated animation redraws to a steady 60fps (`16ms`) cadence.
   - Added album-art-matched Screen-Edge Aura, Radial Depth Streaks, and fixed Inter Display tabular lock-screen clock (`56px` active / `86px` standby).
@@ -64,6 +67,6 @@
 ```bash
 cargo test --locked --workspace
 cargo build --release --locked -p verselyr-app
-./packaging/appimage/build_appimage.sh v0.2.4-alpha
+./packaging/appimage/build_appimage.sh v0.2.4-HOTFIX
 ./packaging/appimage/smoke_test.sh dist/Verselyr-0.2.4-x86_64.AppImage x11
 ```

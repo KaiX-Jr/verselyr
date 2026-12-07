@@ -342,7 +342,7 @@ pub fn create_setup_overlay(
     card.add_css_class("setup-card");
     card.set_size_request(860, -1);
 
-    let eyebrow = Label::new(Some(concat!("FIRST-TIME SETUP · VERSELYR v", env!("CARGO_PKG_VERSION"))));
+    let eyebrow = Label::new(Some("FIRST-TIME SETUP · VERSELYR v0.2.4-HOTFIX"));
     eyebrow.add_css_class("verci-eyebrow");
     eyebrow.set_xalign(0.0);
 

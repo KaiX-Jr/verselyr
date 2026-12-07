@@ -16,7 +16,7 @@
     <a href="#in-motion"><img alt="See Verselyr in motion" src="https://img.shields.io/badge/Explore-See_it_in_motion-DB749E?style=for-the-badge" /></a>
     <a href="https://kaix-jr.github.io/verselyr/"><img alt="Visit website" src="https://img.shields.io/badge/Visit-Website-24242C?style=for-the-badge" /></a>
   </p>
-  <p><sub>v0.2.4-alpha · Linux x86_64 and ARM64 · Wayland / X11</sub></p>
+  <p><sub>v0.2.4-HOTFIX · Linux x86_64 and ARM64 · Wayland / X11</sub></p>
   <p>
     <a href="#in-motion">In motion</a> ·
     <a href="#experience">Experience</a> ·
@@ -76,7 +76,7 @@ Verselyr transforms the song you're already listening to into a living lyric can
   </tr>
   <tr>
     <td valign="top"><h3>Make every song yours</h3>Adjust timing per track, switch typefaces and shaders, pin your favorite tiles, or enable intra-song phrase switching. Your preferences are remembered.</td>
-    <td valign="top"><h3>Made for the desktop</h3>Floating dark capsules, Minimal Corner HUD (<kbd>M</kbd>), 2.5-second auto-hiding controls, Lock-Screen Standby, and a seekable transcript (<kbd>T</kbd>).</td>
+    <td valign="top"><h3>Made for the desktop</h3>Floating dark capsules, Minimal Corner HUD (<kbd>M</kbd>), 3.5-second auto-hiding controls, Lock-Screen Standby, instrumental beat visuals, and a seekable transcript (<kbd>T</kbd>).</td>
   </tr>
 </table>
 
@@ -142,23 +142,23 @@ Screen-Edge Aura samples edge highlights directly from your track's artwork, whi
 
 <div align="center">
   <p><strong>One experience. Your choice of Linux.</strong></p>
-  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-alpha"><img src="https://img.shields.io/badge/v0.2.4--alpha-Latest_alpha-DB749E?style=flat-square" alt="v0.2.4-alpha latest alpha" /></a></p>
+  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-HOTFIX"><img src="https://img.shields.io/badge/v0.2.4--HOTFIX-Latest_release-DB749E?style=flat-square" alt="v0.2.4-HOTFIX latest release" /></a></p>
 </div>
 
 ### Ready to download
 
 <div align="center">
   <p>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr_0.2.4_amd64.deb"><img src="assets/branding/download-debian.svg" width="48%" alt="Download Debian and Ubuntu .deb (x86_64)" /></a>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr-0.2.4-1.x86_64.rpm"><img src="assets/branding/download-fedora.svg" width="48%" alt="Download Fedora .rpm (x86_64)" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr_0.2.4_amd64.deb"><img src="assets/branding/download-debian.svg" width="48%" alt="Download Debian and Ubuntu .deb (x86_64)" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr-0.2.4-1.x86_64.rpm"><img src="assets/branding/download-fedora.svg" width="48%" alt="Download Fedora .rpm (x86_64)" /></a>
   </p>
   <p>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/Verselyr-0.2.4-x86_64.AppImage"><img src="assets/branding/download-appimage.svg" width="48%" alt="Download AppImage (x86_64)" /></a>
-    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr-0.2.4-x86_64-linux.tar.gz"><img src="assets/branding/download-tarball.svg" width="48%" alt="Download portable tarball (x86_64)" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/Verselyr-0.2.4-x86_64.AppImage"><img src="assets/branding/download-appimage.svg" width="48%" alt="Download AppImage (x86_64)" /></a>
+    <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr-0.2.4-x86_64-linux.tar.gz"><img src="assets/branding/download-tarball.svg" width="48%" alt="Download portable tarball (x86_64)" /></a>
   </p>
   <p><sub><strong>Installation:</strong> <a href="#debian-ubuntu">Debian / Ubuntu</a> · <a href="#fedora-rpm">Fedora / RPM</a> · <a href="#appimage">AppImage</a> · <a href="#portable-tarball">Tarball</a></sub></p>
   <p><a href="#arm64"><img src="assets/branding/download-arm64.svg" width="48%" alt="ARM64 downloads — Debian package and portable tarball" /></a></p>
-  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-alpha">Release notes</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases">All releases</a></p>
+  <p><a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-HOTFIX">Release notes</a> · <a href="https://github.com/KaiX-Jr/verselyr/releases">All releases</a></p>
 </div>
 
 ### More ways to install — packaging previews
@@ -178,14 +178,13 @@ Screen-Edge Aura samples edge highlights directly from your track's artwork, whi
 > The four prebuilt downloads above are for x86_64 (amd64); ARM64 has a Debian package and a portable tarball. Arch recipes are available in this repository; AUR publication has not been confirmed. Flatpak packaging is in development. Verselyr is alpha software and requires GTK 4.14+, OpenGL 3.3+, and compatible runtime libraries.
 
 <details>
-<summary><strong>What's new in v0.2.4-alpha</strong></summary>
+<summary><strong>What's new in v0.2.4-HOTFIX</strong></summary>
 
-- **26 curated lyric styles** (+11 new modes): `Spotlight Beam`, `Duet Split`, `Marquee Tape`, `Split Flap`, `Wave Baseline`, `Echo Trail`, `Audio Equalizer`, `Terminal Stream`, `Piano Roll`, `Orbital Ring`, and `Notification Stack`.
-- **5-band PipeWire audio reactivity & Kinetic Word Bloom**: Multi-band `AudioBands` (`bass`, `mid`, `treble`, `beat`, `level`), OpenGL `Kinetic word bloom` shader toggle, and **Pinned Pool** phrase cycling alongside `Reel Auto-Cycle`.
-- **Guided First-Time Setup screen**: Automatically checks GTK 4.14+, OpenGL 3.3 Core / libepoxy, Pango/Fonts, `parec`, and MPRIS2 D-Bus on first launch with distro-tailored install commands (and re-runnable via **Screen → Run setup check…**).
-- **Revamped website (`docs/`)**: Multi-page dark phosphor experience (`index.html`, `styles.html`, `install.html`) with live lyric preview and interactive SHA-256 install builder.
+- **Instrumental, Intro & Pure-Tune Stage Visualizer**: When a track is starting before vocals begin, crossing an instrumental break, fading through an outro, or playing audio with no vocals, Verselyr renders an audio-reactive spectrum & acoustic ring canvas with randomized vibe phrases (*"Enjoy the beat"*, *"Song is starting…"*, etc.) and upcoming-vocal countdowns instead of leaving the screen blank.
+- **3.5s Idle HUD Auto-Hide Fix**: Filtered synthetic zero-delta pointer motion events and cleanly collapses floating capsules, veil, and corner badge after 3.5 seconds of inactivity.
+- **26 curated lyric styles** (+11 new modes) with 5-band PipeWire audio reactivity, OpenGL `Kinetic word bloom`, **Pinned Pool** phrase cycling, and the one-time **First-Time Setup** dependency check screen.
 
-[Read the release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-alpha).
+[Read the release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-HOTFIX).
 
 </details>
 
@@ -204,8 +203,8 @@ Choose the package matching your distribution. Run the commands in a terminal fr
 <sub>Debian · Ubuntu · compatible Mint and Pop!_OS versions</sub>
 
 ```sh
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr_0.2.4_amd64.deb &&
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/SHA256SUMS.txt &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr_0.2.4_amd64.deb &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/SHA256SUMS.txt &&
 grep -F 'verselyr_0.2.4_amd64.deb' SHA256SUMS.txt | sha256sum -c - &&
 sudo apt install ./verselyr_0.2.4_amd64.deb
 ```
@@ -217,8 +216,8 @@ Launch **Verselyr** from your application menu or run `verselyr`.
 <sub>Fedora and compatible RPM-based systems</sub>
 
 ```sh
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr-0.2.4-1.x86_64.rpm &&
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/SHA256SUMS.txt &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr-0.2.4-1.x86_64.rpm &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/SHA256SUMS.txt &&
 grep -F 'verselyr-0.2.4-1.x86_64.rpm' SHA256SUMS.txt | sha256sum -c - &&
 sudo dnf install ./verselyr-0.2.4-1.x86_64.rpm
 ```
@@ -251,8 +250,8 @@ For now, the recommended prebuilt alternatives are the [AppImage](#appimage) and
 <sub>Portable application · no system package installation</sub>
 
 ```sh
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/Verselyr-0.2.4-x86_64.AppImage &&
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/SHA256SUMS.txt &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/Verselyr-0.2.4-x86_64.AppImage &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/SHA256SUMS.txt &&
 grep -F 'Verselyr-0.2.4-x86_64.AppImage' SHA256SUMS.txt | sha256sum -c - &&
 chmod +x Verselyr-0.2.4-x86_64.AppImage &&
 ./Verselyr-0.2.4-x86_64.AppImage
@@ -265,8 +264,8 @@ If your desktop lacks FUSE support, consult your distribution's AppImage/FUSE do
 <sub>Extract and run or install for your own user account</sub>
 
 ```sh
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr-0.2.4-x86_64-linux.tar.gz &&
-curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/SHA256SUMS.txt &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr-0.2.4-x86_64-linux.tar.gz &&
+curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/SHA256SUMS.txt &&
 grep -F 'verselyr-0.2.4-x86_64-linux.tar.gz' SHA256SUMS.txt | sha256sum -c - &&
 tar -xzf verselyr-0.2.4-x86_64-linux.tar.gz &&
 cd verselyr-0.2.4-x86_64-linux &&
@@ -287,7 +286,7 @@ The local manifest still needs offline Rust dependency sources and build validat
 
 <sub>aarch64 · Debian package and portable tarball</sub>
 
-If `uname -m` reports `aarch64`, download the [ARM64 Debian package](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr_0.2.4_arm64.deb) or [ARM64 portable tarball](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr-0.2.4-aarch64-linux.tar.gz). Use the same verification and installation steps above with the ARM64 filename.
+If `uname -m` reports `aarch64`, download the [ARM64 Debian package](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr_0.2.4_arm64.deb) or [ARM64 portable tarball](https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-HOTFIX/verselyr-0.2.4-aarch64-linux.tar.gz). Use the same verification and installation steps above with the ARM64 filename.
 
 > [!TIP]
 > First launch opens an interactive dependency check screen (`Screen → Run setup check…` anytime). No music playing? Press <kbd>D</kbd> or toggle **Demo** in the Music Picker to preview the built-in track, or import a local `.lrc` file.
@@ -303,7 +302,7 @@ If `uname -m` reports `aarch64`, download the [ARM64 Debian package](https://git
 | Audio effects | `parec` with PipeWire-Pulse or PulseAudio |
 
 > [!NOTE]
-> Verselyr is currently in alpha. See the [v0.2.4-alpha release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-alpha). Word-level accuracy depends on the lyrics available for each track.
+> Verselyr is currently in alpha (`v0.2.4-HOTFIX`). See the [v0.2.4-HOTFIX release notes](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-HOTFIX). Word-level accuracy depends on the lyrics available for each track.
 
 <a id="keyboard-controls"></a>
 
@@ -311,10 +310,10 @@ If `uname -m` reports `aarch64`, download the [ARM64 Debian package](https://git
 
 <div align="center">
   <img src="docs/assets/hero-dark.png" alt="Verselyr stage showing Depth Focus lyrics, anchored top clock, and album-art screen-edge aura" width="100%" />
-  <sub>Depth Focus stage · Anchored lock-screen clock, Screen-Edge Aura, and 2.5s auto-hiding capsules.</sub>
+  <sub>Depth Focus stage · Anchored lock-screen clock, Screen-Edge Aura, and 3.5s auto-hiding capsules.</sub>
 </div>
 
-Open the **Music Picker** in the top-left pill or the top floating capsules (`Size`, `Font`, `Screen`, `Aesthetics`, `Styles`, `Transcript`) to switch players, inspect diagnostics, adjust timing presets (`-1s`, `-0.1s`, `0s`, `+0.1s`, `+1s`), typography, and shaders. Controls fade out after 2.5 seconds of inactivity.
+Open the **Music Picker** in the top-left pill or the top floating capsules (`Size`, `Font`, `Screen`, `Aesthetics`, `Styles`, `Transcript`) to switch players, inspect diagnostics, adjust timing presets (`-1s`, `-0.1s`, `0s`, `+0.1s`, `+1s`), typography, and shaders. Controls fade and hide after 3.5 seconds of inactivity.
 
 | Shortcut | Action |
 | :-- | :-- |

@@ -6,6 +6,15 @@ Notable changes to Verselyr, organized by release. For downloads and release-spe
 
 ---
 
+## [v0.2.4-HOTFIX](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-HOTFIX) · 2026-12-07
+
+**Hotfix · Instrumental & intro visualizer · 3.5s idle HUD hide fix · Installer ClickFix fix**
+
+### Fixes & Improvements
+- **Instrumental, Intro & Pure-Tune Visualizer (`instrumental.rs`)**: Instead of showing a blank screen during vocal-free track intros, mid-song instrumental breaks, outros, or audio-only songs without timed vocals, Verselyr now renders concentric beat rings, a 28-bar multi-band spectrum waveform, randomized vibe headlines (*"Enjoy the beat"*, *"Song is starting…"*, *"Only the music talking right now"*, etc.), and subtle vocal-entry countdowns.
+- **Idle HUD Auto-Hide Fix (`main.rs`)**: Filtered zero-delta synthetic GTK 4 pointer motion events (`> 3px` threshold on `Capture` controller), aligned timeout to `3.5s`, and cleanly collapsed the top pill bar, top veil, corner badge, and corner gear (`set_visible(false)` after CSS opacity fade completes) so the HUD always stays hidden when idle.
+- **Website Installer ClickFix & Hidden-State Fix (`docs/`)**: Separated AppImage SHA-256 verification and launch steps to clear uBlock Origin's ClickFix filter heuristic and ensured `[hidden]` overrides `.btn { display: inline-flex; }`.
+
 ## [v0.2.4-alpha](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-alpha) · 2026-12-07
 
 **Alpha · 26 curated lyric styles · 5-band audio reactivity · Kinetic Word Bloom · Guided First-Time Setup**

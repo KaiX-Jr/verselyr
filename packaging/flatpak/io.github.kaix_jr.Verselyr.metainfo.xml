@@ -41,9 +41,9 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="0.2.4-alpha" date="2026-12-07">
+    <release version="0.2.4-HOTFIX" date="2026-12-07">
       <description>
-        <p>Expanded to 26 curated lyric styles across 5-band PipeWire AudioBands reactivity, new kinetic and DAW/terminal/orbital motion scenes, OpenGL Kinetic Word Bloom, Pinned Pool cycling, and a guided one-time First-Time Setup screen.</p>
+        <p>Adds audio-reactive instrumental, intro, break, outro, and pure-tune visuals with randomized vibe phrases, fixes 3.5s idle HUD auto-hiding across GTK 4 renderers, and expands Verselyr to 26 curated styles with 5-band AudioBands reactivity, Kinetic Word Bloom, Pinned Pool cycling, and guided First-Time Setup.</p>
       </description>
     </release>
     <release version="0.2.3-alpha" date="2026-12-06">

@@ -1,6 +1,7 @@
 mod ambience;
 mod backgrounds;
 mod chrome;
+mod instrumental;
 mod lyrics_stage;
 mod picker;
 mod preferences;
@@ -39,6 +40,9 @@ use crate::transcript::create_transcript_view;
 use crate::typography::{artwork_to_cairo_surface, rounded_rect};
 
 const APP_ID: &str = "xyz.verselyr.App";
+const APP_VERSION_TITLE: &str = "Verselyr v0.2.4-HOTFIX";
+const HUD_IDLE_DELAY: Duration = Duration::from_millis(3500);
+const HUD_FADE_MS: u64 = 280;
 
 fn main() {
     tracing_subscriber::fmt()
@@ -91,7 +95,7 @@ fn build_ui(app: &Application) {
 
     let main_win = ApplicationWindow::builder()
         .application(app)
-        .title(concat!("Verselyr v", env!("CARGO_PKG_VERSION")))
+        .title(APP_VERSION_TITLE)
         .default_width(init_win_size.0)
         .default_height(init_win_size.1)
         .build();
@@ -163,6 +167,17 @@ fn build_ui(app: &Application) {
             } else {
                 g.live_track.clone()
             };
+            let is_playing = if use_demo {
+                g.preview_clock.is_playing() || preview.is_some()
+            } else {
+                g.live_clock.is_playing()
+            };
+            let (track_title, track_artist) = if use_demo {
+                let pt = g.preview_track();
+                (pt.title.clone(), pt.artist.clone())
+            } else {
+                (g.active_title.clone(), g.active_artist.clone())
+            };
             let resolved_style = g.resolved_render_style(pos, track_cloned.as_deref());
             let cfg = RenderConfig {
                 style: resolved_style,
@@ -175,6 +190,10 @@ fn build_ui(app: &Application) {
                 treble_level: f64::from(g.audio.treble),
                 beat_level: f64::from(g.audio.beat),
                 reduced_motion: g.reduced_motion,
+                playing: is_playing,
+                fetching: !use_demo && g.fetching_lyrics,
+                track_title,
+                track_artist,
             };
             drop(g);
             draw_lyrics(cr, f64::from(w), f64::from(h), track_cloned.as_deref(), pos, &cfg);
@@ -775,14 +794,23 @@ fn build_ui(app: &Application) {
     root_vbox.append(&drawer_revealer);
     main_win.set_child(Some(&root_vbox));
 
-    // Pointer motion for Metaballs / SilkDrift + auto-show topbar on hover
+    // Pointer motion for Metaballs / SilkDrift + auto-show HUD only on genuine movement
     {
+        let last_ptr_xy: Rc<Cell<Option<(f64, f64)>>> = Rc::new(Cell::new(None));
         let motion = EventControllerMotion::new();
+        motion.set_propagation_phase(gtk4::PropagationPhase::Capture);
         let st = Arc::clone(&state);
         let act = Rc::clone(&last_activity);
         let sa = bg_area.clone();
+        let lxy = Rc::clone(&last_ptr_xy);
         motion.connect_motion(move |_, x, y| {
-            act.set(Instant::now());
+            let moved_enough = lxy
+                .get()
+                .is_none_or(|(px, py)| (x - px).hypot(y - py) > 3.0);
+            if moved_enough {
+                lxy.set(Some((x, y)));
+                act.set(Instant::now());
+            }
             let w = f64::from(sa.width().max(1));
             let h = f64::from(sa.height().max(1));
             let mut g = st.lock().unwrap();
@@ -793,7 +821,15 @@ fn build_ui(app: &Application) {
         motion.connect_leave(move |_| {
             st_l.lock().unwrap().pointer_inside = false;
         });
-        stage_overlay.add_controller(motion);
+        main_win.add_controller(motion);
+
+        let click_wake = GestureClick::new();
+        click_wake.set_propagation_phase(gtk4::PropagationPhase::Capture);
+        let act_c = Rc::clone(&last_activity);
+        click_wake.connect_pressed(move |_, _, _, _| {
+            act_c.set(Instant::now());
+        });
+        main_win.add_controller(click_wake);
     }
 
     // Double-click exits fullscreen
@@ -822,11 +858,13 @@ fn build_ui(app: &Application) {
         let active_k = Rc::clone(&active_menu);
         let t_btn = transcript_btn.clone();
         let setup_k = setup.root.clone();
+        let act_k = Rc::clone(&last_activity);
 
         key_ctl.connect_key_pressed(move |_, key, _, _| {
             if setup_k.is_visible() {
                 return glib::Propagation::Proceed;
             }
+            act_k.set(Instant::now());
             match key {
                 gdk::Key::space => {
                     let _ = tx.send(PickerCommand::PlayPause);
@@ -913,6 +951,8 @@ fn build_ui(app: &Application) {
         let active_m = Rc::clone(&active_menu);
         let d_open = Rc::clone(&drawer_open);
         let hud_idle = Cell::new(false);
+        let idle_since: Cell<Option<Instant>> = Cell::new(None);
+        let hud_collapsed = Cell::new(false);
         let setup_root_t = setup.root.clone();
         let was_setup_open = Cell::new(!init_setup_done);
         let apply_min_t = Rc::clone(&apply_minimal_ui);
@@ -957,10 +997,8 @@ fn build_ui(app: &Application) {
                 let has_track = use_demo || previewing || g.live_track.is_some();
                 g.audio_active = visible && playing && !use_demo && !g.reduced_motion && g.audio_reactive;
 
-                let empty_msg = if has_track {
+                let empty_msg = if has_track || (g.active_bus_name.is_some() && (playing || g.fetching_lyrics)) {
                     None
-                } else if g.fetching_lyrics {
-                    Some(("Finding lyrics", "Checking NetEase and LRCLIB…".to_string()))
                 } else if g.active_bus_name.is_some() {
                     Some(("No lyrics found", g.checklist.lyrics_status.clone()))
                 } else {
@@ -1017,6 +1055,7 @@ fn build_ui(app: &Application) {
                     g.auto_sync_colors,
                 );
                 let lyric_sig = (
+                    g.track_revision,
                     g.lyrics_revision,
                     art_v,
                     if g.reduced_motion && !show_transcript { 0 } else { pos },
@@ -1026,7 +1065,7 @@ fn build_ui(app: &Application) {
                     g.text_scale,
                     pal,
                     show_transcript,
-                    previewing,
+                    (previewing, playing, !use_demo && g.fetching_lyrics),
                 );
                 let has_bg_anim = (playing || previewing) && g.background.is_animated() && !g.reduced_motion;
                 let has_lyric_anim = (playing || previewing) && (!g.reduced_motion || show_transcript);
@@ -1079,23 +1118,29 @@ fn build_ui(app: &Application) {
                 }
             }
 
-            // Auto-hide ALL HUD chrome (topbar, veil, corner badge, corner gear) after 2.5s of idle
+            // Auto-hide ALL HUD chrome (topbar, veil, corner badge, corner gear) after 3.5s of idle
             let popover_open = active_m.get().is_some();
-            if popover_open || d_open.get() {
+            if popover_open || d_open.get() || setup_open {
                 last_act.set(now);
             }
             let idle_hide = visible
+                && !setup_open
                 && !popover_open
                 && !d_open.get()
-                && now.duration_since(last_act.get()) >= Duration::from_millis(2500);
+                && now.duration_since(last_act.get()) >= HUD_IDLE_DELAY;
             if idle_hide != hud_idle.get() {
                 hud_idle.set(idle_hide);
                 if idle_hide {
+                    idle_since.set(Some(now));
                     topbar_shell.add_css_class("is-idle");
                     top_veil.add_css_class("is-idle");
                     corner_badge.add_css_class("is-idle");
                     corner_gear.add_css_class("is-idle");
                 } else {
+                    idle_since.set(None);
+                    hud_collapsed.set(false);
+                    corner_badge.set_visible(true);
+                    apply_min_t(minimal_hud);
                     topbar_shell.remove_css_class("is-idle");
                     top_veil.remove_css_class("is-idle");
                     corner_badge.remove_css_class("is-idle");
@@ -1109,6 +1154,18 @@ fn build_ui(app: &Application) {
                 } else {
                     window.set_cursor_from_name(None);
                 }
+            }
+            if idle_hide
+                && !hud_collapsed.get()
+                && idle_since
+                    .get()
+                    .is_some_and(|t| reduced_motion || now.duration_since(t) >= Duration::from_millis(HUD_FADE_MS))
+            {
+                hud_collapsed.set(true);
+                topbar_shell.set_visible(false);
+                top_veil.set_visible(false);
+                corner_badge.set_visible(false);
+                corner_gear.set_visible(false);
             }
 
             // Corner badge sync
@@ -1136,6 +1193,8 @@ fn build_ui(app: &Application) {
             // Keep ambient HUD & stage overlays hidden cleanly while first-run setup is open
             if was_setup_open.replace(setup_open) != setup_open && !setup_open {
                 last_act.set(now);
+                idle_since.set(None);
+                hud_collapsed.set(false);
                 corner_badge.set_visible(true);
                 apply_min_t(minimal_hud);
             }
