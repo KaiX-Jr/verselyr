@@ -4,7 +4,9 @@ mod chrome;
 mod lyrics_stage;
 mod picker;
 mod preferences;
+mod setup;
 mod styles;
+mod styles_extended;
 mod theme;
 mod transcript;
 mod typography;
@@ -30,6 +32,7 @@ use crate::chrome::{
 };
 use crate::lyrics_stage::{draw_lyrics, RenderConfig};
 use crate::picker::{spawn_picker_engine, AppState, PickerCommand};
+use crate::setup::create_setup_overlay;
 use crate::styles::{BackgroundPreset, LyricStyle};
 use crate::theme::APP_CSS;
 use crate::transcript::create_transcript_view;
@@ -51,6 +54,9 @@ fn main() {
 }
 
 fn build_ui(app: &Application) {
+    if let Some(settings) = gtk4::Settings::default() {
+        settings.set_gtk_application_prefer_dark_theme(true);
+    }
     let provider = CssProvider::new();
     provider.load_from_string(APP_CSS);
     if let Some(display) = gdk::Display::default() {
@@ -64,7 +70,7 @@ fn build_ui(app: &Application) {
     let state = Arc::new(Mutex::new(AppState::new()));
     let cmd_tx = spawn_picker_engine(Arc::clone(&state));
 
-    let (init_win_size, init_style, init_demo, init_minimal, init_cycle) = {
+    let (init_win_size, init_style, init_demo, init_minimal, init_cycle, init_setup_done) = {
         let mut g = state.lock().unwrap();
         if !g.reduced_motion
             && gtk4::Settings::default()
@@ -79,6 +85,7 @@ fn build_ui(app: &Application) {
             g.demo_mode,
             g.minimal_hud,
             g.intra_song_switch,
+            g.setup_completed,
         )
     };
 
@@ -164,6 +171,9 @@ fn build_ui(app: &Application) {
                 palette: g.effective_palette(use_demo),
                 audio_level: f64::from(g.audio.level),
                 bass_level: f64::from(g.audio.bass),
+                mid_level: f64::from(g.audio.mid),
+                treble_level: f64::from(g.audio.treble),
+                beat_level: f64::from(g.audio.beat),
                 reduced_motion: g.reduced_motion,
             };
             drop(g);
@@ -403,7 +413,7 @@ fn build_ui(app: &Application) {
     corner_gear.set_visible(init_minimal);
 
     // Customization Overlay Popovers (Size, Font, Screen, Aesthetics, Picker)
-    let (size_panel, font_panel, screen_panel, aes_panel, sync_toggles) =
+    let (size_panel, font_panel, screen_panel, aes_panel, sync_toggles, setup_check_btn) =
         build_customization_panels(Arc::clone(&state), &main_win);
 
     let menu_backdrop = GtkBox::new(Orientation::Vertical, 0);
@@ -702,6 +712,50 @@ fn build_ui(app: &Application) {
     toast_lbl.set_visible(false);
     toast_lbl.set_can_target(false);
 
+    // First-time dependency check & onboarding overlay
+    let last_activity = Rc::new(Cell::new(Instant::now()));
+    let setup = create_setup_overlay(Arc::clone(&state), &bg_area, {
+        let st = Arc::clone(&state);
+        let sync_t = Rc::clone(&sync_toggles);
+        let sync_d = Rc::clone(&drawer_ui.sync_state);
+        let act = Rc::clone(&last_activity);
+        move || {
+            let (s, tr, cy) = {
+                let g = st.lock().unwrap();
+                (g.style, g.transcript_open, g.intra_song_switch)
+            };
+            sync_t();
+            sync_d(s, tr, cy);
+            act.set(Instant::now());
+        }
+    });
+    setup.root.set_visible(!init_setup_done);
+    {
+        let refresh_r = Rc::clone(&setup.refresh);
+        let root_r = setup.root.clone();
+        bg_area.connect_realize(move |_| {
+            let rf = Rc::clone(&refresh_r);
+            let rt = root_r.clone();
+            glib::idle_add_local_once(move || {
+                if rt.is_visible() {
+                    rf();
+                }
+            });
+        });
+    }
+    {
+        let close = Rc::clone(&close_menus);
+        let sd = Rc::clone(&set_drawer_visible);
+        let refresh_s = Rc::clone(&setup.refresh);
+        let root_s = setup.root.clone();
+        setup_check_btn.connect_clicked(move |_| {
+            close();
+            sd(false);
+            refresh_s();
+            root_s.set_visible(true);
+        });
+    }
+
     // Assemble root overlays
     stage_overlay.add_overlay(&corner_badge);
     stage_overlay.add_overlay(&topbar_shell);
@@ -714,6 +768,7 @@ fn build_ui(app: &Application) {
     for (_, card) in &wrapped_cards {
         stage_overlay.add_overlay(card);
     }
+    stage_overlay.add_overlay(&setup.root);
 
     let root_vbox = GtkBox::new(Orientation::Vertical, 0);
     root_vbox.append(&stage_overlay);
@@ -721,7 +776,6 @@ fn build_ui(app: &Application) {
     main_win.set_child(Some(&root_vbox));
 
     // Pointer motion for Metaballs / SilkDrift + auto-show topbar on hover
-    let last_activity = Rc::new(Cell::new(Instant::now()));
     {
         let motion = EventControllerMotion::new();
         let st = Arc::clone(&state);
@@ -767,8 +821,12 @@ fn build_ui(app: &Application) {
         let d_open = Rc::clone(&drawer_open);
         let active_k = Rc::clone(&active_menu);
         let t_btn = transcript_btn.clone();
+        let setup_k = setup.root.clone();
 
         key_ctl.connect_key_pressed(move |_, key, _, _| {
+            if setup_k.is_visible() {
+                return glib::Propagation::Proceed;
+            }
             match key {
                 gdk::Key::space => {
                     let _ = tx.send(PickerCommand::PlayPause);
@@ -855,10 +913,14 @@ fn build_ui(app: &Application) {
         let active_m = Rc::clone(&active_menu);
         let d_open = Rc::clone(&drawer_open);
         let hud_idle = Cell::new(false);
+        let setup_root_t = setup.root.clone();
+        let was_setup_open = Cell::new(!init_setup_done);
+        let apply_min_t = Rc::clone(&apply_minimal_ui);
 
         main_win.add_tick_callback(move |window, _| {
             let now = Instant::now();
             let visible = window.is_visible();
+            let setup_open = setup_root_t.is_visible();
 
             let (
                 use_demo,
@@ -945,7 +1007,15 @@ fn build_ui(app: &Application) {
                 if toast.is_none() {
                     g.toast_message = None;
                 }
-                let bg_sig = (g.background, art_v, pal, g.edge_aura, g.radial_streaks, g.auto_sync_colors);
+                let bg_sig = (
+                    g.background,
+                    art_v,
+                    pal,
+                    g.edge_aura,
+                    g.radial_streaks,
+                    g.word_bloom,
+                    g.auto_sync_colors,
+                );
                 let lyric_sig = (
                     g.lyrics_revision,
                     art_v,
@@ -1063,79 +1133,102 @@ fn build_ui(app: &Application) {
                 toast_lbl.set_visible(false);
             }
 
-            // Empty stage
-            if let Some((hdr, dsc)) = &show_empty {
-                if empty_title.label() != *hdr {
-                    empty_title.set_label(hdr);
-                }
-                if empty_desc.label() != dsc.as_str() {
-                    empty_desc.set_label(dsc);
-                }
-                empty_card.set_visible(true);
-            } else if empty_card.is_visible() {
-                empty_card.set_visible(false);
+            // Keep ambient HUD & stage overlays hidden cleanly while first-run setup is open
+            if was_setup_open.replace(setup_open) != setup_open && !setup_open {
+                last_act.set(now);
+                corner_badge.set_visible(true);
+                apply_min_t(minimal_hud);
             }
+            if setup_open {
+                topbar_shell.set_visible(false);
+                top_veil.set_visible(false);
+                corner_badge.set_visible(false);
+                corner_gear.set_visible(false);
+                empty_card.set_visible(false);
+                anchored_clock_box.set_visible(false);
+                standby.root.set_visible(false);
+                if stage_stack.is_visible() {
+                    stage_stack.set_visible(false);
+                }
+            } else {
+                // Empty stage
+                if let Some((hdr, dsc)) = &show_empty {
+                    if empty_title.label() != *hdr {
+                        empty_title.set_label(hdr);
+                    }
+                    if empty_desc.label() != dsc.as_str() {
+                        empty_desc.set_label(dsc);
+                    }
+                    empty_card.set_visible(true);
+                } else if empty_card.is_visible() {
+                    empty_card.set_visible(false);
+                }
 
-            // Clock formatting (throttled to 500ms)
-            let show_clock_now = show_anchored_clock && (minimal_hud || idle_hide);
-            if show_standby || show_clock_now {
-                let due = last_clock_check
-                    .get()
-                    .is_none_or(|p| now.duration_since(p) >= Duration::from_millis(500));
-                if due {
-                    last_clock_check.set(Some(now));
-                    if let Ok(dt) = glib::DateTime::now_local() {
-                        if let Ok(d_str) = dt.format("%a %-d %b") {
-                            if standby.date_lbl.label() != d_str.as_str() {
-                                standby.date_lbl.set_label(&d_str);
+                // Clock formatting (throttled to 500ms)
+                let show_clock_now = show_anchored_clock && (minimal_hud || idle_hide);
+                if show_standby || show_clock_now {
+                    let due = last_clock_check
+                        .get()
+                        .is_none_or(|p| now.duration_since(p) >= Duration::from_millis(500));
+                    if due {
+                        last_clock_check.set(Some(now));
+                        if let Ok(dt) = glib::DateTime::now_local() {
+                            if let Ok(d_str) = dt.format("%a %-d %b") {
+                                if standby.date_lbl.label() != d_str.as_str() {
+                                    standby.date_lbl.set_label(&d_str);
+                                }
+                                if anchored_date_lbl.label() != d_str.as_str() {
+                                    anchored_date_lbl.set_label(&d_str);
+                                }
                             }
-                            if anchored_date_lbl.label() != d_str.as_str() {
-                                anchored_date_lbl.set_label(&d_str);
-                            }
-                        }
-                        if let Ok(t_str) = dt.format("%H:%M") {
-                            if standby.clock_lbl.label() != t_str.as_str() {
-                                standby.clock_lbl.set_label(&t_str);
-                            }
-                            if anchored_time_lbl.label() != t_str.as_str() {
-                                anchored_time_lbl.set_label(&t_str);
+                            if let Ok(t_str) = dt.format("%H:%M") {
+                                if standby.clock_lbl.label() != t_str.as_str() {
+                                    standby.clock_lbl.set_label(&t_str);
+                                }
+                                if anchored_time_lbl.label() != t_str.as_str() {
+                                    anchored_time_lbl.set_label(&t_str);
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            anchored_clock_box.set_visible(show_clock_now && visible);
-            standby.root.set_visible(show_standby && visible);
+                anchored_clock_box.set_visible(show_clock_now && visible);
+                standby.root.set_visible(show_standby && visible);
+                let anim_due_standby = last_anim_draw
+                    .get()
+                    .is_none_or(|p| now.duration_since(p) >= Duration::from_millis(16));
+
+                if show_standby && visible {
+                    if standby.title_lbl.label() != badge_title {
+                        standby.title_lbl.set_label(&badge_title);
+                    }
+                    if standby.artist_lbl.label() != badge_artist {
+                        standby.artist_lbl.set_label(&badge_artist);
+                        standby.artist_lbl.set_visible(!badge_artist.is_empty());
+                    }
+                    standby.play_btn.set_icon_name(if playing {
+                        "media-playback-pause-symbolic"
+                    } else {
+                        "media-playback-start-symbolic"
+                    });
+                    if last_standby_art_ver.replace(Some(art_ver)) != Some(art_ver) {
+                        standby.art_area.queue_draw();
+                        standby.scrubber.queue_draw();
+                    } else if playing && anim_due_standby {
+                        standby.scrubber.queue_draw();
+                    }
+                }
+
+                let show_stage_lyrics = show_empty.is_none() && !show_standby;
+                if stage_stack.is_visible() != show_stage_lyrics {
+                    stage_stack.set_visible(show_stage_lyrics);
+                }
+            }
             let anim_due = last_anim_draw
                 .get()
                 .is_none_or(|p| now.duration_since(p) >= Duration::from_millis(16));
-
-            if show_standby && visible {
-                if standby.title_lbl.label() != badge_title {
-                    standby.title_lbl.set_label(&badge_title);
-                }
-                if standby.artist_lbl.label() != badge_artist {
-                    standby.artist_lbl.set_label(&badge_artist);
-                    standby.artist_lbl.set_visible(!badge_artist.is_empty());
-                }
-                standby.play_btn.set_icon_name(if playing {
-                    "media-playback-pause-symbolic"
-                } else {
-                    "media-playback-start-symbolic"
-                });
-                if last_standby_art_ver.replace(Some(art_ver)) != Some(art_ver) {
-                    standby.art_area.queue_draw();
-                    standby.scrubber.queue_draw();
-                } else if playing && anim_due {
-                    standby.scrubber.queue_draw();
-                }
-            }
-
-            let show_stage_lyrics = show_empty.is_none() && !show_standby;
-            if stage_stack.is_visible() != show_stage_lyrics {
-                stage_stack.set_visible(show_stage_lyrics);
-            }
+            let show_stage_lyrics = !setup_open && show_empty.is_none() && !show_standby;
             let target_child = if show_transcript { "transcript" } else { "lyrics" };
             if stage_stack.visible_child_name().as_deref() != Some(target_child) {
                 stage_stack.set_visible_child_name(target_child);

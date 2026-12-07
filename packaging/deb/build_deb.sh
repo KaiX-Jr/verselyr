@@ -56,7 +56,7 @@ Recommends: pulseaudio-utils | pipewire-pulse
 Description: Real-time word-by-word kinetic lyrics visualizer for Linux
  Verselyr follows songs playing in Spotify, YouTube Music, MPD, VLC, or any
  MPRIS2-compatible media player and renders synchronized word-by-word lyrics
- across 15 curated kinetic lyric styles with OpenGL 3.3 shader backgrounds.
+ across 26 curated kinetic lyric styles with OpenGL 3.3 shader backgrounds.
 EOF
 
 DEB_OUT="$DIST/verselyr_${VERSION}_${ARCH}.deb"

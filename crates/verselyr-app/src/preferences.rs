@@ -33,12 +33,14 @@ pub struct UserPreferences {
     pub anchored_clock: bool,
     pub edge_aura: bool,
     pub radial_streaks: bool,
+    pub word_bloom: bool,
     pub minimal_hud: bool,
     pub audio_reactive: bool,
     pub keep_awake: bool,
     pub reduced_motion: bool,
     pub prefer_uncensored: bool,
     pub demo_mode: bool,
+    pub setup_completed: bool,
     pub preferred_player: Option<String>,
     pub window_width: i32,
     pub window_height: i32,
@@ -67,12 +69,14 @@ impl Default for UserPreferences {
             anchored_clock: true,
             edge_aura: true,
             radial_streaks: true,
+            word_bloom: true,
             minimal_hud: false,
             audio_reactive: true,
             keep_awake: true,
             reduced_motion: false,
             prefer_uncensored: true,
             demo_mode: false,
+            setup_completed: false,
             preferred_player: None,
             window_width: 1120,
             window_height: 760,
@@ -88,13 +92,27 @@ impl UserPreferences {
     }
 
     pub fn load() -> Self {
+        let force_setup = std::env::var_os("VERSELYR_FORCE_SETUP")
+            .is_some_and(|v| v == "1" || v == "true");
         let Some(path) = Self::config_path() else {
             return Self::default();
         };
         let Ok(raw) = std::fs::read_to_string(path) else {
             return Self::default();
         };
+        let raw_val = serde_json::from_str::<serde_json::Value>(&raw).ok();
+        let has_setup_flag = raw_val
+            .as_ref()
+            .and_then(|v| v.get("setup_completed"))
+            .is_some();
         let mut prefs: Self = serde_json::from_str(&raw).unwrap_or_default();
+        if !has_setup_flag && prefs.demo_mode {
+            // Respect pre-seeded headless/demo configs (e.g. AppImage smoke tests)
+            prefs.setup_completed = true;
+        }
+        if force_setup {
+            prefs.setup_completed = false;
+        }
         prefs.text_scale = prefs.text_scale.clamp(0.7, 1.8);
         prefs.window_width = prefs.window_width.clamp(680, 3840);
         prefs.window_height = prefs.window_height.clamp(440, 2160);
@@ -125,12 +143,14 @@ impl UserPreferences {
             anchored_clock: state.anchored_clock,
             edge_aura: state.edge_aura,
             radial_streaks: state.radial_streaks,
+            word_bloom: state.word_bloom,
             minimal_hud: state.minimal_hud,
             audio_reactive: state.audio_reactive,
             keep_awake: state.keep_awake,
             reduced_motion: state.reduced_motion,
             prefer_uncensored: state.prefer_uncensored,
             demo_mode: state.demo_mode,
+            setup_completed: state.setup_completed,
             preferred_player: state.preferred_player.clone(),
             window_width: window_size.0.clamp(680, 3840),
             window_height: window_size.1.clamp(440, 2160),

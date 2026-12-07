@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Styles &amp; Shaders — Verselyr</title>
+  <meta name="description" content="Explore all 26 kinetic lyric styles, 7 OpenGL 3.3 Core shaders, and 7 typefaces built into Verselyr v0.2.4-alpha." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="canonical" href="https://kaix-jr.github.io/verselyr/styles.html" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Major+Mono+Display&display=swap" />
+
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/nav.css" />
+  <link rel="stylesheet" href="styles/sections.css" />
+  <link rel="stylesheet" href="styles/subpages.css" />
+
+  <script src="data/verselyr-copy.js" defer></script>
+  <script src="scripts/main.js" defer></script>
+  <script src="scripts/explore.js" defer></script>
+</head>
+<body data-page="styles">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <a class="brand" href="index.html" aria-label="Verselyr home">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.55" />
+        <line class="brand__sweep" x1="12" y1="12" x2="12" y2="2.5" stroke="currentColor" stroke-width="1.6" />
+        <circle cx="12" cy="12" r="1.8" fill="#FFB000" />
+      </svg>
+      <span class="brand__host">verselyr@v0.2.4</span>
+      <span class="brand__tilde">:~$</span>
+    </a>
+    <nav class="nav__links mono" aria-label="Primary">
+      <a href="index.html#stages">./stages</a>
+      <a href="index.html#engine">./engine</a>
+      <a href="index.html#packages">./packages</a>
+      <a href="styles.html" aria-current="page">./26-styles</a>
+      <a href="index.html#faq">man</a>
+    </nav>
+    <span class="nav__status mono" aria-hidden="true"><i class="nav__led"></i> 26 STYLES · <b data-clock>00:00:00</b></span>
+    <a class="nav__apply mono" href="install.html">[ install ]</a>
+    <button type="button" class="burger mono" aria-expanded="false" aria-controls="menu">menu</button>
+  </header>
+
+  <div id="menu" class="menu" hidden>
+    <div>
+      <p class="menu__cmd">$ ls ./verselyr</p>
+      <ul class="menu__list">
+        <li><a href="index.html">./home</a></li>
+        <li><a href="styles.html">./26-styles</a></li>
+        <li><a href="install.html">./install</a></li>
+      </ul>
+    </div>
+    <div class="menu__foot"><span>Verselyr v0.2.4-alpha</span></div>
+  </div>
+
+  <main id="main">
+    <section class="subhero">
+      <div class="subhero__media" aria-hidden="true">
+        <img src="showcase/wave-baseline.png" width="1600" height="900" loading="eager" alt="" />
+      </div>
+      <div class="wrap subhero__inner">
+        <p class="label"><span class="label__slash">//</span> styles / inspector</p>
+        <h1 class="subhero__title">Twenty-six visuals,<br /><em>word</em> by word.</h1>
+        <p class="mono" style="color: var(--dim); max-width: 58ch;">Filter by stage family, inspect any style live, and compose a ready-to-paste settings snippet for shaders, fonts, and Pinned Pool cycling.</p>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="matrix-h">
+      <div class="wrap">
+        <p class="label"><span class="label__slash">//</span> 01 / all 26 presets</p>
+        <h2 class="h2" id="matrix-h">Select a stage <em>cell</em>.</h2>
+
+        <div class="tablist" role="tablist" aria-label="Filter styles by family">
+          <button type="button" role="tab" data-style-tab="all" aria-selected="true">all (26)</button>
+          <button type="button" role="tab" data-style-tab="needle" aria-selected="false">./needle (8)</button>
+          <button type="button" role="tab" data-style-tab="audio" aria-selected="false">./audio (3)</button>
+          <button type="button" role="tab" data-style-tab="kinetic" aria-selected="false">./kinetic (4)</button>
+          <button type="button" role="tab" data-style-tab="scenes" aria-selected="false">./scenes (8)</button>
+          <button type="button" role="tab" data-style-tab="native" aria-selected="false">./native (3)</button>
+        </div>
+
+        <div class="style-grid" id="all-styles-grid"></div>
+
+        <div class="detail-card" aria-live="polite">
+          <div class="detail-card__fig">
+            <div class="ph">
+              <div class="ph__in">
+                <img class="ph__img" id="detail-img" src="showcase/depth-focus.png" width="1600" height="900" alt="Depth Focus lyric style screenshot" />
+              </div>
+            </div>
+          </div>
+          <div class="detail-card__info">
+            <span class="chip" id="detail-family">Needle kinetic · DepthFocus</span>
+            <h3 id="detail-name">Depth Focus</h3>
+            <p class="mono" id="detail-desc" style="color: var(--dim);">Z-depth kinetic blur with razor-sharp foreground focus and radial streaks.</p>
+            <a class="btn btn--phos btn--sm" href="install.html">Run on desktop →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="config-h">
+      <div class="wrap">
+        <p class="label"><span class="label__slash">//</span> 02 / settings generator</p>
+        <h2 class="h2" id="config-h">Shader &amp; font <em>config</em>.</h2>
+
+        <div class="config-grid">
+          <div>
+            <p class="roles__title">01 · OpenGL 3.3 shader background</p>
+            <div class="radio-group" role="group" aria-label="Choose OpenGL shader background">
+              <button type="button" data-shader-opt="AlbumAura" aria-pressed="true">Album Aura</button>
+              <button type="button" data-shader-opt="NeonStage" aria-pressed="false">Neon Stage</button>
+              <button type="button" data-shader-opt="SilkDrift" aria-pressed="false">Silk Drift</button>
+              <button type="button" data-shader-opt="Starfield" aria-pressed="false">Starfield</button>
+              <button type="button" data-shader-opt="Metaballs" aria-pressed="false">Liquid Metaballs</button>
+              <button type="button" data-shader-opt="EdgeHorizon" aria-pressed="false">Edge Horizon</button>
+              <button type="button" data-shader-opt="PureVoid" aria-pressed="false">Pure Black</button>
+            </div>
+
+            <p class="roles__title">02 · Typeface</p>
+            <div class="radio-group" role="group" aria-label="Choose typeface">
+              <button type="button" data-font-opt="SfPro" aria-pressed="true">SF Pro</button>
+              <button type="button" data-font-opt="SfRounded" aria-pressed="false">SF Rounded</button>
+              <button type="button" data-font-opt="NewYork" aria-pressed="false">New York</button>
+              <button type="button" data-font-opt="HelveticaNeue" aria-pressed="false">Helvetica Neue</button>
+              <button type="button" data-font-opt="AvenirNext" aria-pressed="false">Avenir Next</button>
+              <button type="button" data-font-opt="Futura" aria-pressed="false">Futura</button>
+              <button type="button" data-font-opt="Didot" aria-pressed="false">Didot</button>
+            </div>
+
+            <p class="roles__title">03 · Intra-song phrase cycle</p>
+            <div class="radio-group" role="group" aria-label="Toggle intra-song cycle">
+              <button type="button" data-cycle-opt="true" aria-pressed="true">auto-cycle: ON</button>
+              <button type="button" data-cycle-opt="false" aria-pressed="false">auto-cycle: OFF</button>
+            </div>
+          </div>
+
+          <div class="quote-box">
+            <span class="chip">$ quote --config settings.json</span>
+            <pre class="quote-box__pre"><code id="cfg-quote"></code></pre>
+            <button type="button" class="btn btn--phos" id="copy-cfg">copy settings snippet</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p class="foot__wordmark" aria-hidden="true">VERSELYR</p>
+      <div class="foot__bar">
+        <span><a href="index.html">← Back to overview</a> · Verselyr v0.2.4-alpha</span>
+        <span>exit 0</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

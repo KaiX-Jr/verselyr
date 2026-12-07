@@ -1,0 +1,345 @@
+/* Pinned scroll-scrubbed stage architecture chapter (#build). */
+.chapter {
+  position: relative;
+  height: var(--len, 420vh);
+  border-top: var(--line);
+  background: var(--black);
+}
+
+.chapter__sticky {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.chapter__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -3;
+}
+
+.chapter__scan {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, var(--black-18) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 52% 50%, transparent 32%, var(--black-86) 95%);
+}
+
+/* HUD top bar inside pinned stage */
+.chapter__hud {
+  position: absolute;
+  left: var(--gut);
+  right: var(--gut);
+  top: calc(var(--navh) + 18px);
+  z-index: 3;
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  font-size: var(--text-xs);
+  color: var(--dim);
+  background: var(--black-72);
+  border: var(--line);
+  padding: 9px 14px;
+}
+
+.chapter__cmd {
+  color: var(--phos);
+  font-weight: 700;
+}
+
+.chapter__prog {
+  height: 4px;
+  background: var(--deep);
+  border: var(--line);
+  overflow: hidden;
+}
+
+.chapter__prog > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--phos);
+  box-shadow: var(--glow);
+  transform-origin: left center;
+  transform: scaleX(var(--prog, 0));
+}
+
+.chapter__pct {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+/* Right step progress rail */
+.chapter__rail {
+  position: absolute;
+  right: var(--gut);
+  bottom: 28px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: var(--line);
+  background: var(--black-86);
+  padding: 12px 14px;
+  font-size: var(--text-xs);
+}
+
+.chapter__rail li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+  opacity: 0.65;
+  transition: opacity var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.chapter__rail li::before {
+  content: "[ ]";
+  color: var(--dim);
+}
+
+.chapter__rail li.is-active {
+  opacity: 1;
+  color: var(--amber);
+}
+
+.chapter__rail li.is-active::before {
+  content: "[▸]";
+  color: var(--amber);
+}
+
+.chapter__rail li.is-past {
+  opacity: 1;
+  color: var(--phos);
+  text-shadow: var(--glow);
+}
+
+.chapter__rail li.is-past::before {
+  content: "[✓]";
+  color: var(--phos);
+}
+
+/* 4 Floating Terminal Windows inside chapter */
+.beat {
+  position: absolute;
+  max-width: 470px;
+  z-index: 3;
+  background: var(--black-92);
+  backdrop-filter: blur(4px);
+  border: var(--line);
+  padding: 0 22px 22px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 300ms steps(3),
+    transform 300ms var(--ease);
+}
+
+.beat.is-on {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+.beat__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -22px 16px;
+  padding: 8px 14px;
+  border-bottom: var(--line);
+  background: var(--panel);
+  font-size: 0.68rem;
+  color: var(--dim);
+}
+
+.beat__dots {
+  color: var(--phos);
+  letter-spacing: 3px;
+}
+
+.beat--tl {
+  left: var(--gut);
+  top: calc(var(--navh) + 74px);
+}
+
+.beat--l {
+  left: var(--gut);
+  top: 50%;
+  transform: translate3d(0, calc(-50% + 12px), 0);
+}
+
+.beat--l.is-on {
+  transform: translate3d(0, -50%, 0);
+}
+
+.beat--r {
+  right: var(--gut);
+  top: calc(var(--navh) + 74px);
+  max-width: 440px;
+}
+
+.beat h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, min(3vw, 4.2vh), 2.5rem);
+  line-height: 1.04;
+  color: var(--white);
+  margin: 8px 0 10px;
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+.beat h2 em {
+  font-style: normal;
+  color: var(--amber);
+}
+
+.beat p {
+  color: var(--dim);
+  font-size: var(--text-sm);
+}
+
+.phases {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.phases li {
+  border: var(--line);
+  background: var(--panel);
+  padding: 8px 9px;
+  font-size: 0.7rem;
+  color: var(--white);
+}
+
+.phases span {
+  display: block;
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.beat__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.beat__stats > div {
+  border-left: var(--line-bright);
+  padding-left: 10px;
+}
+
+.beat__stats dt {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2.35rem);
+  line-height: 1;
+  color: var(--phos);
+  text-shadow: var(--glow);
+}
+
+.beat__stats dd {
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--dim);
+  margin-top: 4px;
+}
+
+@media (max-width: 760px) {
+  .chapter__hud {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .chapter__cmd {
+    display: none;
+  }
+
+  .chapter__prog {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .chapter__rail {
+    display: none;
+  }
+
+  .beat,
+  .beat--tl,
+  .beat--l,
+  .beat--r {
+    left: var(--gut);
+    right: var(--gut);
+    top: auto;
+    bottom: 20px;
+    max-width: none;
+    transform: translate3d(0, 12px, 0);
+  }
+
+  .beat--l.is-on {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .phases {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .beat__stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Reduced motion & fallback static mode */
+@media (prefers-reduced-motion: reduce) {
+  .chapter {
+    height: auto;
+  }
+
+  .chapter__sticky {
+    position: relative;
+    height: auto;
+    padding: 80px var(--gut);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+
+  .chapter__canvas,
+  .chapter__rail {
+    display: none;
+  }
+
+  .chapter__hud {
+    position: static;
+    grid-column: 1 / -1;
+  }
+
+  .beat,
+  .beat--tl,
+  .beat--l,
+  .beat--r {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 760px) {
+  .chapter__sticky {
+    grid-template-columns: 1fr;
+  }
+}

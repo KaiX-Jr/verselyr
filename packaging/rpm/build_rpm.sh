@@ -45,7 +45,7 @@ Requires:       mesa-libGL
 %description
 Verselyr follows songs playing in Spotify, YouTube Music, MPD, VLC, or any
 MPRIS2-compatible media player and renders synchronized word-by-word lyrics
-across 15 curated kinetic lyric styles with OpenGL 3.3 shader backgrounds.
+across 26 curated kinetic lyric styles with OpenGL 3.3 shader backgrounds.
 
 %install
 install -Dm755 %{_sourcedir}/verselyr %{buildroot}%{_bindir}/verselyr

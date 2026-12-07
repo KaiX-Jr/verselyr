@@ -4,8 +4,9 @@
 
 - Website: https://kaix-jr.github.io/verselyr/
 - GitHub Repository: https://github.com/KaiX-Jr/verselyr
-- Latest alpha (`v0.2.3-alpha`): https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.3-alpha
-- All Releases: https://github.com/KaiX-Jr/verselyr/releases
+- Latest release target (`v0.2.4-alpha`): https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-alpha
+- Styles Explorer: https://kaix-jr.github.io/verselyr/styles.html
+- Install Wizard: https://kaix-jr.github.io/verselyr/install.html
 - Discussions: https://github.com/KaiX-Jr/verselyr/discussions/1
 - License: MIT
 
@@ -13,12 +14,13 @@
 - MPRIS2 integration over D-Bus for Spotify, YouTube Music (`ytm-rs`), MPD, VLC, Firefox, and Chromium on Wayland and X11.
 - Word-by-word NetEase YRC lyrics with LRCLib synced fallback, length-weighted interpolation, and automatic profanity uncensoring.
 - Drift-locked monotonic playback clock handling stalled MPRIS position updates cleanly.
-- 15 curated lyric styles across Needle kinetic (`Depth Focus`, `Poster Lockup`, `Metro Path`, `Magazine Stamp`, with optional intra-song phrase cycling), Kinetic type (`Ship`, `Fisheye`, `Visual`, `Fisheye Visual`), Motion scenes (`Codestyle`, `Codestyle Visual`, `Branches`, `Web`, `Constellation`), and `Native Design` / `Synced Transcript`.
-- 7 OpenGL 3.3 Core background shaders (`Album Aura (Reel 1)`, `Neon Stage (Reel 2)`, `Silk Drift`, `Starfield Streaks`, `Liquid Metaballs`, `Edge Horizon`, `Pure Black (Verci)`) plus album-art-matched Screen-Edge Aura and Radial Depth Streaks.
-- 7 curated typefaces (`SF Pro`, `SF Rounded`, `New York`, `Helvetica Neue`, `Avenir Next`, `Futura`, `Didot`), PipeWire/PulseAudio monitor-only audio reactivity (`parec @DEFAULT_MONITOR@`), Lock-Screen Standby with anchored clock, and 2.5s auto-hiding floating capsules.
+- 26 curated lyric styles across Needle kinetic (`Depth Focus`, `Poster Lockup`, `Metro Path`, `Magazine Stamp`, `Spotlight Beam`, `Duet Split`, `Marquee Tape`, `Split Flap`, with Reel Auto-Cycle or Pinned Pool cycling), Audio kinetic (`Wave Baseline`, `Echo Trail`, `Audio Equalizer`), Kinetic type (`Ship`, `Fisheye`, `Visual`, `Fisheye Visual`), Motion scenes (`Codestyle`, `Codestyle Visual`, `Branches`, `Web`, `Constellation`, `Terminal Stream`, `Piano Roll`, `Orbital Ring`), and Native & sheet (`Native Design`, `Notification Stack`, `Synced Transcript`).
+- 7 OpenGL 3.3 Core background shaders (`Album Aura (Reel 1)`, `Neon Stage (Reel 2)`, `Silk Drift`, `Starfield Streaks`, `Liquid Metaballs`, `Edge Horizon`, `Pure Black (Verci)`) plus album-art-matched Screen-Edge Aura, Radial Depth Streaks, and Kinetic Word Bloom.
+- 7 curated typefaces (`SF Pro`, `SF Rounded`, `New York`, `Helvetica Neue`, `Avenir Next`, `Futura`, `Didot`), 5-band PipeWire/PulseAudio monitor-only audio reactivity (`parec @DEFAULT_MONITOR@`), Lock-Screen Standby with anchored clock, and 2.5s auto-hiding floating capsules.
 - Persistent preferences and per-song timing offsets (`~/.config/verselyr/settings.json`), Music Picker with 4-step diagnostics and ±1s/±0.1s timing nudge, Minimal Corner HUD (`M`), and fullscreen toggle (`F`/`F11`).
 
 ## Release History
+- `v0.2.4-alpha` (2026-12-07): expanded from 15 to 26 curated styles, multi-band AudioBands reactivity (`Wave Baseline`, `Echo Trail`, `Audio Equalizer`), `Terminal Stream`, `Piano Roll`, `Orbital Ring`, `Notification Stack`, Pinned Pool phrase cycling, OpenGL `Kinetic word bloom`, and an automatic one-time First-Time Setup dependency check & onboarding screen.
 - `v0.2.3-alpha` (2026-12-06): full UI, aesthetics, background shader, and Music Picker rebuild — 15 curated lyric styles, 7 typefaces, 7 OpenGL 3.3 shaders, album-art-matched Screen-Edge Aura, Radial Depth Streaks, Lock-Screen Standby with anchored clock, 2.5s auto-hide HUD chrome, and zero-copy 60 fps stage rendering.
 - `v0.2.2-alpha` (2026-11-29): recording-aware lyric matching, remembered enhanced LRC imports, offset-aware transcript seeks, improved Reduce Motion and High Contrast, a compact toolbar, and ARM64 Debian and tarball builds.
 - `v0.2.1-alpha` (2026-11-28): responsive background lyric/artwork lookups, explicit empty states with demo and `.lrc` import, MPRIS player pinning, paused idle redraws, and AppImage/.deb/.rpm/.tar.gz packages with SHA-256 checksums.

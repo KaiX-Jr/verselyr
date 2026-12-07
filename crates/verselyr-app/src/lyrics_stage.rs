@@ -17,6 +17,9 @@ pub struct RenderConfig {
     pub palette: LyricPalette,
     pub audio_level: f64,
     pub bass_level: f64,
+    pub mid_level: f64,
+    pub treble_level: f64,
+    pub beat_level: f64,
     pub reduced_motion: bool,
 }
 
@@ -86,6 +89,28 @@ pub fn draw_lyrics(
         }
         LyricStyle::SyncedTranscript => {
             draw_static_lyric(cr, w, h, &track.lines[line_idx], word_idx, cfg)
+        }
+        LyricStyle::SpotlightReveal
+        | LyricStyle::DuetSplit
+        | LyricStyle::MarqueeTape
+        | LyricStyle::SplitBoard
+        | LyricStyle::WaveBaseline
+        | LyricStyle::EchoTrail
+        | LyricStyle::AudioStagger
+        | LyricStyle::TerminalStream
+        | LyricStyle::PianoRoll
+        | LyricStyle::OrbitalRing
+        | LyricStyle::NotificationStack => {
+            let _ = crate::styles_extended::draw_extended_style(
+                cr,
+                w,
+                h,
+                track,
+                line_idx,
+                word_idx,
+                position_ms,
+                cfg,
+            );
         }
     }
 }
@@ -169,6 +194,19 @@ pub fn draw_style_tile(cr: &cairo::Context, w: f64, h: f64, style: LyricStyle, f
             cr.move_to((w - f64::from(tw)) * 0.5, (h - f64::from(th)) * 0.5);
             pangocairo::functions::show_layout(cr, &l);
         }
+        LyricStyle::SpotlightReveal
+        | LyricStyle::DuetSplit
+        | LyricStyle::MarqueeTape
+        | LyricStyle::SplitBoard
+        | LyricStyle::WaveBaseline
+        | LyricStyle::EchoTrail
+        | LyricStyle::AudioStagger
+        | LyricStyle::TerminalStream
+        | LyricStyle::PianoRoll
+        | LyricStyle::OrbitalRing
+        | LyricStyle::NotificationStack => {
+            let _ = crate::styles_extended::draw_extended_tile(cr, w, h, style, font);
+        }
         _ => {
             let l = create_layout(cr, font, (h * 0.22).clamp(11.0, 18.0), pango::Weight::Bold, false);
             l.set_text("Aa");
@@ -222,12 +260,17 @@ fn draw_static_lyric(
     pangocairo::functions::show_layout(cr, &layout);
 }
 
-fn non_space_tokens(line: &LyricLine) -> Vec<(usize, &LyricWord)> {
+pub(crate) fn non_space_tokens(line: &LyricLine) -> Vec<(usize, &LyricWord)> {
     line.words
         .iter()
         .enumerate()
         .filter(|(_, w)| !w.is_whitespace && !w.text.trim().is_empty())
         .collect()
+}
+
+pub(crate) fn word_progress(word: &LyricWord, position_ms: u64) -> f64 {
+    let dur = word.end_ms.saturating_sub(word.start_ms).max(120) as f64;
+    (position_ms.saturating_sub(word.start_ms) as f64 / dur).clamp(0.0, 1.0)
 }
 
 fn draw_kinetic_row_line(
@@ -1519,7 +1562,7 @@ mod tests {
     }
 
     #[test]
-    fn all_15_styles_render_pixels_cleanly() {
+    fn all_26_styles_render_pixels_cleanly() {
         let track = demo_track();
         for style in LyricStyle::ALL {
             let mut surf = cairo::ImageSurface::create(cairo::Format::ARgb32, 640, 360).unwrap();
@@ -1532,6 +1575,9 @@ mod tests {
                     palette: LyricPalette::default(),
                     audio_level: 0.4,
                     bass_level: 0.5,
+                    mid_level: 0.45,
+                    treble_level: 0.35,
+                    beat_level: 0.6,
                     reduced_motion: false,
                 };
                 draw_lyrics(&cr, 640.0, 360.0, Some(&track), 700, &cfg);

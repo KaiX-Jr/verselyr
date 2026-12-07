@@ -190,51 +190,65 @@ window.verselyr-root scale:focus-visible slider {
     color: #71717a;
 }
 
-.verci-btn {
-    background-color: rgba(255, 255, 255, 0.08);
+button.verci-btn {
+    background: rgba(255, 255, 255, 0.09);
+    background-image: none;
     color: #f4f4f5;
     border: none;
     border-radius: 9999px;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
     padding: 6px 14px;
     min-height: 30px;
     font-size: 12.5px;
     font-weight: 500;
 }
-.verci-btn:hover {
-    background-color: rgba(255, 255, 255, 0.15);
+button.verci-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    background-image: none;
     color: #ffffff;
 }
-.verci-btn.is-primary {
-    background-color: #ffffff;
+button.verci-btn.is-primary {
+    background: #ffffff;
+    background-image: none;
     color: #18181b;
     font-weight: 600;
     box-shadow: none;
 }
-.verci-btn.is-primary:hover {
-    background-color: #f4f4f5;
+button.verci-btn.is-primary:hover {
+    background: #e4e4e7;
+    background-image: none;
+    color: #09090b;
 }
-.verci-btn.is-accent {
-    background-color: #fb6e90;
+button.verci-btn.is-accent {
+    background: #fb6e90;
+    background-image: none;
     color: #2a0b14;
     font-weight: 600;
     box-shadow: none;
 }
+button.verci-btn.is-accent:hover {
+    background: #ff85a3;
+    background-image: none;
+    color: #2a0b14;
+}
 
-.option-row {
-    background-color: rgba(255, 255, 255, 0.035);
+button.option-row {
+    background: rgba(255, 255, 255, 0.035);
+    background-image: none;
     color: #e4e4e7;
     border: none;
     border-radius: 12px;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
     padding: 9px 12px;
 }
-.option-row:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+button.option-row:hover {
+    background: rgba(255, 255, 255, 0.09);
+    background-image: none;
     color: #ffffff;
 }
-.option-row.is-selected {
-    background-color: rgba(251, 110, 144, 0.14);
+button.option-row.is-selected {
+    background: rgba(251, 110, 144, 0.14);
+    background-image: none;
     box-shadow: inset 0 0 0 1px rgba(251, 110, 144, 0.48);
     color: #ffffff;
 }
@@ -335,9 +349,9 @@ window.verselyr-root scale:focus-visible slider {
 }
 
 .style-dot {
-    min-width: 8px;
+    min-width: 6px;
     min-height: 8px;
-    padding: 4px;
+    padding: 3px;
     border-radius: 9999px;
     background: transparent;
     border: none;
@@ -417,5 +431,101 @@ scale slider {
     min-width: 16px;
     min-height: 16px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.setup-backdrop {
+    background-image: radial-gradient(
+        circle at 50% 30%,
+        rgba(14, 24, 18, 0.90) 0%,
+        rgba(5, 6, 8, 0.97) 78%
+    );
+}
+.setup-card {
+    background-color: rgba(12, 13, 16, 0.96);
+    border-radius: 22px;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.13),
+        0 28px 80px rgba(0, 0, 0, 0.88);
+    padding: 22px 24px;
+}
+.setup-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 14px;
+    margin-top: 4px;
+}
+.setup-title {
+    font-family: "Bricolage Grotesque", "Instrument Sans", "Inter", sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+}
+.setup-badge-ok,
+.setup-badge-warn,
+.setup-badge-fail {
+    border-radius: 9999px;
+    padding: 5px 13px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.setup-badge-ok {
+    background-color: rgba(51, 255, 102, 0.13);
+    color: #33ff66;
+    box-shadow: inset 0 0 0 1px rgba(51, 255, 102, 0.34);
+}
+.setup-badge-warn {
+    background-color: rgba(255, 176, 0, 0.14);
+    color: #ffb000;
+    box-shadow: inset 0 0 0 1px rgba(255, 176, 0, 0.36);
+}
+.setup-badge-fail {
+    background-color: rgba(251, 110, 144, 0.16);
+    color: #ff8aa6;
+    box-shadow: inset 0 0 0 1px rgba(251, 110, 144, 0.42);
+}
+.setup-dep-row {
+    background-color: rgba(255, 255, 255, 0.035);
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.065);
+    padding: 8px 12px;
+}
+.setup-dep-detail {
+    font-size: 12px;
+    font-weight: 500;
+    color: #d4d4d8;
+}
+.setup-icon-ok {
+    color: #33ff66;
+    font-weight: 700;
+    font-size: 15px;
+    min-width: 18px;
+}
+.setup-icon-warn {
+    color: #ffb000;
+    font-weight: 700;
+    font-size: 15px;
+    min-width: 18px;
+}
+.setup-icon-fail {
+    color: #ff8aa6;
+    font-weight: 700;
+    font-size: 15px;
+    min-width: 18px;
+}
+.setup-code {
+    background-color: rgba(0, 0, 0, 0.52);
+    color: #86efac;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11.5px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px rgba(51, 255, 102, 0.18);
+    padding: 10px 12px;
+}
+.setup-flow,
+.setup-flow > flowboxchild {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
 }
 "#;

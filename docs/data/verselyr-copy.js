@@ -1,0 +1,103 @@
+// Central copy & structured metadata for Verselyr v0.2.4-alpha
+// Keeping copy and specs in one module allows instant sitewide edits while static HTML remains SSR/no-JS safe.
+window.VERSELYR_DATA = {
+  version: "0.2.4-alpha",
+  tagUrl: "https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-alpha",
+  downloadBase: "https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha",
+  demoLines: [
+    {
+      end: 4800,
+      words: [["Neon", 500], ["lights", 1100], ["across", 1900], ["the", 2700], ["city", 3100], ["sky", 3900]],
+    },
+    {
+      end: 9800,
+      words: [["Every", 5200], ["star", 5900], ["is", 6700], ["beating", 7200], ["right", 8200], ["on", 8900], ["time", 9300]],
+    },
+    {
+      end: 15200,
+      words: [["Wait", 10200], ["another", 10900], ["minute", 12000], ["by", 13100], ["the", 13700], ["rain", 14200]],
+    },
+    {
+      end: 19500,
+      words: [["Music", 15600], ["carries", 16500], ["us", 17500], ["home", 18100], ["tonight", 18800]],
+    },
+  ],
+  styles: [
+    { id: "DepthFocus", name: "Depth Focus", family: "needle", label: "Needle kinetic", desc: "Z-depth kinetic blur with razor-sharp foreground focus and radial streaks", img: "showcase/depth-focus.png" },
+    { id: "PosterLockup", name: "Poster Lockup", family: "needle", label: "Needle kinetic", desc: "Bold condensed type mixed with hollow strokes, italic connectors, and accent pills", img: "showcase/poster-lockup.png" },
+    { id: "MetroPath", name: "Metro Path", family: "needle", label: "Needle kinetic", desc: "Connected horizontal node-graph timeline lit by a traveling playhead orb", img: "showcase/metro-path.png" },
+    { id: "MagazineStamp", name: "Magazine Stamp", family: "needle", label: "Needle kinetic", desc: "Stacked editorial typography paired with a rotated vertical accent stamp", img: "showcase/magazine-stamp.png" },
+    { id: "SpotlightReveal", name: "Spotlight Beam", family: "needle", label: "Needle kinetic", desc: "Etched stanza lit word-by-word beneath a gliding radial spotlight beam", img: "showcase/depth-focus.png" },
+    { id: "DuetSplit", name: "Duet Split", family: "needle", label: "Needle kinetic", desc: "Flush-left and flush-right alternating call-and-response split across a thin rule", img: "showcase/poster-lockup.png" },
+    { id: "MarqueeTape", name: "Marquee Tape", family: "needle", label: "Needle kinetic", desc: "Multi-band kinetic marquee ribbons scrolling at staggered foreground and depth speeds", img: "showcase/metro-path.png" },
+    { id: "SplitBoard", name: "Split Flap", family: "needle", label: "Needle kinetic", desc: "Mechanical split-flap uppercase tiles cascading cleanly onto the active word", img: "showcase/split-flap.png" },
+    { id: "WaveBaseline", name: "Wave Baseline", family: "audio", label: "Audio kinetic", desc: "Live bass/mid oscilloscope ribbon carrying tilted words across its crest", img: "showcase/wave-baseline.png" },
+    { id: "EchoTrail", name: "Echo Trail", family: "audio", label: "Audio kinetic", desc: "Beat-triggered depth ghosts scaling and fading behind each spoken word", img: "showcase/echo-trail.png" },
+    { id: "AudioStagger", name: "Audio Equalizer", family: "audio", label: "Audio kinetic", desc: "Multi-band equalizer ticks and vertical beat bounce driven per frequency band", img: "showcase/audio-equalizer.png" },
+    { id: "Ship", name: "Ship", family: "kinetic", label: "Kinetic type", desc: "Words land one by one on a drifting 3D wall with inverted highlight boxes", img: "showcase/poster-lockup.png" },
+    { id: "Fisheye", name: "Fisheye", family: "kinetic", label: "Kinetic type", desc: "Tight 5-word stack bulging across a cylindrical optical lens", img: "showcase/fisheye.png" },
+    { id: "Visual", name: "Visual", family: "kinetic", label: "Kinetic type", desc: "Tiered phrase stack paired with matched vector symbols on key words", img: "showcase/visual.png" },
+    { id: "FisheyeVisual", name: "Fisheye Visual", family: "kinetic", label: "Kinetic type", desc: "Cylindrical fisheye lens combined with matched word symbols", img: "showcase/fisheye.png" },
+    { id: "Codestyle", name: "Codestyle", family: "scenes", label: "Motion scenes", desc: "Multi-line TypeScript IDE canvas typed live with a blinking cursor", img: "showcase/codestyle.png" },
+    { id: "CodestyleVisual", name: "Codestyle Visual", family: "scenes", label: "Motion scenes", desc: "Typed syntax-highlighted code lines with inline word symbols", img: "showcase/codestyle.png" },
+    { id: "Branches", name: "Branches", family: "scenes", label: "Motion scenes", desc: "An organic branching line draws itself and lights a node per word", img: "showcase/branches.png" },
+    { id: "Web", name: "Web", family: "scenes", label: "Motion scenes", desc: "Each phrase spins a delicate geometric web one strand per word", img: "showcase/constellation.png" },
+    { id: "Constellation", name: "Constellation", family: "scenes", label: "Motion scenes", desc: "Four-point diamond stars joined by thin lines with enlarged sung words", img: "showcase/constellation.png" },
+    { id: "TerminalStream", name: "Terminal Stream", family: "scenes", label: "Motion scenes", desc: "Interactive shell prompt streaming synced lyrics with an inline audio meter", img: "showcase/codestyle.png" },
+    { id: "PianoRoll", name: "Piano Roll", family: "scenes", label: "Motion scenes", desc: "Duration-scaled word capsules gliding past a glowing vertical DAW playhead", img: "showcase/piano-roll.png" },
+    { id: "OrbitalRing", name: "Orbital Ring", family: "scenes", label: "Motion scenes", desc: "Words revolving gently around a beat-pulsing hub into the 12 o'clock slot", img: "showcase/orbital-ring.png" },
+    { id: "NativeDesign", name: "Native Design", family: "native", label: "Native & sheet", desc: "iOS iMessage bubbles with curved tails and word-by-word highlight pops", img: "showcase/native-design.png" },
+    { id: "NotificationStack", name: "Notification Stack", family: "native", label: "Native & sheet", desc: "Frosted lock-screen notification cards sliding upward with cue timestamps", img: "showcase/native-design.png" },
+    { id: "SyncedTranscript", name: "Synced Transcript", family: "native", label: "Native & sheet", desc: "Interactive scrollable lyric sheet with click-to-seek and auto-follow", img: "showcase/native-design.png" },
+  ],
+  shaders: [
+    { id: "AlbumAura", label: "Album Aura (Reel 1)" },
+    { id: "NeonStage", label: "Neon Stage (Reel 2)" },
+    { id: "SilkDrift", label: "Silk Drift" },
+    { id: "Starfield", label: "Starfield Streaks" },
+    { id: "Metaballs", label: "Liquid Metaballs" },
+    { id: "EdgeHorizon", label: "Edge Horizon" },
+    { id: "PureVoid", label: "Pure Black (Verci)" },
+  ],
+  fonts: [
+    "SF Pro",
+    "SF Rounded",
+    "New York",
+    "Helvetica Neue",
+    "Avenir Next",
+    "Futura",
+    "Didot",
+  ],
+  packages: {
+    appimage: {
+      title: "AppImage · x86_64",
+      file: "Verselyr-0.2.4-x86_64.AppImage",
+      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/Verselyr-0.2.4-x86_64.AppImage && chmod +x Verselyr-0.2.4-x86_64.AppImage && ./Verselyr-0.2.4-x86_64.AppImage",
+    },
+    deb: {
+      title: "Debian / Ubuntu · amd64",
+      file: "verselyr_0.2.4_amd64.deb",
+      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr_0.2.4_amd64.deb && sudo apt install ./verselyr_0.2.4_amd64.deb",
+    },
+    arm64: {
+      title: "Debian / Ubuntu · ARM64",
+      file: "verselyr_0.2.4_arm64.deb",
+      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr_0.2.4_arm64.deb && sudo apt install ./verselyr_0.2.4_arm64.deb",
+    },
+    rpm: {
+      title: "Fedora / RPM · x86_64",
+      file: "verselyr-0.2.4-1.x86_64.rpm",
+      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr-0.2.4-1.x86_64.rpm && sudo dnf install ./verselyr-0.2.4-1.x86_64.rpm",
+    },
+    tarball: {
+      title: "Portable tarball · x86_64",
+      file: "verselyr-0.2.4-x86_64-linux.tar.gz",
+      cmd: "curl -fLO https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr-0.2.4-x86_64-linux.tar.gz && tar -xzf verselyr-0.2.4-x86_64-linux.tar.gz && ./verselyr-0.2.4-x86_64-linux/bin/verselyr",
+    },
+    arch: {
+      title: "Arch Linux · PKGBUILD",
+      file: "packaging/arch/PKGBUILD",
+      cmd: "git clone https://github.com/KaiX-Jr/verselyr.git && cd verselyr/packaging/arch && makepkg -si",
+    },
+  },
+};

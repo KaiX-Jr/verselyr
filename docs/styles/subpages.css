@@ -1,0 +1,301 @@
+/* Subpages: Styles & Shaders Explorer (styles.html) and Install & Diagnostics Wizard (install.html). */
+.subhero {
+  position: relative;
+  min-height: 48dvh;
+  padding: calc(var(--navh) + 56px) 0 48px;
+  border-bottom: var(--line);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.subhero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.subhero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.36;
+  filter: contrast(1.15) saturate(1.1);
+}
+
+.subhero__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--black-60), var(--black-96));
+}
+
+.subhero__inner {
+  display: grid;
+  gap: 14px;
+  max-width: 780px;
+}
+
+.subhero__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 5.2vw, 4.4rem);
+  line-height: 0.98;
+  font-weight: 400;
+  color: var(--white);
+}
+
+/* Interactive 26-style stage matrix (styles.html) */
+.tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.tablist button {
+  min-height: 44px;
+  padding: 8px 16px;
+  background: var(--panel);
+  border: var(--line);
+  color: var(--dim);
+  font-size: var(--text-xs);
+}
+
+.tablist button[aria-selected="true"] {
+  background: var(--phos);
+  border-color: var(--phos);
+  color: var(--black);
+  font-weight: 800;
+  box-shadow: var(--glow);
+}
+
+.style-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.style-cell {
+  min-height: 68px;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--panel);
+  border: var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background-color var(--t-fast) var(--ease);
+}
+
+.style-cell:hover,
+.style-cell:focus-visible {
+  border-color: var(--phos);
+  background: var(--deep);
+}
+
+.style-cell[aria-pressed="true"] {
+  background: var(--phos);
+  border-color: var(--phos);
+  color: var(--black);
+  box-shadow: var(--glow);
+}
+
+.style-cell__idx {
+  font-size: 0.66rem;
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.style-cell[aria-pressed="true"] .style-cell__idx {
+  color: var(--black);
+}
+
+.style-cell__name {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail-card {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 24px;
+  border: var(--line);
+  background: var(--panel);
+  padding: 22px;
+  align-items: center;
+}
+
+.detail-card__fig .ph {
+  aspect-ratio: 16 / 9;
+}
+
+.detail-card__info {
+  display: grid;
+  gap: 12px;
+}
+
+.detail-card__info h3 {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: var(--phos);
+}
+
+/* Config & CLI Command Builder (styles.html pricing calculator equivalent) */
+.config-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.radio-group button {
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--panel);
+  border: var(--line);
+  font-size: var(--text-xs);
+  color: var(--dim);
+}
+
+.radio-group button[aria-pressed="true"] {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--black);
+  font-weight: 800;
+}
+
+.quote-box {
+  border: var(--line);
+  background: var(--black);
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.quote-box__pre {
+  background: var(--panel);
+  border: var(--line);
+  padding: 14px;
+  font-size: var(--text-xs);
+  color: var(--phos);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 4-Step Terminal Wizard (install.html apply.sh equivalent) */
+.wizard {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.wizard__rail {
+  display: grid;
+  gap: 8px;
+}
+
+.wizard__step {
+  padding: 12px 14px;
+  border: var(--line);
+  background: var(--panel);
+  font-size: var(--text-xs);
+  color: var(--dim);
+  display: flex;
+  justify-content: space-between;
+}
+
+.wizard__step.is-active {
+  background: var(--phos);
+  border-color: var(--phos);
+  color: var(--black);
+  font-weight: 800;
+}
+
+.wizard__step.is-done {
+  border-color: var(--phos);
+  color: var(--phos);
+}
+
+.wizard__term {
+  border: var(--line);
+  background: var(--panel);
+  padding: 24px;
+  display: grid;
+  gap: 18px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field label {
+  font-size: var(--text-xs);
+  color: var(--phos);
+}
+
+.field input,
+.field select,
+.field textarea {
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--black);
+  border: var(--line);
+  color: var(--white);
+  font-size: var(--text-sm);
+}
+
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: var(--amber);
+}
+
+.field__err {
+  font-size: var(--text-xs);
+  color: var(--amber);
+}
+
+.wizard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: var(--line);
+}
+
+@media (max-width: 1100px) {
+  .style-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .detail-card,
+  .config-grid,
+  .wizard {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .style-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

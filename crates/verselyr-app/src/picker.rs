@@ -134,6 +134,7 @@ pub struct AppState {
     pub anchored_clock: bool,
     pub edge_aura: bool,
     pub radial_streaks: bool,
+    pub word_bloom: bool,
     pub minimal_hud: bool,
     pub audio_reactive: bool,
     pub audio_active: bool,
@@ -143,6 +144,7 @@ pub struct AppState {
     pub reduced_motion: bool,
     pub prefer_uncensored: bool,
     pub demo_mode: bool,
+    pub setup_completed: bool,
     pub transcript_open: bool,
     pub pointer_norm: [f32; 2],
     pub pointer_inside: bool,
@@ -218,6 +220,7 @@ impl AppState {
             anchored_clock: prefs.anchored_clock,
             edge_aura: prefs.edge_aura,
             radial_streaks: prefs.radial_streaks,
+            word_bloom: prefs.word_bloom,
             minimal_hud: prefs.minimal_hud,
             audio_reactive: prefs.audio_reactive,
             audio_active: false,
@@ -227,6 +230,7 @@ impl AppState {
             reduced_motion: prefs.reduced_motion,
             prefer_uncensored: prefs.prefer_uncensored,
             demo_mode: prefs.demo_mode,
+            setup_completed: prefs.setup_completed,
             transcript_open: prefs.style == LyricStyle::SyncedTranscript,
             pointer_norm: [0.0, 0.0],
             pointer_inside: false,
@@ -932,6 +936,23 @@ mod tests {
         let s0 = st.resolved_render_style(700, Some(trk.as_ref()));
         let s2 = st.resolved_render_style(10_500, Some(trk.as_ref()));
         assert_ne!(s0, s2, "Expected Reel 2 intra-song cycle to switch style between phrases");
+    }
+
+    #[test]
+    fn intra_song_cycle_respects_pinned_pool() {
+        let mut st = AppState::new();
+        st.intra_song_switch = true;
+        st.shuffle_pinned_only = true;
+        st.reduced_motion = false;
+        st.transcript_open = false;
+        st.track_revision = 0;
+        st.pinned_styles = vec![LyricStyle::WaveBaseline, LyricStyle::PianoRoll];
+
+        let trk = st.demo_track.clone();
+        let s0 = st.resolved_render_style(700, Some(trk.as_ref()));
+        let s2 = st.resolved_render_style(10_500, Some(trk.as_ref()));
+        assert_eq!(s0, LyricStyle::WaveBaseline);
+        assert_eq!(s2, LyricStyle::PianoRoll);
     }
 
     #[test]

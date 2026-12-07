@@ -411,12 +411,17 @@ pub fn create_style_drawer(
     let cycle_btn = Button::with_label("Reel Auto-Cycle");
     cycle_btn.add_css_class("verci-btn");
 
+    let pin_cycle_btn = Button::with_label("Pinned Pool");
+    pin_cycle_btn.add_css_class("verci-btn");
+    pin_cycle_btn.set_tooltip_text(Some("When Auto-Cycle is on, cycle only your pinned styles"));
+
     let back_btn = Button::with_label("Back to live");
     back_btn.add_css_class("verci-btn");
 
     actions.append(&select_btn);
     actions.append(&pin_btn);
     actions.append(&cycle_btn);
+    actions.append(&pin_cycle_btn);
     actions.append(&back_btn);
     caption.append(&actions);
 
@@ -433,7 +438,7 @@ pub fn create_style_drawer(
     hdr_lbl.add_css_class("verci-heading");
     hdr_lbl.set_hexpand(true);
     hdr_lbl.set_xalign(0.0);
-    let hint_lbl = Label::new(Some("Pink outline = pinned · Auto-Cycle switches Reel templates per phrase"));
+    let hint_lbl = Label::new(Some("Pink outline = pinned · Auto-Cycle switches Needle templates (or Pinned Pool) per phrase"));
     hint_lbl.add_css_class("verci-dim");
     hdr_row.append(&hdr_lbl);
     hdr_row.append(&hint_lbl);
@@ -442,7 +447,7 @@ pub fn create_style_drawer(
     let scroller = ScrolledWindow::new();
     scroller.set_policy(gtk4::PolicyType::Never, gtk4::PolicyType::Automatic);
     scroller.set_min_content_height(140);
-    scroller.set_max_content_height(240);
+    scroller.set_max_content_height(265);
 
     let flow = FlowBox::new();
     flow.set_homogeneous(true);
@@ -516,6 +521,7 @@ pub fn create_style_drawer(
         let select_btn = select_btn.clone();
         let pin_btn = pin_btn.clone();
         let cycle_btn = cycle_btn.clone();
+        let pin_cycle_btn = pin_cycle_btn.clone();
         let back_btn = back_btn.clone();
 
         Rc::new(move |style: LyricStyle, is_preview: bool, auto_cycle: bool| {
@@ -525,9 +531,9 @@ pub fn create_style_drawer(
             title.set_label(style.name());
             desc.set_label(style.description());
 
-            let (pinned, pinned_list) = {
+            let (pinned, pinned_list, pinned_only) = {
                 let g = st.lock().unwrap();
-                (g.is_pinned(style), g.pinned_styles.clone())
+                (g.is_pinned(style), g.pinned_styles.clone(), g.shuffle_pinned_only)
             };
 
             select_btn.set_label(if is_preview { "Select style" } else { "✓ Selected" });
@@ -545,6 +551,13 @@ pub fn create_style_drawer(
             } else {
                 cycle_btn.remove_css_class("is-accent");
                 cycle_btn.set_label("Reel Auto-Cycle");
+            }
+            if pinned_only {
+                pin_cycle_btn.add_css_class("is-accent");
+                pin_cycle_btn.set_label("Cycle: Pinned");
+            } else {
+                pin_cycle_btn.remove_css_class("is-accent");
+                pin_cycle_btn.set_label("Pinned Pool");
             }
             back_btn.set_visible(is_preview);
 
@@ -656,6 +669,24 @@ pub fn create_style_drawer(
             let cycle = {
                 let mut g = st.lock().unwrap();
                 g.intra_song_switch = !g.intra_song_switch;
+                g.save_preferences();
+                g.intra_song_switch
+            };
+            sync(shown.get(), previewing.get(), cycle);
+        });
+    }
+    {
+        let shown = Rc::clone(&shown);
+        let previewing = Rc::clone(&previewing);
+        let st = Arc::clone(&state);
+        let sync = Rc::clone(&sync_ui);
+        pin_cycle_btn.connect_clicked(move |_| {
+            let cycle = {
+                let mut g = st.lock().unwrap();
+                g.shuffle_pinned_only = !g.shuffle_pinned_only;
+                if g.shuffle_pinned_only {
+                    g.intra_song_switch = true;
+                }
                 g.save_preferences();
                 g.intra_song_switch
             };
@@ -889,7 +920,7 @@ pub fn create_standby_stage(
 pub fn build_customization_panels(
     state: Arc<Mutex<AppState>>,
     window: &gtk4::ApplicationWindow,
-) -> (GtkBox, GtkBox, GtkBox, GtkBox, Rc<dyn Fn()>) {
+) -> (GtkBox, GtkBox, GtkBox, GtkBox, Rc<dyn Fn()>, Button) {
     let init = {
         let g = state.lock().unwrap();
         (
@@ -908,6 +939,7 @@ pub fn build_customization_panels(
             g.keep_awake,
             g.reduced_motion,
             g.demo_mode,
+            g.word_bloom,
         )
     };
 
@@ -1050,6 +1082,14 @@ pub fn build_customization_panels(
             g.save_preferences();
         })
     });
+    let _sw_bloom = add_switch(&screen_panel, "Kinetic word bloom", init.15, {
+        let st = Arc::clone(&state);
+        Box::new(move |v| {
+            let mut g = st.lock().unwrap();
+            g.word_bloom = v;
+            g.save_preferences();
+        })
+    });
     let sw_minimal = add_switch(&screen_panel, "Minimal corner HUD", init.10, {
         let st = Arc::clone(&state);
         Box::new(move |v| {
@@ -1125,6 +1165,11 @@ pub fn build_customization_panels(
             }
         });
     }
+
+    let setup_check_btn = Button::with_label("Run setup check…");
+    setup_check_btn.add_css_class("verci-btn");
+    setup_check_btn.set_margin_top(6);
+    screen_panel.append(&setup_check_btn);
 
     // 4. AESTHETICS POPOVER (Verci Match album cover + 3 color pickers + Reset)
     let aes_panel = GtkBox::new(Orientation::Vertical, 10);
@@ -1309,5 +1354,12 @@ pub fn build_customization_panels(
         })
     };
 
-    (size_panel, font_panel, screen_panel, aes_panel, sync_toggles)
+    (
+        size_panel,
+        font_panel,
+        screen_panel,
+        aes_panel,
+        sync_toggles,
+        setup_check_btn,
+    )
 }

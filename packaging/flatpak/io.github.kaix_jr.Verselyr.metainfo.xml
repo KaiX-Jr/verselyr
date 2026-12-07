@@ -20,10 +20,10 @@
       with GTK 4 and OpenGL 3.3 Core shaders.
     </p>
     <ul>
-      <li>15 curated lyric styles including Depth Focus, Poster Lockup, Metro Path, Magazine Stamp, and Native Design</li>
-      <li>7 OpenGL 3.3 Core shader backdrops with album-art Screen-Edge Aura and Radial Depth Streaks</li>
+      <li>26 curated lyric styles including Depth Focus, Poster Lockup, Metro Path, Split Flap, Wave Baseline, Piano Roll, Orbital Ring, and Native Design</li>
+      <li>7 OpenGL 3.3 Core shader backdrops with album-art Screen-Edge Aura, Radial Depth Streaks, and 5-band PipeWire Kinetic Word Bloom</li>
       <li>Syllable-level NetEase YRC and interpolated LRCLib lyric resolution, plus local .lrc import</li>
-      <li>Lock-Screen Standby with anchored clock, Music Picker with 4-step diagnostics, and auto-hiding controls</li>
+      <li>Automatic one-time first-run dependency checker, Lock-Screen Standby with anchored clock, Music Picker diagnostics, and auto-hiding controls</li>
     </ul>
   </description>
   <screenshots>
@@ -41,6 +41,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.2.4-alpha" date="2026-12-07">
+      <description>
+        <p>Expanded to 26 curated lyric styles across 5-band PipeWire AudioBands reactivity, new kinetic and DAW/terminal/orbital motion scenes, OpenGL Kinetic Word Bloom, Pinned Pool cycling, and a guided one-time First-Time Setup screen.</p>
+      </description>
+    </release>
     <release version="0.2.3-alpha" date="2026-12-06">
       <description>
         <p>From-scratch GTK 4 and OpenGL 3.3 UI rebuild featuring 15 curated styles, 7 typefaces, 7 shaders, album-art Screen-Edge Aura, Lock-Screen Standby with anchored clock, Music Picker with 4-step diagnostics, and 2.5-second auto-hiding HUD chrome.</p>

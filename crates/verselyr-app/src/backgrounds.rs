@@ -435,6 +435,43 @@ void main() {
 }
 "#;
 
+// Active-word bloom & subtle chromatic halo centered on the lyric stage (Screen blended).
+const WORD_BLOOM_OVERLAY_FRAG: &str = r#"#version 330 core
+in vec2 vUv;
+out vec4 o;
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uBeat;
+uniform float uBass;
+uniform float uWordEnergy;
+uniform vec3 uHighlight;
+uniform vec3 uSecondary;
+
+void main() {
+  float pulse = clamp(uWordEnergy * 0.78 + uBeat * 0.36 + uBass * 0.22, 0.0, 1.25);
+  if (pulse <= 0.01) {
+    o = vec4(0.0);
+    return;
+  }
+
+  float aspect = uRes.x / max(uRes.y, 1.0);
+  vec2 center = vec2(0.5, 0.51);
+  vec2 p = (vUv - center) * vec2(aspect, 1.0);
+
+  // Split chromatic fringe offsets horizontally with subtle drift
+  float drift = 0.018 * (0.4 + 0.6 * pulse);
+  float glowC = exp(-dot(p * vec2(0.65, 1.45), p * vec2(0.65, 1.45)) * 7.5);
+  float glowL = exp(-dot((p - vec2(drift, 0.0)) * vec2(0.75, 1.65), (p - vec2(drift, 0.0)) * vec2(0.75, 1.65)) * 10.5);
+  float glowR = exp(-dot((p + vec2(drift, 0.0)) * vec2(0.75, 1.65), (p + vec2(drift, 0.0)) * vec2(0.75, 1.65)) * 10.5);
+
+  vec3 warm = uHighlight;
+  vec3 cool = mix(uSecondary, vec3(0.32, 0.56, 1.0), 0.35);
+  vec3 col = warm * (glowC * 0.14 + glowR * 0.07) + cool * (glowL * 0.08 + glowC * 0.04);
+  col *= pulse * (0.75 + 0.25 * sin(uTime * 1.4));
+  o = vec4(clamp(col, 0.0, 0.42), 1.0);
+}
+"#;
+
 unsafe fn compile_shader(
     gl: &glow::Context,
     kind: u32,
@@ -579,6 +616,7 @@ struct GlStage {
     prog_blit: ShaderProg,
     prog_edge_aura: ShaderProg,
     prog_radial_streaks: ShaderProg,
+    prog_word_bloom: ShaderProg,
     has_album: bool,
     album_ver: u64,
     width: i32,
@@ -622,6 +660,7 @@ impl GlStage {
             let prog_blit = ShaderProg::link(&gl, QUAD_VERT, BLIT_FRAG)?;
             let prog_edge_aura = ShaderProg::link(&gl, QUAD_VERT, EDGE_AURA_OVERLAY_FRAG)?;
             let prog_radial_streaks = ShaderProg::link(&gl, QUAD_VERT, RADIAL_STREAKS_OVERLAY_FRAG)?;
+            let prog_word_bloom = ShaderProg::link(&gl, QUAD_VERT, WORD_BLOOM_OVERLAY_FRAG)?;
 
             let vao = gl.create_vertex_array()?;
             let vbo = gl.create_buffer()?;
@@ -667,6 +706,7 @@ impl GlStage {
                 prog_blit,
                 prog_edge_aura,
                 prog_radial_streaks,
+                prog_word_bloom,
                 has_album: false,
                 album_ver: u64::MAX,
                 width: 640,
@@ -721,6 +761,7 @@ impl GlStage {
         track_seed: f32,
         edge_aura: bool,
         radial_streaks: bool,
+        word_bloom: bool,
         playing: bool,
         reduced_motion: bool,
     ) {
@@ -840,6 +881,11 @@ impl GlStage {
             // Reel 1 Radial Speed-Line Streaks (screen blend preserves saturated color)
             if radial_streaks && !reduced_motion && preset != BackgroundPreset::PureVoid {
                 self.draw_screen_overlay(&self.prog_radial_streaks, palette, track_seed, prev_fbo, false);
+            }
+
+            // Kinetic word-onset bloom / subtle spectral fringe (screen blend)
+            if word_bloom && !reduced_motion && preset != BackgroundPreset::PureVoid {
+                self.draw_screen_overlay(&self.prog_word_bloom, palette, track_seed, prev_fbo, false);
             }
 
             // Reel 1 Screen-Edge Aura perimeter glow (album-matched, screen-blended without white blowout)
@@ -966,6 +1012,7 @@ impl GlStage {
                 self.prog_blit,
                 self.prog_edge_aura,
                 self.prog_radial_streaks,
+                self.prog_word_bloom,
             ] {
                 self.gl.delete_program(sp.prog);
             }
@@ -1034,6 +1081,7 @@ pub fn create_background_area(state: Arc<Mutex<AppState>>) -> GLArea {
                 seed,
                 edge_aura,
                 radial_streaks,
+                word_bloom,
                 playing,
                 reduced_motion,
             ) = {
@@ -1101,6 +1149,7 @@ pub fn create_background_area(state: Arc<Mutex<AppState>>) -> GLArea {
                     seed,
                     guard.edge_aura,
                     guard.radial_streaks,
+                    guard.word_bloom,
                     playing,
                     guard.reduced_motion,
                 )
@@ -1120,6 +1169,7 @@ pub fn create_background_area(state: Arc<Mutex<AppState>>) -> GLArea {
                     seed,
                     edge_aura,
                     radial_streaks,
+                    word_bloom,
                     playing,
                     reduced_motion,
                 );

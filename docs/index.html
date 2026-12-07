@@ -2,390 +2,651 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Verselyr — Real-Time Linux Lyrics Visualizer for Spotify &amp; YouTube Music</title>
-  <meta name="description" content="Verselyr is a native Linux word-by-word synced lyrics visualizer built with Rust, GTK 4, and OpenGL 3.3 Core. Works with Spotify, YouTube Music, MPD, VLC, and browsers over MPRIS2 on Wayland and X11." />
-  <meta name="keywords" content="verselyr, linux lyrics app, synced lyrics linux, spotify lyrics linux, youtube music lyrics, mpris2 lyrics visualizer, gtk4 music visualizer, wayland lyrics, appimage" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Verselyr — Real-Time Linux Lyrics Visualizer</title>
+  <meta name="description" content="Real-time Linux word-by-word lyrics visualizer in Rust, GTK 4, and OpenGL 3.3: 26 kinetic styles, 7 shaders, PipeWire audio reactivity, and AppImage builds." />
+  <meta name="theme-color" content="#000000" />
   <link rel="canonical" href="https://kaix-jr.github.io/verselyr/" />
   <link rel="alternate" type="text/plain" title="LLMs summary" href="llms.txt" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="assets/site.css" />
-  <script src="assets/site.js" defer></script>
-  <script src="assets/stage.js" defer></script>
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Verselyr" />
   <meta property="og:title" content="Verselyr — Real-Time Linux Lyrics Visualizer" />
-  <meta property="og:description" content="Word-by-word synced lyrics, 15 curated kinetic styles, 7 typefaces, 7 OpenGL shaders, album-art screen-edge aura, and desktop audio reactivity for Linux." />
+  <meta property="og:description" content="26 kinetic lyric styles, 7 OpenGL 3.3 shaders, album-art Screen-Edge Aura, and multi-band PipeWire audio reactivity for Linux." />
   <meta property="og:url" content="https://kaix-jr.github.io/verselyr/" />
   <meta property="og:image" content="https://kaix-jr.github.io/verselyr/assets/hero-dark.png" />
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Verselyr — Real-Time Linux Lyrics Visualizer" />
-  <meta name="twitter:description" content="Native Rust, GTK 4, and OpenGL 3.3 live lyrics display for Spotify, YouTube Music, MPD, and browsers." />
+  <meta name="twitter:description" content="Native Rust, GTK 4, and OpenGL 3.3 live lyrics display for Spotify, YouTube Music, MPD, VLC, and browsers." />
   <meta name="twitter:image" content="https://kaix-jr.github.io/verselyr/assets/hero-dark.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Major+Mono+Display&display=swap" />
+
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/nav.css" />
+  <link rel="stylesheet" href="styles/hero.css" />
+  <link rel="stylesheet" href="styles/chapter.css" />
+  <link rel="stylesheet" href="styles/sections.css" />
+
+  <script src="data/verselyr-copy.js" defer></script>
+  <script src="scripts/main.js" defer></script>
+  <script src="scripts/hero-stage.js" defer></script>
+  <script src="scripts/chapter-scrub.js" defer></script>
+  <script src="scripts/explore.js" defer></script>
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Verselyr",
-    "alternateName": ["Verselyr Lyrics", "verselyr-app", "verselyr-cli"],
     "applicationCategory": "MultimediaApplication",
     "operatingSystem": "Linux x86_64 and ARM64 (Wayland and X11)",
-    "softwareVersion": "0.2.3-alpha",
+    "softwareVersion": "0.2.4-alpha",
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://kaix-jr.github.io/verselyr/",
-    "downloadUrl": "https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/Verselyr-0.2.3-x86_64.AppImage",
+    "downloadUrl": "https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/Verselyr-0.2.4-x86_64.AppImage",
     "codeRepository": "https://github.com/KaiX-Jr/verselyr",
-    "sameAs": [
-      "https://github.com/KaiX-Jr/verselyr",
-      "https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.3-alpha",
-      "https://github.com/KaiX-Jr/verselyr/discussions/1"
-    ],
-    "author": {
-      "@type": "Person",
-      "name": "Swapnoneel Mondal",
-      "alternateName": "KaiX-Jr",
-      "url": "https://github.com/KaiX-Jr"
-    },
-    "screenshot": "https://kaix-jr.github.io/verselyr/assets/hero-dark.png",
-    "description": "Real-time, word-by-word kinetic lyrics visualizer for Linux desktops featuring 15 curated lyric styles, 7 typefaces, 7 OpenGL 3.3 Core shaders, album-art screen-edge aura, Lock-Screen Standby with anchored clock, PipeWire monitor audio reactivity, and AppImage packaging.",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "What is Verselyr?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Verselyr is an open-source native Linux lyrics visualizer written in Rust, GTK 4, and OpenGL 3.3 Core. It attaches to MPRIS2 media sessions and displays word-by-word synced lyrics across 15 curated kinetic typography, motion-scene, and native UI styles with album-art screen-edge aura."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Which Linux music players work with Verselyr?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Verselyr supports any player exposing D-Bus MPRIS2 metadata, including Spotify, YouTube Music (such as ytm-rs), MPD, VLC, Firefox, and Chromium on Wayland and X11."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Where can I download Verselyr?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "The Linux x86_64 AppImage, Debian and Fedora packages, and ARM64 Debian and tarball builds are available from https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.3-alpha."
-        }
-      }
-    ]
+    "description": "Real-time, word-by-word kinetic lyrics visualizer for Linux built in Rust, GTK 4, and OpenGL 3.3 Core across 26 curated styles and 7 shaders.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
 </head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#top">
-        <img src="assets/favicon.svg" alt="" width="34" height="34" />
-        Verselyr
-      </a>
-      <nav class="main-nav" aria-label="Primary">
-        <a href="#playback">Playback</a>
-        <a href="#showcase">Visual styles</a>
-        <a href="#sync">How it syncs</a>
-        <a href="#releases">Releases</a>
-      </nav>
-      <div class="header-controls">
-        <button type="button" class="scene-toggle" id="scene-toggle" aria-label="Pause scene" title="Pause scene" hidden>
-          <svg class="scene-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4h3v12H6zm5 0h3v12h-3z" /></svg>
-          <svg class="scene-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5 16 10l-9 5.5z" /></svg>
-        </button>
-        <a class="header-download" href="#install">Get Verselyr <span aria-hidden="true">↓</span></a>
-      </div>
-    </div>
+<body data-page="home">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="xh xh--0" aria-hidden="true"></div>
+  <div class="xh xh--1" aria-hidden="true"></div>
+  <div class="xh xh--2" aria-hidden="true"></div>
+  <div class="xh xh--3" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Verselyr home">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.55" />
+        <circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1" opacity="0.45" />
+        <line class="brand__sweep" x1="12" y1="12" x2="12" y2="2.5" stroke="currentColor" stroke-width="1.6" />
+        <circle cx="12" cy="12" r="1.8" fill="#FFB000" />
+      </svg>
+      <span class="brand__host">verselyr@v0.2.4</span>
+      <span class="brand__tilde">:~$</span>
+    </a>
+
+    <nav class="nav__links mono" aria-label="Primary">
+      <a href="#stages">./stages</a>
+      <a href="#engine">./engine</a>
+      <a href="#packages">./packages</a>
+      <a href="styles.html">./26-styles</a>
+      <a href="#faq">man</a>
+    </nav>
+
+    <span class="nav__status mono" aria-hidden="true">
+      <i class="nav__led"></i>
+      SYS OK · <b data-clock>00:00:00</b> LOC
+    </span>
+
+    <a class="nav__apply mono" href="install.html">[ install ]</a>
+    <button type="button" class="burger mono" aria-expanded="false" aria-controls="menu">menu</button>
   </header>
+
+  <div id="menu" class="menu" hidden>
+    <div>
+      <p class="menu__cmd">$ ls ./verselyr</p>
+      <ul class="menu__list">
+        <li><a href="#top">./home</a></li>
+        <li><a href="#stages">./stages</a></li>
+        <li><a href="#engine">./engine</a></li>
+        <li><a href="#packages">./packages</a></li>
+        <li><a href="styles.html">./26-styles</a></li>
+        <li><a href="#faq">man verselyr</a></li>
+        <li><a href="install.html">./install</a></li>
+      </ul>
+    </div>
+    <div class="menu__foot">
+      <span>Verselyr v0.2.4-alpha · Rust + GTK 4 + OpenGL 3.3</span>
+      <a href="https://github.com/KaiX-Jr/verselyr">github.com/KaiX-Jr/verselyr</a>
+    </div>
+  </div>
 
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="hero-art" aria-hidden="true">
-        <div class="record">
-          <img src="assets/vinyl-stage.svg" alt="" width="900" height="900" fetchpriority="high" />
+      <div class="hero__poster" aria-hidden="true">
+        <img src="assets/hero-dark.png" width="1600" height="900" loading="eager" fetchpriority="high" alt="" />
+      </div>
+      <p class="hero__ghost" aria-hidden="true">LYRIC</p>
+      <canvas class="hero__stage" aria-hidden="true"></canvas>
+      <div class="hero__scan" aria-hidden="true"></div>
+      <div class="bezel" aria-hidden="true"></div>
+
+      <div class="radar" aria-hidden="true">
+        <span class="radar__tick radar__tick--n">000</span>
+        <span class="radar__tick radar__tick--e">090</span>
+        <span class="radar__tick radar__tick--s">180</span>
+        <span class="radar__tick radar__tick--w">270</span>
+        <span class="radar__brg mono" data-brg>BRG 000° · 60 FPS</span>
+      </div>
+
+      <div class="blip blip--a" data-angle="48" aria-hidden="true">
+        <i class="blip__dot"></i>
+        <span class="blip__label">netease · yrc<small>word precision: 1ms</small></span>
+      </div>
+      <div class="blip blip--b" data-angle="112" aria-hidden="true">
+        <i class="blip__dot"></i>
+        <span class="blip__label">mpris2 · d-bus<small>spotify · ytm-rs · vlc</small></span>
+      </div>
+      <div class="blip blip--c" data-angle="228" aria-hidden="true">
+        <i class="blip__dot"></i>
+        <span class="blip__label">gl33 · screen aura<small>26 styles · 7 shaders</small></span>
+      </div>
+
+      <div class="lens-ring" aria-hidden="true"><span>amber phosphor</span></div>
+
+      <div class="hero__inner">
+        <pre class="bootlog" aria-hidden="true"><code>&gt; mpris2.watch() ...... <b>ok</b>
+&gt; yrc.parse(words) .... <b>ms-exact</b>
+&gt; parec@MONITOR ....... <b>5-band</b>
+&gt; gl33.compile() ...... <b>7 shaders</b>
+&gt; stage.ready <span class="cursor"></span></code></pre>
+
+        <div class="hero__copy">
+          <p class="chip">Linux desktop · Wayland &amp; X11 · v0.2.4-alpha</p>
+          <h1 class="h1 hero__title" id="hero-title">Power on.<br />Words in<br /><em>real</em> sync.</h1>
+          <p class="hero__sub">Twenty-six curated lyric styles. Seven OpenGL 3.3 shaders. Zero player lock-in. Keeps reading Spotify, YouTube Music, MPD, VLC, or browsers.</p>
+          <div class="hero__cta">
+            <a class="btn btn--phos" href="install.html">Get AppImage v0.2.4 <span class="cursor" aria-hidden="true"></span></a>
+            <a class="btn btn--ghost" href="styles.html">Inspect 26 styles →</a>
+          </div>
+          <ul class="proof mono">
+            <li>26 curated styles</li>
+            <li>7 shaders · 7 fonts</li>
+            <li><span class="proof__bar" aria-hidden="true"><i></i></span> 60 fps OpenGL 3.3</li>
+          </ul>
         </div>
       </div>
-      <div class="wrap hero-layout">
-        <div class="hero-intro">
-          <p class="release-label"><span></span> For Linux desktops</p>
-          <h1 id="hero-title">See the song<br />unfold.</h1>
-          <p>Word-by-word lyrics that move with the music you’re already playing.</p>
-          <div class="hero-actions">
-            <a class="button" href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/Verselyr-0.2.3-x86_64.AppImage">Download AppImage <span aria-hidden="true">↓</span></a>
-            <a class="text-link" href="#showcase">Explore the styles <span aria-hidden="true">↘</span></a>
+    </section>
+
+    <section class="chapter" id="build" style="--len: 420vh" aria-label="Architecture walkthrough">
+      <div class="chapter__sticky">
+        <canvas class="chapter__canvas" aria-hidden="true"></canvas>
+        <div class="chapter__scan" aria-hidden="true"></div>
+
+        <div class="chapter__hud mono">
+          <span class="chapter__cmd">$ ./verselyr --sync</span>
+          <span data-chapter-step>stage 01/04</span>
+          <span class="chapter__prog" aria-hidden="true"><i></i></span>
+          <span class="chapter__pct" data-chapter-pct>0 %</span>
+        </div>
+
+        <ol class="chapter__rail mono" aria-hidden="true">
+          <li class="is-active">listen</li>
+          <li>decode</li>
+          <li>shade</li>
+          <li>render</li>
+        </ol>
+
+        <article class="beat beat--tl is-on">
+          <div class="beat__bar"><span class="beat__dots">● ● ●</span><span>01 / listen · mpris2</span></div>
+          <p class="chip">stage 01 · mpris2 + clock</p>
+          <h2>Follow the music <em>you</em> run.</h2>
+          <p>D-Bus watches Spotify, YouTube Music, MPD, VLC, Firefox, and Chromium continuously while a drift-locked clock smooths stalled updates.</p>
+        </article>
+
+        <article class="beat beat--tl">
+          <div class="beat__bar"><span class="beat__dots">● ● ●</span><span>02 / decode · four paths</span></div>
+          <p class="chip">stage 02 · lyric resolution</p>
+          <h2>Four layers. <em>Word</em> exact.</h2>
+          <p>Exact NetEase YRC timestamps take priority, falling back cleanly to enhanced .lrc imports and weighted LRCLib interpolation.</p>
+          <ul class="phases">
+            <li><span>01</span>MPRIS2</li>
+            <li><span>02</span>YRC ms</li>
+            <li><span>03</span>Enhanced LRC</li>
+            <li><span>04</span>Offset cache</li>
+          </ul>
+        </article>
+
+        <article class="beat beat--l">
+          <div class="beat__bar"><span class="beat__dots">● ● ●</span><span>03 / shade · opengl 3.3</span></div>
+          <p class="chip">stage 03 · ambience &amp; bloom</p>
+          <h2>Album color at the <em>edge</em>.</h2>
+          <p>Half-res OpenGL passes blur cover art into Screen-Edge Aura, Radial Depth Streaks, and 5-band PipeWire Kinetic Word Bloom.</p>
+        </article>
+
+        <article class="beat beat--r">
+          <div class="beat__bar"><span class="beat__dots">● ● ●</span><span>04 / render · 60 fps</span></div>
+          <p class="chip">stage 04 · cairo + pango</p>
+          <h2>Zero chrome <em>after</em> idle.</h2>
+          <dl class="beat__stats">
+            <div><dt>26</dt><dd>curated kinetic, audio &amp; scene styles</dd></div>
+            <div><dt>2.5 s</dt><dd>HUD &amp; cursor auto-hide latency</dd></div>
+            <div><dt>60 fps</dt><dd>zero-copy Arc&lt;LyricTrack&gt; frame cadence</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="sec tracks" id="stages" aria-labelledby="stages-h">
+      <div class="wrap">
+        <p class="label"><span class="label__slash">//</span> 01 / stages</p>
+        <h2 class="h2" id="stages-h" data-reveal>Pick a mood.<br />We animate<br /><em>every</em> word.</h2>
+
+        <div class="tracks__grid">
+          <a class="track" href="styles.html" data-reveal>
+            <div class="ph">
+              <div class="ph__in">
+                <img class="ph__img" src="showcase/poster-lockup.png" width="1600" height="900" loading="lazy" alt="Poster Lockup lyric style in Verselyr with bold typography and edge aura" />
+                <div class="ph__scan" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="track__body">
+              <div class="track__meta"><span>./needle</span><b>01</b></div>
+              <h3>Needle Kinetic</h3>
+              <p class="track__stack">Depth Focus · Poster Lockup · Metro Path · Split Flap</p>
+              <p class="track__ships"><b>ships →</b> lock-screen clock, edge aura, intra-song cycle</p>
+              <p class="track__foot">8 editorial presets · auto-cycle ready</p>
+            </div>
+          </a>
+
+          <a class="track" href="styles.html" data-reveal>
+            <div class="ph">
+              <div class="ph__in">
+                <img class="ph__img" src="showcase/wave-baseline.png" width="1600" height="900" loading="lazy" alt="Wave Baseline oscilloscope curve carrying tilted lyrics in Verselyr" />
+                <div class="ph__scan" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="track__body">
+              <div class="track__meta"><span>./audio</span><b>02</b></div>
+              <h3>Audio &amp; Shaders</h3>
+              <p class="track__stack">Wave Baseline · Echo Trail · Audio Equalizer</p>
+              <p class="track__ships"><b>ships →</b> 7 GLSL 3.3 stages + Kinetic Word Bloom</p>
+              <p class="track__foot">5-band PipeWire monitor · zero mic access</p>
+            </div>
+          </a>
+
+          <a class="track" href="styles.html" data-reveal>
+            <div class="ph">
+              <div class="ph__in">
+                <img class="ph__img" src="showcase/piano-roll.png" width="1600" height="900" loading="lazy" alt="Piano Roll word capsules gliding past a centered vertical playhead" />
+                <div class="ph__scan" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="track__body">
+              <div class="track__meta"><span>./scenes</span><b>03</b></div>
+              <h3>Scenes &amp; Native</h3>
+              <p class="track__stack">Piano Roll · Orbital Ring · Terminal Stream · Notification Stack</p>
+              <p class="track__ships"><b>ships →</b> pinned pool shuffle &amp; seekable transcript</p>
+              <p class="track__foot">11 spatial worlds + 3 OS sheet modes</p>
+            </div>
+          </a>
+        </div>
+
+        <div class="tracks__more">
+          <a class="cmd-link mono" href="styles.html">$ cat all-26-styles.json ↵</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec outcomes" id="engine" aria-labelledby="engine-h">
+      <div class="wrap">
+        <p class="label"><span class="label__slash">//</span> 02 / engine</p>
+
+        <div class="outcomes__banner" data-reveal>
+          <div class="ph" style="height: 100%; border: 0;">
+            <div class="ph__in">
+              <img class="ph__img" data-px="6" src="assets/hero-dark.png" width="1600" height="900" loading="lazy" alt="Verselyr Depth Focus stage with screen-edge aura and anchored clock" />
+            </div>
+          </div>
+          <div class="outcomes__mask">
+            <h2 class="h2" id="engine-h">Sync is<br />the<br /><em>signal</em>.</h2>
           </div>
         </div>
 
-        <div class="preview" id="playback" role="group" aria-label="Silent lyric demo">
-          <div class="preview-head">
-            <div>
-              <strong>Midnight Signals</strong>
-              <span>Silent lyric demo</span>
+        <div class="outcomes__grid">
+          <div>
+            <dl class="counters" data-reveal>
+              <div>
+                <dt data-count="26">26</dt>
+                <dd>curated styles in v0.2.4-alpha</dd>
+              </div>
+              <div>
+                <dt data-count="7">7</dt>
+                <dd>OpenGL 3.3 shaders &amp; 7 typefaces</dd>
+              </div>
+              <div>
+                <dt data-count="60" data-suffix=" fps">60 fps</dt>
+                <dd>locked Cairo + Pango + GL frame pacing</dd>
+              </div>
+            </dl>
+
+            <div class="demo-deck" aria-label="Interactive word-sync preview">
+              <div class="demo-deck__head mono">
+                <span>Midnight Signals (Demo)</span>
+                <b>YRC PREVIEW</b>
+              </div>
+              <p class="demo-deck__line" id="demo-lyric">Neon lights across the city sky</p>
+              <div class="demo-deck__controls">
+                <button type="button" class="btn btn--ghost btn--sm" id="demo-play" aria-pressed="false">play demo</button>
+                <label class="sr-only" for="demo-seek">Seek demo preview position</label>
+                <input id="demo-seek" type="range" min="0" max="20000" step="100" value="0" />
+                <span class="demo-deck__time mono"><span id="demo-elapsed">0:00</span> / 0:20</span>
+              </div>
             </div>
-            <span>Side A</span>
           </div>
-          <p class="lyric" id="lyric"><span class="is-active">Neon</span> lights across the city sky</p>
-          <div class="transport" id="transport" hidden>
-            <button type="button" id="play" aria-label="Play lyric demo">
-              <svg class="play-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5 16 10l-9 5.5z" /></svg>
-              <svg class="pause-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4h3v12H6zm5 0h3v12h-3z" /></svg>
+
+          <div class="roles" data-reveal>
+            <p class="roles__title">Timing &amp; rendering architecture</p>
+            <ul class="bars">
+              <li class="bar">
+                <span class="bar__label">NetEase YRC ms</span>
+                <span class="bar__track"><i class="bar__fill" style="--w: 0.96"></i></span>
+                <span class="bar__val">1 ms</span>
+              </li>
+              <li class="bar">
+                <span class="bar__label">Drift-locked clock</span>
+                <span class="bar__track"><i class="bar__fill" style="--w: 0.94"></i></span>
+                <span class="bar__val">350ms</span>
+              </li>
+              <li class="bar">
+                <span class="bar__label">Edge Aura bloom</span>
+                <span class="bar__track"><i class="bar__fill" style="--w: 0.88"></i></span>
+                <span class="bar__val">GL3.3</span>
+              </li>
+              <li class="bar">
+                <span class="bar__label">PipeWire 5-band</span>
+                <span class="bar__track"><i class="bar__fill" style="--w: 0.82"></i></span>
+                <span class="bar__val">parec</span>
+              </li>
+              <li class="bar">
+                <span class="bar__label">LRCLib + LRC local</span>
+                <span class="bar__track"><i class="bar__fill" style="--w: 0.78"></i></span>
+                <span class="bar__val">UTF-8</span>
+              </li>
+              <li class="bar">
+                <span class="bar__label">HUD idle auto-hide</span>
+                <span class="bar__track"><i class="bar__fill" style="--w: 0.90"></i></span>
+                <span class="bar__val">2.5 s</span>
+              </li>
+            </ul>
+            <a class="cmd-link mono" href="https://github.com/KaiX-Jr/verselyr/blob/main/CHANGELOG.md">Read v0.2.4-alpha changelog &amp; architecture ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec cohorts" id="packages" aria-labelledby="packages-h">
+      <div class="wrap">
+        <p class="label"><span class="label__slash">//</span> 03 / packages</p>
+        <h2 class="h2" id="packages-h" data-reveal>Choose your<br />Linux<br /><em>package</em>.</h2>
+
+        <table class="cohort-table" data-reveal>
+          <thead>
+            <tr>
+              <th>format</th>
+              <th>distributions</th>
+              <th>arch / display</th>
+              <th>verification</th>
+              <th class="sr-only">install</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>AppImage</strong></td>
+              <td>Portable · any distro</td>
+              <td>x86_64 · Wayland / X11</td>
+              <td>
+                <span class="seat-meter">
+                  <span class="seat-meter__bar"><i style="--fill: 0.96"></i></span>
+                  5.3 MB · SHA-256
+                </span>
+              </td>
+              <td><a class="btn btn--phos btn--sm" href="install.html?pkg=appimage">install cli</a></td>
+            </tr>
+            <tr>
+              <td><strong>Debian .deb</strong></td>
+              <td>Ubuntu · Debian · Mint · Pop!_OS</td>
+              <td>amd64 &amp; ARM64</td>
+              <td>
+                <span class="seat-meter">
+                  <span class="seat-meter__bar"><i style="--fill: 0.92"></i></span>
+                  apt verified
+                </span>
+              </td>
+              <td><a class="btn btn--phos btn--sm" href="install.html?pkg=deb">install cli</a></td>
+            </tr>
+            <tr>
+              <td><strong>Fedora .rpm</strong></td>
+              <td>Fedora · RHEL-compatible</td>
+              <td>x86_64 · GTK 4.14+</td>
+              <td>
+                <span class="seat-meter">
+                  <span class="seat-meter__bar"><i style="--fill: 0.88"></i></span>
+                  dnf verified
+                </span>
+              </td>
+              <td><a class="btn btn--phos btn--sm" href="install.html?pkg=rpm">install cli</a></td>
+            </tr>
+            <tr>
+              <td><strong>Portable .tar.gz</strong></td>
+              <td>User prefix install (~/.local)</td>
+              <td>x86_64 &amp; aarch64</td>
+              <td>
+                <span class="seat-meter">
+                  <span class="seat-meter__bar"><i style="--fill: 0.84"></i></span>
+                  install.sh included
+                </span>
+              </td>
+              <td><a class="btn btn--phos btn--sm" href="install.html?pkg=tarball">install cli</a></td>
+            </tr>
+            <tr class="is-preview">
+              <td><strong>Arch PKGBUILD</strong></td>
+              <td>Arch · CachyOS · EndeavourOS</td>
+              <td>x86_64 &amp; aarch64 source</td>
+              <td>
+                <span class="seat-meter">
+                  <span class="seat-meter__bar"><i style="--fill: 0.65"></i></span>
+                  makepkg recipe
+                </span>
+              </td>
+              <td><a class="btn btn--ghost btn--sm" href="install.html?pkg=arch">view recipe</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sec mentors" id="showcase" aria-labelledby="showcase-h">
+      <div class="wrap">
+        <p class="label"><span class="label__slash">//</span> 04 / showcase</p>
+        <h2 class="h2" id="showcase-h" data-reveal>Rendered by<br />shaders,<br /><em>in motion</em>.</h2>
+
+        <div class="mentors__grid">
+          <div class="mentors__fig" data-reveal>
+            <div class="ph">
+              <div class="ph__in">
+                <img class="ph__img" id="showcase-img" data-px="5" src="showcase/split-flap.png" width="1600" height="900" loading="lazy" alt="Split Flap lyric style rendered inside Verselyr" />
+              </div>
+            </div>
+            <div class="mentors__cap mono">
+              <strong id="showcase-name">Split Flap</strong>
+              <span id="showcase-family">Needle kinetic · SplitBoard</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="filter" role="group" aria-label="Filter lyric styles by family">
+              <button type="button" class="filter__btn" data-filter="all" aria-pressed="true">all</button>
+              <button type="button" class="filter__btn" data-filter="needle" aria-pressed="false">./needle</button>
+              <button type="button" class="filter__btn" data-filter="audio" aria-pressed="false">./audio</button>
+              <button type="button" class="filter__btn" data-filter="scenes" aria-pressed="false">./scenes</button>
+              <button type="button" class="filter__btn" data-filter="native" aria-pressed="false">./native</button>
+            </div>
+
+            <ul class="mentor-list" id="showcase-list" aria-live="polite">
+              <li>
+                <button type="button" class="mentor-list__row is-selected" data-id="SplitBoard">
+                  <span class="mentor-list__name">Split Flap</span>
+                  <span class="mentor-list__role">Needle kinetic</span>
+                  <span class="mentor-list__tag">[ preview ]</span>
+                  <span class="mentor-list__desc">Mechanical split-flap uppercase tiles cascading cleanly onto the active word</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="mentor-list__row" data-id="WaveBaseline">
+                  <span class="mentor-list__name">Wave Baseline</span>
+                  <span class="mentor-list__role">Audio kinetic</span>
+                  <span class="mentor-list__tag">[ preview ]</span>
+                  <span class="mentor-list__desc">Live bass/mid oscilloscope ribbon carrying tilted words across its crest</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="mentor-list__row" data-id="PianoRoll">
+                  <span class="mentor-list__name">Piano Roll</span>
+                  <span class="mentor-list__role">Motion scenes</span>
+                  <span class="mentor-list__tag">[ preview ]</span>
+                  <span class="mentor-list__desc">Duration-scaled word capsules gliding past a glowing vertical DAW playhead</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="mentor-list__row" data-id="OrbitalRing">
+                  <span class="mentor-list__name">Orbital Ring</span>
+                  <span class="mentor-list__role">Motion scenes</span>
+                  <span class="mentor-list__tag">[ preview ]</span>
+                  <span class="mentor-list__desc">Words revolving gently around a beat-pulsing hub into the 12 o'clock slot</span>
+                </button>
+              </li>
+            </ul>
+
+            <div class="tracks__more">
+              <a class="cmd-link mono" href="styles.html">$ inspect all 26 styles &amp; 7 shaders →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec faq" id="faq" aria-labelledby="man-h">
+      <div class="wrap faq__grid">
+        <div>
+          <p class="label"><span class="label__slash">//</span> 05 / man</p>
+          <h2 class="h2" id="man-h" data-reveal>man<br /><em>verselyr</em></h2>
+        </div>
+
+        <ul class="acc" data-reveal>
+          <li class="acc__item">
+            <button type="button" class="acc__btn" data-acc aria-expanded="true" aria-controls="man-1">
+              <span class="acc__idx">01</span>
+              <span class="acc__q">Which Linux media players work automatically?</span>
+              <span class="acc__pm">−</span>
             </button>
-            <label class="sr-only" for="seek">Preview position</label>
-            <input id="seek" type="range" min="0" max="20000" step="100" value="0" aria-valuetext="0 seconds of 20" />
-            <span class="time" aria-hidden="true"><span id="elapsed">0:00</span> / 0:20</span>
-          </div>
-        </div>
-
-        <div class="hero-wordmark" aria-hidden="true">Verselyr</div>
-
-        <nav class="chapters" aria-label="Explore Verselyr">
-          <a href="#playback"><span>01</span><strong>Playback</strong><small>Try the timed demo</small></a>
-          <a href="#showcase"><span>02</span><strong>Visual styles</strong><small>Find your look</small></a>
-          <a href="#sync"><span>03</span><strong>The sync engine</strong><small>Follow the timing</small></a>
-          <a href="#install"><span>04</span><strong>Get Verselyr</strong><small>Run it on Linux</small></a>
-        </nav>
+            <div class="acc__panel" id="man-1">
+              Any player exposing D-Bus MPRIS2 metadata: Spotify, YouTube Music (<code>ytm-rs</code>), MPD, VLC, Cider, Firefox, and Chromium on both Wayland and X11. You can follow the active player or pin a specific player from the Music Picker.
+            </div>
+          </li>
+          <li class="acc__item">
+            <button type="button" class="acc__btn" data-acc aria-expanded="false" aria-controls="man-2">
+              <span class="acc__idx">02</span>
+              <span class="acc__q">Does audio reactivity access my microphone?</span>
+              <span class="acc__pm">+</span>
+            </button>
+            <div class="acc__panel" id="man-2" hidden>
+              No. <code>ambience.rs</code> reads only PipeWire-Pulse or PulseAudio desktop monitor loopback (<code>parec @DEFAULT_MONITOR@</code>) to measure bass, mid, treble, beat, and level bands without touching any microphone input.
+            </div>
+          </li>
+          <li class="acc__item">
+            <button type="button" class="acc__btn" data-acc aria-expanded="false" aria-controls="man-3">
+              <span class="acc__idx">03</span>
+              <span class="acc__q">What if a track has wrong or missing online lyrics?</span>
+              <span class="acc__pm">+</span>
+            </button>
+            <div class="acc__panel" id="man-3" hidden>
+              Import a local plain or enhanced <code>.lrc</code> file directly from the Music Picker — it is saved per recording and preserves word-level timestamps. Use <code>[</code> / <code>]</code> or the picker presets (<code>-1s</code> to <code>+1s</code>) to save per-song sync offsets.
+            </div>
+          </li>
+          <li class="acc__item">
+            <button type="button" class="acc__btn" data-acc aria-expanded="false" aria-controls="man-4">
+              <span class="acc__idx">04</span>
+              <span class="acc__q">What are the keyboard shortcuts?</span>
+              <span class="acc__pm">+</span>
+            </button>
+            <div class="acc__panel" id="man-4" hidden>
+              <code>Space</code> play/pause · <code>S</code> All Styles drawer · <code>T</code> Synced Transcript · <code>M</code> Minimal Corner HUD · <code>D</code> Demo preview · <code>[</code> / <code>]</code> nudge ±500 ms · <code>F</code> / <code>F11</code> fullscreen · <code>Esc</code> close or exit.
+            </div>
+          </li>
+          <li class="acc__item">
+            <button type="button" class="acc__btn" data-acc aria-expanded="false" aria-controls="man-5">
+              <span class="acc__idx">05</span>
+              <span class="acc__q">What desktop libraries are required?</span>
+              <span class="acc__pm">+</span>
+            </button>
+            <div class="acc__panel" id="man-5" hidden>
+              GTK 4.14+, OpenGL 3.3 Core, Pango, Cairo, GLib 2, Graphene, and <code>parec</code> (<code>pipewire-pulse</code> or <code>pulseaudio-utils</code>) for audio reactivity. On first launch, Verselyr runs an automatic one-time setup screen that checks each dependency and shows distro-specific install steps if anything is missing.
+            </div>
+          </li>
+        </ul>
       </div>
     </section>
 
-    <section id="showcase" class="chapter">
-      <div class="wrap">
-        <div class="chapter-label"><span>02</span> Visual styles</div>
-        <div class="section-intro">
-          <h2>One track.<br />15 ways to see it.</h2>
-          <p>From Needle kinetic reels and depth-blurred stage typography to motion scenes, native bubbles, and album-art Screen-Edge Aura. Pick a style below to see v0.2.3 in action.</p>
-        </div>
-        <div class="gallery">
-          <figure class="gallery-screen">
-            <img id="style-image" src="showcase/depth-focus.png" width="1600" height="900" alt="Depth Focus lyric style with Z-depth kinetic blur and album-art screen-edge aura" loading="lazy" />
-            <figcaption aria-live="polite">
-              <strong id="style-name">Depth Focus</strong>
-              <span id="style-caption">Z-depth kinetic blur keeps the sung word razor-sharp in the foreground while adjacent lines recede.</span>
-            </figcaption>
-          </figure>
-          <nav class="style-list" aria-label="Featured visual styles">
-            <a href="showcase/depth-focus.png" aria-current="true" data-style data-alt="Depth Focus lyric style with Z-depth kinetic blur and album-art screen-edge aura" data-caption="Z-depth kinetic blur keeps the sung word razor-sharp in the foreground while adjacent lines recede."><span>Depth Focus</span><small>Needle</small></a>
-            <a href="showcase/poster-lockup.png" data-style data-alt="Poster Lockup displaying bold condensed typography, highlight blocks, and outlined stroke words" data-caption="Bold condensed uppercase typography paired with accent highlight fills, italic connectors, and hollow stroke words."><span>Poster Lockup</span><small>Needle</small></a>
-            <a href="showcase/metro-path.png" data-style data-alt="Metro Path timeline with an illuminated orb traveling across connected word nodes" data-caption="An angled metro timeline where a glowing orb travels node to node to illuminate each word."><span>Metro Path</span><small>Needle</small></a>
-            <a href="showcase/magazine-stamp.png" data-style data-alt="Magazine Stamp stacked typography paired with a rotated vertical accent pill" data-caption="Stacked mixed-weight editorial lines stamped with a rotated vertical word badge along the margin."><span>Magazine Stamp</span><small>Needle</small></a>
-            <a href="showcase/fisheye.png" data-style data-alt="Fisheye typography bending five stacked lyric words across an optical lens" data-caption="Tight five-word optical stack warping across a cylindrical lens over Silk Drift."><span>Fisheye</span><small>Kinetic</small></a>
-            <a href="showcase/visual.png" data-style data-alt="Visual lyric style placing minimalist vector icons beside highlighted words" data-caption="Tiered phrase stack matched with crisp inline vector symbols on key lyric words."><span>Visual</span><small>Kinetic</small></a>
-            <a href="showcase/branches.png" data-style data-alt="Branches scene drawing an organic curve with glowing word nodes" data-caption="An organic branching curve draws itself across the dark stage and lights a node per word."><span>Branches</span><small>Scene</small></a>
-            <a href="showcase/native-design.png" data-style data-alt="Lyrics framed inside sleek dark message bubbles with edge-lit aura" data-caption="Minimal floating message bubbles with highlighted words over an Edge Horizon canvas."><span>Native Design</span><small>Interface</small></a>
-          </nav>
-        </div>
+    <section class="closing" aria-labelledby="closing-h">
+      <div class="closing__media" aria-hidden="true">
+        <img src="showcase/constellation.png" width="1600" height="900" loading="lazy" alt="" />
       </div>
-    </section>
-
-    <section id="sync" class="chapter">
-      <div class="wrap">
-        <div class="chapter-label"><span>03</span> The sync engine</div>
-        <div class="section-intro">
-          <h2>From your player<br />to the next word.</h2>
-          <p>Keep listening in Spotify, YouTube Music, MPD, VLC, or an MPRIS2-enabled browser. Verselyr follows the active player across Wayland and X11.</p>
+      <div class="wrap closing__content">
+        <p class="chip">v0.2.4-alpha · MIT Open Source</p>
+        <h2 class="closing__title" id="closing-h">Your screen is <em>one</em> command away.</h2>
+        <div class="hero__cta">
+          <a class="btn btn--phos" href="install.html">Install Verselyr v0.2.4 <span class="cursor" aria-hidden="true"></span></a>
+          <a class="btn btn--ghost" href="styles.html">Browse 26 styles</a>
         </div>
-        <ol class="signal-path">
-          <li><span>01 / Listen</span><h3>Find the track</h3><p>Verselyr reads the song, artwork, and playback position from your active MPRIS2 player.</p></li>
-          <li><span>02 / Sync</span><h3>Follow the words</h3><p>It prefers word timestamps from NetEase YRC and estimates word timing from synced LRCLib lines when needed.</p></li>
-          <li><span>03 / Render</span><h3>Keep the beat</h3><p>A local clock keeps the animation moving between player updates. Nudge the timing once and Verselyr remembers it for that song.</p></li>
-        </ol>
-        <figure class="app-shot">
-          <img src="assets/hero-dark.png" width="1600" height="900" loading="lazy" alt="Verselyr’s rebuilt Linux desktop stage, showing Depth Focus lyrics, album-art Screen-Edge Aura, Radial Depth Streaks, and the anchored top clock." />
-          <figcaption>The rebuilt stage pairs 15 curated lyric styles, 7 typefaces, and 7 OpenGL 3.3 shaders with album-art Screen-Edge Aura, Lock-Screen Standby, and 2.5-second auto-hiding controls.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="install" class="chapter install">
-      <div class="wrap">
-        <div class="chapter-label"><span>04</span> Download</div>
-        <div class="section-intro">
-          <div>
-            <h2>Bring the lyrics<br />to your desktop.</h2>
-            <p>Verselyr v0.2.3-alpha · Linux x86_64 and ARM64 · MIT</p>
-          </div>
-          <div class="install-actions">
-            <a class="button" href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr_0.2.3_amd64.deb">Download .deb <span aria-hidden="true">↓</span></a>
-            <a class="button" href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr-0.2.3-1.x86_64.rpm">Download .rpm <span aria-hidden="true">↓</span></a>
-            <a class="button" href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/Verselyr-0.2.3-x86_64.AppImage">AppImage <span aria-hidden="true">↓</span></a>
-            <a class="text-link" href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.3-alpha">All packages &amp; notes <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <div class="install-grid">
-          <div>
-            <h3>Install on Linux</h3>
-            <p>Requires GTK 4.14+ and OpenGL 3.3+. Verify your download with <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/SHA256SUMS.txt">SHA256SUMS.txt</a>. On ARM64, use the <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr_0.2.3_arm64.deb">Debian package</a> or <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr-0.2.3-aarch64-linux.tar.gz">portable tarball</a>.</p>
-            <pre><code># Debian / Ubuntu (x86_64)
-sudo apt install ./verselyr_0.2.3_amd64.deb
-
-# Debian / Ubuntu (ARM64)
-sudo apt install ./verselyr_0.2.3_arm64.deb
-
-# Fedora (x86_64)
-sudo dnf install ./verselyr-0.2.3-1.x86_64.rpm
-
-# Portable AppImage (x86_64)
-chmod +x Verselyr-0.2.3-x86_64.AppImage
-./Verselyr-0.2.3-x86_64.AppImage</code></pre>
-          </div>
-          <div class="help">
-            <details>
-              <summary>What is Verselyr?</summary>
-              <p>An open-source Linux lyrics visualizer built in Rust, GTK 4, and OpenGL 3.3 Core. It displays word-by-word synced lyrics across 15 curated styles, 7 typefaces, and 7 shaders with album-art Screen-Edge Aura.</p>
-            </details>
-            <details>
-              <summary>Which Linux music players work?</summary>
-              <p>Any player that exposes MPRIS2 metadata, including Spotify, YouTube Music, MPD, VLC, Firefox, and Chromium.</p>
-            </details>
-            <details>
-              <summary>Where can I download Verselyr?</summary>
-              <p>Get the portable Linux x86_64 AppImage from <a href="https://github.com/KaiX-Jr/verselyr/releases">GitHub Releases</a> or browse the <a href="https://github.com/KaiX-Jr/verselyr">source code</a>.</p>
-            </details>
-            <details>
-              <summary>Keyboard shortcuts</summary>
-              <dl class="shortcuts">
-                <div><dt>Play / pause</dt><dd><kbd>Space</kbd></dd></div>
-                <div><dt>All Styles drawer</dt><dd><kbd>S</kbd></dd></div>
-                <div><dt>Synced transcript</dt><dd><kbd>T</kbd></dd></div>
-                <div><dt>Minimal clock HUD</dt><dd><kbd>M</kbd></dd></div>
-                <div><dt>Toggle demo track</dt><dd><kbd>D</kbd></dd></div>
-                <div><dt>Nudge sync ±500 ms</dt><dd><kbd>[</kbd> <kbd>]</kbd></dd></div>
-                <div><dt>Fullscreen stage</dt><dd><kbd>F</kbd> / <kbd>F11</kbd></dd></div>
-                <div><dt>Close or exit</dt><dd><kbd>Esc</kbd></dd></div>
-              </dl>
-            </details>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="releases" class="chapter releases">
-      <div class="wrap">
-        <div class="chapter-label"><span>05</span> Releases</div>
-        <div class="section-intro">
-          <div>
-            <h2>Every release,<br />on the record.</h2>
-            <p>Each tagged build ships with Linux packages, SHA-256 checksums, and notes describing what changed.</p>
-          </div>
-          <a class="text-link" href="https://github.com/KaiX-Jr/verselyr/releases">All releases on GitHub <span aria-hidden="true">↗</span></a>
-        </div>
-        <ol class="release-list">
-          <li>
-            <div class="release-head">
-              <h3>v0.2.3-alpha</h3>
-              <span class="release-tag">Latest alpha</span>
-              <time datetime="2026-12-06">6 Dec 2026</time>
-            </div>
-            <ul class="release-notes">
-              <li>Complete GTK 4 &amp; OpenGL 3.3 UI rebuild with dark floating capsules, 15 curated styles, 7 typefaces, and optional intra-song phrase switching.</li>
-              <li>Four Needle kinetic styles (<code>Depth Focus</code>, <code>Poster Lockup</code>, <code>Metro Path</code>, <code>Magazine Stamp</code>) alongside Kinetic type, Motion scenes, and <code>Native Design</code> / <code>Synced Transcript</code>.</li>
-              <li>7 OpenGL 3.3 Core background shaders paired with album-art-matched Screen-Edge Aura, toggleable Radial Depth Streaks, Lock-Screen Standby, and anchored top clock.</li>
-              <li>New Music Picker &amp; 4-step Diagnostics pill, pinned style &amp; gradient drawer tiles, Minimal Corner HUD (<code>M</code>), and 2.5-second auto-hiding HUD chrome.</li>
-              <li>60 fps rendering optimizations via <code>Arc&lt;LyricTrack&gt;</code>, cached GL uniform locations, and thread-local Pango font descriptions.</li>
-            </ul>
-            <div class="release-links">
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/Verselyr-0.2.3-x86_64.AppImage">AppImage</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr_0.2.3_amd64.deb">.deb</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr-0.2.3-1.x86_64.rpm">.rpm</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr-0.2.3-x86_64-linux.tar.gz">.tar.gz</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr_0.2.3_arm64.deb">ARM64 .deb</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr-0.2.3-aarch64-linux.tar.gz">ARM64 .tar.gz</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/SHA256SUMS.txt">Checksums</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.3-alpha">Release notes <span aria-hidden="true">↗</span></a>
-            </div>
-          </li>
-          <li>
-            <div class="release-head">
-              <h3>v0.2.2-alpha</h3>
-              <time datetime="2026-11-29">29 Nov 2026</time>
-            </div>
-            <ul class="release-notes">
-              <li>Lyric matching keeps live, acoustic, and edited recordings distinct.</li>
-              <li>Enhanced <code>.lrc</code> imports preserve word timing and are remembered per recording.</li>
-              <li>Transcript clicks respect saved timing offsets.</li>
-              <li>Reduce Motion keeps word highlighting steady. Narrow windows get a two-row toolbar and keyboard access to Playback &amp; Sync.</li>
-              <li>ARM64 Debian and tarball downloads join the four x86_64 packages.</li>
-            </ul>
-            <div class="release-links">
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/Verselyr-0.2.2-x86_64.AppImage">AppImage</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr_0.2.2_amd64.deb">.deb</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-1.x86_64.rpm">.rpm</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-x86_64-linux.tar.gz">.tar.gz</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr_0.2.2_arm64.deb">ARM64 .deb</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/verselyr-0.2.2-aarch64-linux.tar.gz">ARM64 .tar.gz</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.2-alpha/SHA256SUMS.txt">Checksums</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.2-alpha">Release notes <span aria-hidden="true">↗</span></a>
-            </div>
-          </li>
-          <li>
-            <div class="release-head">
-              <h3>v0.2.1-alpha</h3>
-              <time datetime="2026-11-28">28 Nov 2026</time>
-            </div>
-            <ul class="release-notes">
-              <li>Lyrics and artwork load in the background, so transport controls stay responsive. Skipped tracks cancel their lookups.</li>
-              <li>New no-player, searching, and no-match states, with a built-in demo and local <code>.lrc</code> import.</li>
-              <li>Pin a specific MPRIS player, or keep following whichever player is active.</li>
-              <li>Lyric and background animation stop redrawing while playback is paused.</li>
-              <li>AppImage, <code>.deb</code>, <code>.rpm</code>, and portable <code>.tar.gz</code> builds with checksums.</li>
-            </ul>
-            <div class="release-links">
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/Verselyr-0.2.1-x86_64.AppImage">AppImage</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr_0.2.1_amd64.deb">.deb</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-1.x86_64.rpm">.rpm</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/verselyr-0.2.1-x86_64-linux.tar.gz">.tar.gz</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.1-alpha/SHA256SUMS.txt">Checksums</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.1-alpha">Release notes <span aria-hidden="true">↗</span></a>
-            </div>
-          </li>
-          <li>
-            <div class="release-head">
-              <h3>v0.2.0-alpha</h3>
-              <time datetime="2026-11-27">27 Nov 2026</time>
-            </div>
-            <ul class="release-notes">
-              <li>Six new styles: Vinyl Spin, Cassette, Polaroid, Audio Spectrum, Karaoke Sweep, and Kinetic Poster.</li>
-              <li>Border glow shader plus the Native Design and Messages Thread interface styles.</li>
-              <li>First release with AppImage, <code>.deb</code>, <code>.rpm</code>, <code>.tar.gz</code>, and Arch Linux packaging.</li>
-            </ul>
-            <div class="release-links">
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/Verselyr-0.2.0-x86_64.AppImage">AppImage</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/verselyr_0.2.0_amd64.deb">.deb</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/verselyr-0.2.0-1.x86_64.rpm">.rpm</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/verselyr-0.2.0-x86_64-linux.tar.gz">.tar.gz</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.0-alpha/SHA256SUMS.txt">Checksums</a>
-              <a href="https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.0-alpha">Release notes <span aria-hidden="true">↗</span></a>
-            </div>
-          </li>
-        </ol>
+        <p class="closing__note">Local AppImage verified with SHA256SUMS · GTK 4 &amp; OpenGL 3.3 Core</p>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="wrap footer-inner">
-      <a class="brand" href="#top"><img src="assets/favicon.svg" alt="" width="28" height="28" /> Verselyr</a>
-      <nav aria-label="Footer">
-        <a href="https://github.com/KaiX-Jr/verselyr">GitHub</a>
-        <a href="https://github.com/KaiX-Jr/verselyr/releases">Releases</a>
-      </nav>
-      <a href="https://github.com/KaiX-Jr/verselyr/blob/main/LICENSE.md">MIT License</a>
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot__grid">
+        <div>
+          <p class="foot__head">// verselyr</p>
+          <p class="mono" style="color: var(--dim); font-size: var(--text-xs);">Real-time, word-by-word kinetic lyrics visualizer for Linux desktops. Written in Rust.</p>
+        </div>
+        <div>
+          <p class="foot__head">// explore</p>
+          <div class="foot__links">
+            <a href="#stages">./stages</a>
+            <a href="#engine">./engine</a>
+            <a href="#showcase">./showcase</a>
+            <a href="styles.html">./26-styles</a>
+          </div>
+        </div>
+        <div>
+          <p class="foot__head">// install</p>
+          <div class="foot__links">
+            <a href="install.html?pkg=appimage">AppImage (x86_64)</a>
+            <a href="install.html?pkg=deb">Debian / Ubuntu (.deb)</a>
+            <a href="install.html?pkg=rpm">Fedora (.rpm)</a>
+            <a href="install.html?pkg=tarball">Portable .tar.gz</a>
+          </div>
+        </div>
+        <div>
+          <p class="foot__head">// source</p>
+          <div class="foot__links">
+            <a href="https://github.com/KaiX-Jr/verselyr">GitHub repository</a>
+            <a href="https://github.com/KaiX-Jr/verselyr/releases">All releases</a>
+            <a href="https://github.com/KaiX-Jr/verselyr/blob/main/CHANGELOG.md">Changelog</a>
+            <a href="llms.txt">llms.txt</a>
+          </div>
+        </div>
+      </div>
+
+      <p class="foot__wordmark" aria-hidden="true">VERSELYR</p>
+
+      <div class="foot__bar">
+        <span>MIT License · Swapnoneel Mondal (KaiX-Jr) · Linux x86_64 &amp; ARM64</span>
+        <span>exit 0</span>
+      </div>
     </div>
   </footer>
 </body>

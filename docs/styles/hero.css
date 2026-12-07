@@ -1,0 +1,310 @@
+/* Fullscreen CRT Terminal Boot & Interactive Radar Stage Hero. */
+.hero {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero__poster {
+  position: absolute;
+  inset: 0;
+  z-index: -4;
+  transition: opacity 700ms var(--ease);
+}
+
+.hero.is-live .hero__poster {
+  opacity: 0;
+}
+
+.hero__poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.45) brightness(0.42) contrast(1.25) hue-rotate(45deg);
+}
+
+.hero__ghost {
+  position: absolute;
+  right: -2vw;
+  top: 50%;
+  transform: translate3d(0, -54%, 0);
+  z-index: -3;
+  font-family: var(--font-display);
+  font-size: var(--text-ghost);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: var(--deep);
+  text-shadow: 0 0 40px var(--phos-28);
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero__stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  mix-blend-mode: screen;
+}
+
+.hero__scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 220px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--phos-06), transparent);
+  animation: roll 7s linear infinite;
+}
+
+/* CRT curved bezel inset */
+.bezel {
+  position: absolute;
+  inset: calc(var(--navh) + 6px) 14px 14px;
+  z-index: 1;
+  border-radius: var(--radius-bezel);
+  border: 1px solid var(--phos-28);
+  box-shadow: var(--shadow-crt);
+  pointer-events: none;
+}
+
+/* Radar compass reticle */
+.radar {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.radar__tick {
+  position: absolute;
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  color: var(--dim);
+  opacity: 0.68;
+}
+
+.radar__tick--n { top: calc(var(--navh) + 28px); left: 50%; transform: translateX(-50%); }
+.radar__tick--e { right: 34px; top: 50%; transform: translateY(-50%); }
+.radar__tick--s { bottom: 28px; left: 50%; transform: translateX(-50%); }
+.radar__tick--w { left: 34px; top: 50%; transform: translateY(-50%); }
+
+.radar__brg {
+  position: absolute;
+  right: calc(var(--gut) + 22px);
+  top: calc(var(--navh) + 32px);
+  font-size: var(--text-xs);
+  color: var(--phos);
+  letter-spacing: 0.1em;
+  border: var(--line);
+  background: var(--black-72);
+  padding: 5px 10px;
+}
+
+/* Radar blips illuminated by sweep */
+.blip {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  opacity: calc(0.28 + 0.72 * var(--lit, 0.2));
+  transform: translate3d(-50%, -50%, 0);
+}
+
+.blip__dot {
+  width: 8px;
+  height: 8px;
+  background: var(--amber);
+  box-shadow: 0 0 12px var(--amber);
+}
+
+.blip__label {
+  border: var(--line);
+  background: var(--black-86);
+  padding: 4px 8px;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--white);
+  white-space: nowrap;
+}
+
+.blip__label small {
+  display: block;
+  color: var(--dim);
+}
+
+.blip--a { left: 72%; top: 34%; }
+.blip--b { left: 82%; top: 56%; }
+.blip--c { left: 61%; top: 68%; }
+
+/* Pointer inspection amber lens */
+.lens-ring {
+  position: absolute;
+  left: var(--lens-x, 68%);
+  top: var(--lens-y, 44%);
+  width: 150px;
+  height: 150px;
+  z-index: 2;
+  transform: translate3d(-50%, -50%, 0);
+  border: 1px solid var(--amber-45);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--amber-16), transparent 68%);
+  pointer-events: none;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 10px;
+}
+
+.lens-ring span {
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+  background: var(--black-86);
+  padding: 2px 6px;
+  border: var(--line-amber);
+}
+
+/* Flow container inside bezel so bootlog and copy never overlap nav or each other */
+.hero__inner {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: clamp(14px, 2.6vh, 38px);
+  padding: calc(var(--navh) + 22px) calc(var(--gut) + 12px) clamp(26px, 4.4vh, 58px);
+}
+
+/* Top-left terminal boot log */
+.bootlog {
+  font-family: var(--font-text);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--dim);
+  background: var(--black-72);
+  border-left: var(--line-bright);
+  padding: 6px 12px;
+  pointer-events: none;
+}
+
+.bootlog b {
+  color: var(--phos);
+  font-weight: 600;
+}
+
+/* Bottom-left primary hero copy */
+.hero__copy {
+  width: min(650px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(10px, 1.8vh, 16px);
+  margin-top: auto;
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, min(5.4vw, 8.2vh), 5.4rem);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  color: var(--white);
+  filter: drop-shadow(0 0 6px var(--phos-55));
+}
+
+.hero__sub {
+  max-width: 54ch;
+  color: var(--white);
+  opacity: 0.9;
+}
+
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  font-size: var(--text-xs);
+  color: var(--dim);
+  padding-top: 2px;
+}
+
+.proof li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.proof li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--phos);
+  flex-shrink: 0;
+}
+
+.proof__bar {
+  display: inline-block;
+  width: 70px;
+  height: 7px;
+  border: var(--line-amber);
+  background: var(--panel);
+  position: relative;
+  overflow: hidden;
+}
+
+.proof__bar > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--amber);
+  transform-origin: left center;
+  transform: scaleX(0.84);
+}
+
+@media (max-width: 760px) {
+  .hero {
+    min-height: max(580px, 100dvh);
+  }
+
+  .bezel {
+    inset: calc(var(--navh) + 4px) 6px 8px;
+  }
+
+  .bootlog,
+  .blip span,
+  .radar__tick,
+  .radar__brg,
+  .lens-ring {
+    display: none;
+  }
+
+  .hero__ghost {
+    font-size: 38vw;
+    top: 38%;
+  }
+
+  .hero__inner {
+    padding: calc(var(--navh) + 22px) var(--gut) 24px;
+  }
+
+  .hero__title {
+    font-size: clamp(2.1rem, 9.8vw, 2.9rem);
+  }
+}

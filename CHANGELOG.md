@@ -6,6 +6,20 @@ Notable changes to Verselyr, organized by release. For downloads and release-spe
 
 ---
 
+## [v0.2.4-alpha](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-alpha) · 2026-12-07
+
+**Alpha · 26 curated lyric styles · 5-band audio reactivity · Kinetic Word Bloom · Guided First-Time Setup**
+
+### Highlights
+- **One-Time First-Time Setup Screen (`setup.rs`)**: Automatically runs on initial launch to verify GTK 4.14+, OpenGL 3.3 Core & libepoxy, Pango/Cairo/GLib 2/Graphene + editorial font families, `parec` PipeWire/PulseAudio loopback, and D-Bus MPRIS2 player sync — with auto-detected distro tabs (`Ubuntu / Debian`, `Fedora / RPM`, `Arch / CachyOS`, `openSUSE`), copyable install commands, starter style presets, and `Screen → Run setup check…` re-entry.
+- **26 Curated Lyric Styles (+11 New Stages in `styles_extended.rs`)**:
+  - *Needle Kinetic* (+4): `Spotlight Beam`, `Duet Split`, `Marquee Tape`, `Split Flap`.
+  - *Audio Kinetic* (+3): `Wave Baseline`, `Echo Trail`, `Audio Equalizer` powered by live 5-band `AudioBands` (`bass`, `mid`, `treble`, `beat`, `level`) from `parec @DEFAULT_MONITOR@`.
+  - *Motion Scenes* (+3): `Terminal Stream`, `Piano Roll`, `Orbital Ring`.
+  - *Native & Sheet* (+1): `Notification Stack`.
+- **OpenGL Kinetic Word Bloom & Pinned Pool Cycling**: Added `Kinetic word bloom` (`WORD_BLOOM_OVERLAY_FRAG` toggle in **Screen**) and **Pinned Pool** phrase cycling alongside `Reel Auto-Cycle` in the **Styles** drawer.
+- **Revamped Bootloader-Aesthetic Docs Website (`docs/`)**: Static multi-page experience (`index.html`, `styles.html`, `install.html`) with live lyric canvas telemetry, 26-style explorer filters, and interactive SHA-256 package installer.
+
 ## [v0.2.3-alpha](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.3-alpha) · 2026-12-06
 
 **Alpha · Rebuilt GTK 4 & OpenGL 3.3 UI · 15 curated lyric styles · 7 typefaces · 7 shaders**
