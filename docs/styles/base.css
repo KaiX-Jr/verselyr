@@ -251,6 +251,10 @@ pre {
   box-shadow: none;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .cursor {
   display: inline-block;
   width: 0.55em;
