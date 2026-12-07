@@ -1067,7 +1067,12 @@ fn build_ui(app: &Application) {
                     show_transcript,
                     (previewing, playing, !use_demo && g.fetching_lyrics),
                 );
-                let has_bg_anim = (playing || previewing) && g.background.is_animated() && !g.reduced_motion;
+                let has_overlay_anim = (g.edge_aura && g.background != BackgroundPreset::EdgeHorizon)
+                    || g.radial_streaks
+                    || g.word_bloom;
+                let has_bg_anim = (playing || previewing)
+                    && !g.reduced_motion
+                    && (g.background.is_animated() || has_overlay_anim);
                 let has_lyric_anim = (playing || previewing) && (!g.reduced_motion || show_transcript);
                 let ptr = g.background.accepts_pointer() && g.pointer_inside;
 

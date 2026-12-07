@@ -323,12 +323,14 @@ void main() {
   float edgeDist = clamp(1.0 - rim, 0.0, 1.0);
 
   float angle = atan(uv.y - 0.5, (uv.x - 0.5) * aspect);
-  float wave = 0.5 + 0.5 * sin(angle * 2.0 - uTime * 1.1);
-  float energy = clamp(uBeat * 0.75 + uBass * 0.65 + uWordEnergy * 0.55, 0.0, 1.5);
+  float wave = 0.5 + 0.5 * sin(angle * 2.0 - uTime * 1.45);
+  float shimmer = 0.5 + 0.5 * cos(angle * 3.0 + uTime * 1.05);
+  float energy = clamp(uBeat * 0.85 + uBass * 0.72 + uWordEnergy * 0.65, 0.0, 1.6);
 
-  vec3 rimCol = mix(uSecondary, uHighlight, wave);
-  float lineGlow = exp(-edgeDist * 90.0) * (0.95 + 0.45 * energy);
-  float halo = exp(-edgeDist * 16.0) * (0.35 + 0.32 * energy);
+  vec3 rimCol = mix(uSecondary, uHighlight, 0.20 + 0.80 * wave);
+  float haloFalloff = mix(19.0, 8.5, clamp(energy * 0.72, 0.0, 1.0));
+  float lineGlow = exp(-edgeDist * 88.0) * (0.65 + 0.70 * energy) * (0.62 + 0.38 * shimmer);
+  float halo = exp(-edgeDist * haloFalloff) * (0.22 + 0.42 * energy) * (0.48 + 0.52 * wave);
   vec3 col = vec3(0.004, 0.004, 0.007) + rimCol * (lineGlow + halo);
   o = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
@@ -367,24 +369,27 @@ void main() {
   float edgeDist = clamp(1.0 - rim, 0.0, 1.0);
 
   float angle = atan(uv.y - 0.5, (uv.x - 0.5) * aspect);
-  float arcA = 0.5 + 0.5 * sin(angle * 2.0 - uTime * 0.85);
-  float arcB = 0.5 + 0.5 * cos(angle * 3.0 + uTime * 0.55);
-  float energy = clamp(uBeat * 0.68 + uBass * 0.62 + uWordEnergy * 0.52, 0.0, 1.35);
+  float sweepA = 0.5 + 0.5 * sin(angle * 2.0 - uTime * 1.35);
+  float sweepB = 0.5 + 0.5 * cos(angle * 3.0 + uTime * 0.92);
+  float pulse = 0.5 + 0.5 * sin(uTime * 2.4 + angle * 1.0);
+  float energy = clamp(uBeat * 0.85 + uBass * 0.72 + uWordEnergy * 0.62, 0.0, 1.55);
 
-  vec3 hiVivid = saturate_vivid(uHighlight, 1.65);
-  vec3 secVivid = saturate_vivid(uSecondary, 1.55);
-  vec3 rimColor = mix(secVivid, hiVivid, 0.45 + 0.45 * arcA);
+  vec3 hiVivid = saturate_vivid(uHighlight, 1.70);
+  vec3 secVivid = saturate_vivid(uSecondary, 1.60);
+  vec3 rimColor = mix(secVivid, hiVivid, 0.20 + 0.75 * sweepA);
   if (uHasAlbum > 0.5) {
-    vec2 artUv = clamp(mix(uv, vec2(0.5), 0.12), 0.02, 0.98);
+    vec2 drift = vec2(cos(uTime * 0.48), sin(uTime * 0.39)) * 0.11;
+    vec2 artUv = clamp(mix(uv, vec2(0.5), 0.14) + drift, 0.02, 0.98);
     vec3 edgeArt = texture(uAlbum, artUv).rgb;
-    vec3 vividArt = saturate_vivid(edgeArt, 2.0);
-    rimColor = mix(vividArt, hiVivid, 0.28 + 0.18 * arcA);
+    vec3 vividArt = saturate_vivid(edgeArt, 2.05);
+    rimColor = mix(vividArt, mix(hiVivid, secVivid, sweepB), 0.24 + 0.46 * sweepA);
   }
 
-  float razorRim = exp(-edgeDist * 105.0) * (0.44 + 0.28 * energy);
-  float softAura = exp(-edgeDist * 18.0) * (0.20 + 0.20 * energy) * (0.65 + 0.35 * arcB);
+  float haloFalloff = mix(20.0, 9.0, clamp(energy * 0.70, 0.0, 1.0));
+  float razorRim = exp(-edgeDist * 96.0) * (0.34 + 0.48 * energy) * (0.58 + 0.42 * sweepB);
+  float softAura = exp(-edgeDist * haloFalloff) * (0.14 + 0.34 * energy) * (0.42 + 0.46 * sweepA + 0.12 * pulse);
   vec3 col = rimColor * (razorRim + softAura);
-  o = vec4(clamp(col, 0.0, 0.88), 1.0);
+  o = vec4(clamp(col, 0.0, 0.92), 1.0);
 }
 "#;
 
@@ -769,24 +774,33 @@ impl GlStage {
         let dt = now.duration_since(self.last_frame).as_secs_f32().min(0.1);
         self.last_frame = now;
 
-        if !reduced_motion && preset != BackgroundPreset::PureVoid {
+        let overlay_active = (edge_aura && preset != BackgroundPreset::EdgeHorizon)
+            || radial_streaks
+            || word_bloom;
+        if !reduced_motion && (preset != BackgroundPreset::PureVoid || overlay_active) {
             self.time_secs += dt * if playing { 1.0 } else { 0.35 };
         }
 
         let rate = 1.0 - (-10.0 * dt).exp();
+        let fallback_beat = if playing && !reduced_motion {
+            0.18 + 0.24 * (self.time_secs * 2.2).sin().abs() + 0.28 * word_energy
+        } else {
+            0.06
+        };
         let target_beat = if bands.beat > 0.02 {
-            bands.beat
-        } else if playing && !reduced_motion {
-            0.22 + 0.12 * (self.time_secs * 2.1).sin().abs()
+            (bands.beat * 1.15 + 0.20 * word_energy).clamp(0.0, 1.0)
+        } else {
+            fallback_beat.clamp(0.0, 1.0)
+        };
+        let fallback_bass = if playing && !reduced_motion {
+            0.20 + 0.26 * (self.time_secs * 1.45).sin().abs() + 0.22 * word_energy
         } else {
             0.08
         };
         let target_bass = if bands.bass > 0.02 {
-            bands.bass
-        } else if playing && !reduced_motion {
-            0.26 + 0.14 * (self.time_secs * 1.4).sin().abs()
+            bands.bass.max(fallback_bass * 0.45)
         } else {
-            0.10
+            fallback_bass.clamp(0.0, 1.0)
         };
         self.smooth_bands.beat += (target_beat - self.smooth_bands.beat) * rate;
         self.smooth_bands.bass += (target_bass - self.smooth_bands.bass) * rate;
@@ -879,12 +893,12 @@ impl GlStage {
             }
 
             // Reel 1 Radial Speed-Line Streaks (screen blend preserves saturated color)
-            if radial_streaks && !reduced_motion && preset != BackgroundPreset::PureVoid {
+            if radial_streaks && !reduced_motion {
                 self.draw_screen_overlay(&self.prog_radial_streaks, palette, track_seed, prev_fbo, false);
             }
 
             // Kinetic word-onset bloom / subtle spectral fringe (screen blend)
-            if word_bloom && !reduced_motion && preset != BackgroundPreset::PureVoid {
+            if word_bloom && !reduced_motion {
                 self.draw_screen_overlay(&self.prog_word_bloom, palette, track_seed, prev_fbo, false);
             }
 
