@@ -1,6 +1,6 @@
 # Maintainer: KaiX-Jr <https://github.com/KaiX-Jr/verselyr>
 pkgname=verselyr-bin
-pkgver=0.2.3
+pkgver=0.2.4
 pkgrel=1
 pkgdesc="Real-time word-by-word kinetic lyrics visualizer for Linux (prebuilt binary)"
 arch=('x86_64')
@@ -11,7 +11,7 @@ conflicts=('verselyr')
 depends=('gtk4' 'libepoxy' 'libglvnd' 'pango' 'cairo' 'glib2' 'graphene')
 optdepends=('pipewire-pulse: audio-reactive lyric styles' 'pulseaudio-utils: audio-reactive lyric styles')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/KaiX-Jr/verselyr/releases/download/v${pkgver}-alpha/verselyr-${pkgver}-x86_64-linux.tar.gz")
-sha256sums=('9871fc2d9937425397698dd5d61c2637c108698bab3691db1e7da87bc72f66ec')
+sha256sums=('e08f79b4633d6b843e1675dfc33a6247f53a6349b1a9ada1612c83c97846a681')
 
 package() {
     cd "$srcdir/verselyr-${pkgver}-x86_64-linux"

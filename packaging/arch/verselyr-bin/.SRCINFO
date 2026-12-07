@@ -1,6 +1,6 @@
 pkgbase = verselyr-bin
 	pkgdesc = Real-time word-by-word kinetic lyrics visualizer for Linux (prebuilt binary)
-	pkgver = 0.2.3
+	pkgver = 0.2.4
 	pkgrel = 1
 	url = https://kaix-jr.github.io/verselyr/
 	arch = x86_64
@@ -16,7 +16,7 @@ pkgbase = verselyr-bin
 	optdepends = pulseaudio-utils: audio-reactive lyric styles
 	provides = verselyr
 	conflicts = verselyr
-	source = verselyr-bin-0.2.3.tar.gz::https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.3-alpha/verselyr-0.2.3-x86_64-linux.tar.gz
-	sha256sums = 9871fc2d9937425397698dd5d61c2637c108698bab3691db1e7da87bc72f66ec
+	source = verselyr-bin-0.2.4.tar.gz::https://github.com/KaiX-Jr/verselyr/releases/download/v0.2.4-alpha/verselyr-0.2.4-x86_64-linux.tar.gz
+	sha256sums = e08f79b4633d6b843e1675dfc33a6247f53a6349b1a9ada1612c83c97846a681
 
 pkgname = verselyr-bin
