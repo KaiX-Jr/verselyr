@@ -134,6 +134,7 @@ impl SetupReport {
     }
 }
 
+#[cfg(not(target_os = "windows"))]
 pub fn find_binary_in_path(bin: &str) -> Option<PathBuf> {
     let path_var = std::env::var_os("PATH")?;
     for dir in std::env::split_paths(&path_var) {
@@ -145,6 +146,7 @@ pub fn find_binary_in_path(bin: &str) -> Option<PathBuf> {
     None
 }
 
+#[cfg(not(target_os = "windows"))]
 fn find_shared_library(names: &[&str]) -> bool {
     if let Some(ld_paths) = std::env::var_os("LD_LIBRARY_PATH") {
         for dir in std::env::split_paths(&ld_paths) {
@@ -167,6 +169,7 @@ fn find_shared_library(names: &[&str]) -> bool {
         .any(|dir| names.iter().any(|name| std::path::Path::new(dir).join(name).exists()))
 }
 
+#[cfg(not(target_os = "windows"))]
 fn audio_socket_active() -> bool {
     let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR") else {
         return false;
@@ -175,6 +178,7 @@ fn audio_socket_active() -> bool {
     base.join("pipewire-0").exists() || base.join("pulse/native").exists()
 }
 
+#[cfg(not(target_os = "windows"))]
 fn has_session_bus(live_players: usize) -> bool {
     if live_players > 0 || std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_some() {
         return true;
@@ -183,6 +187,7 @@ fn has_session_bus(live_players: usize) -> bool {
         .is_some_and(|dir| PathBuf::from(dir).join("bus").exists())
 }
 
+#[cfg(not(target_os = "windows"))]
 fn detected_display_server() -> &'static str {
     let backend = std::env::var("GDK_BACKEND").unwrap_or_default();
     if backend.eq_ignore_ascii_case("x11") {
@@ -196,7 +201,121 @@ fn detected_display_server() -> &'static str {
     }
 }
 
+#[cfg(target_os = "windows")]
+fn find_windows_dll(names: &[&str]) -> bool {
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(parent) = exe.parent() {
+            dirs.push(parent.to_path_buf());
+        }
+    }
+    if let Some(path_var) = std::env::var_os("PATH") {
+        dirs.extend(std::env::split_paths(&path_var));
+    }
+    if let Some(sys_root) = std::env::var_os("SystemRoot") {
+        dirs.push(PathBuf::from(sys_root).join("System32"));
+    }
+    dirs.iter()
+        .any(|dir| names.iter().any(|name| dir.join(name).is_file()))
+}
+
+#[cfg(target_os = "windows")]
+pub fn probe_system(
+    gl_error: Option<&str>,
+    pango_ctx: Option<&gtk4::pango::Context>,
+    live_players: usize,
+) -> SetupReport {
+    let gtk_maj = gtk4::major_version();
+    let gtk_min = gtk4::minor_version();
+    let gtk_mic = gtk4::micro_version();
+    let gtk_ok = (gtk_maj, gtk_min) >= (4, 14);
+    let gtk_check = DepCheck {
+        name: "GTK 4 Display Toolkit (>= 4.14)",
+        required: true,
+        status: if gtk_ok { CheckStatus::Pass } else { CheckStatus::Fail },
+        detail: format!("Detected GTK {gtk_maj}.{gtk_min}.{gtk_mic}"),
+        help: "Powers the borderless desktop stage, drawers, and floating controls.",
+    };
+
+    let has_epoxy = find_windows_dll(&["libepoxy-0.dll", "epoxy-0.dll"]);
+    let has_gl = find_windows_dll(&["opengl32.dll"]);
+    let (gl_status, gl_detail) = match gl_error {
+        Some(err) => (CheckStatus::Fail, format!("OpenGL initialization error: {err}")),
+        None if has_gl && has_epoxy => (
+            CheckStatus::Pass,
+            "OpenGL 3.3 Core / WGL & libepoxy verified".to_string(),
+        ),
+        None if has_gl => (
+            CheckStatus::Pass,
+            "OpenGL 3.3 Core / WGL (opengl32.dll) verified".to_string(),
+        ),
+        None => (
+            CheckStatus::Warn,
+            "OpenGL runtime active (DLL path check inconclusive)".to_string(),
+        ),
+    };
+    let gl_check = DepCheck {
+        name: "OpenGL 3.3 Core & WGL",
+        required: true,
+        status: gl_status,
+        detail: gl_detail,
+        help: "Drives Screen-Edge Aura, Radial Streaks, Album Aura, and Kinetic Word Bloom shaders.",
+    };
+
+    let pango_ver = gtk4::pango::version_string();
+    let matched_fonts = pango_ctx
+        .map(|ctx| {
+            let names: Vec<String> = ctx
+                .list_families()
+                .iter()
+                .map(|f| f.name().to_ascii_lowercase())
+                .collect();
+            ["inter", "segoe ui", "space grotesk", "fraunces", "noto sans", "adwaita"]
+                .iter()
+                .filter(|needle| names.iter().any(|f| f.contains(**needle)))
+                .count()
+        })
+        .unwrap_or(0);
+    let typo_check = DepCheck {
+        name: "Pango · Cairo · GLib 2 · Graphene + Fonts",
+        required: true,
+        status: if matched_fonts >= 1 {
+            CheckStatus::Pass
+        } else {
+            CheckStatus::Warn
+        },
+        detail: format!("Pango {pango_ver} active · {matched_fonts}/6 recommended font families found"),
+        help: "Renders kinetic typography and smooth lock-screen clocks cleanly.",
+    };
+
+    let audio_check = DepCheck {
+        name: "Desktop Audio Loopback (WASAPI)",
+        required: false,
+        status: CheckStatus::Pass,
+        detail: "Windows Core Audio (WASAPI) loopback built in — no extra tools required".to_string(),
+        help: "Fuels Wave Baseline, Echo Trail, Audio Equalizer, and beat bloom without mic access.",
+    };
+
+    let smtc_check = DepCheck {
+        name: "Windows Media Sync (SMTC)",
+        required: false,
+        status: CheckStatus::Pass,
+        detail: if live_players > 0 {
+            format!("Windows Desktop · SMTC active ({live_players} media session(s) detected)")
+        } else {
+            "Windows Desktop · SMTC ready (start Spotify, Apple Music, Edge, or Chrome anytime)".to_string()
+        },
+        help: "Follows active songs automatically, or enable Demo mode below to explore offline.",
+    };
+
+    SetupReport {
+        checks: vec![gtk_check, gl_check, typo_check, audio_check, smtc_check],
+        detected_distro: DistroFamily::detect(),
+    }
+}
+
 /// Probes GTK, OpenGL/libepoxy, typography/font families, `parec` loopback, and D-Bus MPRIS2 availability.
+#[cfg(not(target_os = "windows"))]
 pub fn probe_system(
     gl_error: Option<&str>,
     pango_ctx: Option<&gtk4::pango::Context>,
@@ -342,7 +461,7 @@ pub fn create_setup_overlay(
     card.add_css_class("setup-card");
     card.set_size_request(860, -1);
 
-    let eyebrow = Label::new(Some("FIRST-TIME SETUP · VERSELYR v0.2.4-HOTFIX"));
+    let eyebrow = Label::new(Some("FIRST-TIME SETUP · VERSELYR v0.2.5-alpha"));
     eyebrow.add_css_class("verci-eyebrow");
     eyebrow.set_xalign(0.0);
 
@@ -399,7 +518,11 @@ pub fn create_setup_overlay(
 
     let guide_box = GtkBox::new(Orientation::Vertical, 8);
     guide_box.add_css_class("diag-card");
-    let guide_hdr = Label::new(Some("INSTALL MISSING DEPENDENCIES"));
+    let guide_hdr = Label::new(Some(if cfg!(target_os = "windows") {
+        "OPTIONAL WINDOWS FONTS & RUNTIME"
+    } else {
+        "INSTALL MISSING DEPENDENCIES"
+    }));
     guide_hdr.add_css_class("verci-eyebrow");
     guide_hdr.set_xalign(0.0);
     guide_box.append(&guide_hdr);
@@ -422,17 +545,25 @@ pub fn create_setup_overlay(
         distro_tabs.insert(&btn, -1);
         tab_btns.push((d, btn));
     }
-    guide_box.append(&distro_tabs);
+    if !cfg!(target_os = "windows") {
+        guide_box.append(&distro_tabs);
+    }
 
-    let steps_lbl = Label::new(Some(
-        "1. Open your terminal and run the command below.\n2. (Optional fonts) Run the font line for crisp editorial styles.\n3. Return here and click Re-check Dependencies.",
-    ));
+    let steps_lbl = Label::new(Some(if cfg!(target_os = "windows") {
+        "Windows includes WASAPI loopback audio and SMTC media sync out of the box. Optionally install the Inter font from Google Fonts for editorial lyric styles, then click Re-check."
+    } else {
+        "1. Open your terminal and run the command below.\n2. (Optional fonts) Run the font line for crisp editorial styles.\n3. Return here and click Re-check Dependencies."
+    }));
     steps_lbl.add_css_class("verci-muted");
     steps_lbl.set_xalign(0.0);
     steps_lbl.set_wrap(true);
     guide_box.append(&steps_lbl);
 
-    let cmd_lbl = Label::new(Some(selected_distro.get().install_command()));
+    let cmd_lbl = Label::new(Some(if cfg!(target_os = "windows") {
+        "https://fonts.google.com/specimen/Inter"
+    } else {
+        selected_distro.get().install_command()
+    }));
     cmd_lbl.add_css_class("setup-code");
     cmd_lbl.set_xalign(0.0);
     cmd_lbl.set_wrap(true);
@@ -444,17 +575,25 @@ pub fn create_setup_overlay(
     font_cmd_lbl.set_xalign(0.0);
     font_cmd_lbl.set_wrap(true);
     font_cmd_lbl.set_selectable(true);
-    guide_box.append(&font_cmd_lbl);
+    if !cfg!(target_os = "windows") {
+        guide_box.append(&font_cmd_lbl);
+    }
 
     let copy_row = GtkBox::new(Orientation::Horizontal, 8);
-    let copy_btn = Button::with_label("Copy Install Command");
+    let copy_btn = Button::with_label(if cfg!(target_os = "windows") {
+        "Copy Font Link"
+    } else {
+        "Copy Install Command"
+    });
     copy_btn.add_css_class("verci-btn");
     let copy_fonts_btn = Button::with_label("Copy Font Command");
     copy_fonts_btn.add_css_class("verci-btn");
     let copy_status = Label::new(Some(""));
     copy_status.add_css_class("verci-dim");
     copy_row.append(&copy_btn);
-    copy_row.append(&copy_fonts_btn);
+    if !cfg!(target_os = "windows") {
+        copy_row.append(&copy_fonts_btn);
+    }
     copy_row.append(&copy_status);
     guide_box.append(&copy_row);
 
@@ -570,7 +709,11 @@ pub fn create_setup_overlay(
     }
 
     wire_copy_button(&copy_btn, &selected_distro, &root, &copy_status, |d| {
-        (d.install_command(), "Copied install command ✓")
+        if cfg!(target_os = "windows") {
+            ("https://fonts.google.com/specimen/Inter", "Copied font link ✓")
+        } else {
+            (d.install_command(), "Copied install command ✓")
+        }
     });
     wire_copy_button(&copy_fonts_btn, &selected_distro, &root, &copy_status, |d| {
         (d.fonts_command(), "Copied font command ✓")
@@ -623,11 +766,15 @@ pub fn create_setup_overlay(
             for cls in ["setup-badge-ok", "setup-badge-warn", "setup-badge-fail"] {
                 s_badge.remove_css_class(cls);
             }
-            let distro_lbl = report.detected_distro.label();
+            let platform_lbl = if cfg!(target_os = "windows") {
+                "Windows"
+            } else {
+                report.detected_distro.label()
+            };
             if !report.all_required_ok() {
                 s_badge.add_css_class("setup-badge-fail");
                 s_badge.set_label(&format!(
-                    "✕ Missing required runtime packages · {distro_lbl}"
+                    "✕ Missing required runtime packages · {platform_lbl}"
                 ));
                 cont.set_label("Continue anyway (Limited) →");
                 g_box.set_visible(true);
@@ -635,7 +782,7 @@ pub fn create_setup_overlay(
             } else if report.any_issues() {
                 s_badge.add_css_class("setup-badge-warn");
                 s_badge.set_label(&format!(
-                    "! Core ready · Optional audio/font packages recommended · {distro_lbl}"
+                    "! Core ready · Optional audio/font packages recommended · {platform_lbl}"
                 ));
                 cont.set_label("Continue to Verselyr →");
                 g_box.set_visible(true);
@@ -643,7 +790,7 @@ pub fn create_setup_overlay(
             } else {
                 s_badge.add_css_class("setup-badge-ok");
                 s_badge.set_label(&format!(
-                    "✓ All system dependencies verified · {distro_lbl}"
+                    "✓ All system dependencies verified · {platform_lbl}"
                 ));
                 cont.set_label("Continue to Verselyr →");
                 g_box.set_visible(false);

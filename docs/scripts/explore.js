@@ -336,7 +336,7 @@
         const val = playerInput.value.trim();
         if (val.length < 2) {
           playerInput.setAttribute("aria-invalid", "true");
-          if (err) err.textContent = "Enter your MPRIS player name (e.g. Spotify, VLC, ytm-rs).";
+          if (err) err.textContent = "Enter your player name (e.g. Spotify, Apple Music, Edge, VLC).";
           valid = false;
           firstInvalid = firstInvalid || playerInput;
         } else {
@@ -348,9 +348,10 @@
       if (idx === 2 && emailCheckInput) {
         const err = wizard.querySelector("#err-lrc-dir");
         const val = emailCheckInput.value.trim();
-        if (val.length > 0 && !val.startsWith("/") && !val.startsWith("~")) {
+        const isWinAbs = /^[A-Za-z]:[\\/]/.test(val);
+        if (val.length > 0 && !val.startsWith("/") && !val.startsWith("~") && !isWinAbs) {
           emailCheckInput.setAttribute("aria-invalid", "true");
-          if (err) err.textContent = "Cache/LRC path must start with ~/ or / (or leave blank for default).";
+          if (err) err.textContent = "Cache/LRC path must start with ~/, /, or a Windows drive path like C:\\ (or leave blank).";
           valid = false;
           firstInvalid = firstInvalid || emailCheckInput;
         } else {
@@ -409,13 +410,15 @@
         const pkg = data.packages[pkgKey] || data.packages.appimage;
         const player = playerInput ? playerInput.value.trim() : "spotify";
         const audio = (wizard.querySelector("#wiz-audio") || {}).value || "pipewire";
+        const isWindows = pkgKey === "windows";
+        const isAppImage = pkgKey === "appimage";
         const verifyLine =
-          pkgKey === "arch"
+          pkgKey === "arch" || isWindows
             ? pkg.cmd
             : `curl -fLO ${data.downloadBase}/${pkg.file} && \\\ncurl -fLO ${data.downloadBase}/SHA256SUMS.txt && \\\ngrep -F '${pkg.file}' SHA256SUMS.txt | sha256sum -c -`;
 
         const runCmd =
-          pkgKey === "appimage"
+          isAppImage || isWindows
             ? verifyLine
             : pkgKey === "arch"
             ? `${verifyLine} && verselyr`
@@ -425,12 +428,22 @@
           outCmd.textContent =
             `# Target: ${pkg.title} · Player: ${player} · Monitor: ${audio}\n` + runCmd;
         }
-        const isAppImage = pkgKey === "appimage";
+        const runNote = document.querySelector("#wizard-run-note");
         if (runWrap && outRunCmd && copyRunBtn) {
-          runWrap.hidden = !isAppImage;
-          copyRunBtn.hidden = !isAppImage;
+          const splitSteps = isAppImage || isWindows;
+          runWrap.hidden = !splitSteps;
+          copyRunBtn.hidden = !splitSteps;
           if (isAppImage) {
+            if (runNote) {
+              runNote.textContent = "Once SHA-256 prints OK, mark executable & launch:";
+            }
             outRunCmd.textContent = `chmod +x ${pkg.file} && ./${pkg.file}`;
+          } else if (isWindows) {
+            if (runNote) {
+              runNote.textContent = "Once the SHA-256 hash matches, extract & launch:";
+            }
+            const dirName = pkg.file.replace(/\.zip$/i, "");
+            outRunCmd.textContent = `Expand-Archive .\\${pkg.file} -DestinationPath .\\verselyr\n.\\verselyr\\${dirName}\\verselyr.exe`;
           }
         }
         if (directLink) {
@@ -442,7 +455,7 @@
             pkgKey === "arch" ? "View PKGBUILD ↗" : `Download ${pkg.file} ↗`;
         }
         if (copyCmdBtn) {
-          const nextLabel = isAppImage ? "copy verify command" : "copy install script";
+          const nextLabel = isAppImage || isWindows ? "copy verify command" : "copy install script";
           copyCmdBtn.textContent = nextLabel;
           copyCmdBtn.setAttribute("data-label", nextLabel);
         }

@@ -1,3 +1,5 @@
+#![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
+
 mod ambience;
 mod backgrounds;
 mod chrome;
@@ -40,7 +42,7 @@ use crate::transcript::create_transcript_view;
 use crate::typography::{artwork_to_cairo_surface, rounded_rect};
 
 const APP_ID: &str = "xyz.verselyr.App";
-const APP_VERSION_TITLE: &str = "Verselyr v0.2.4-HOTFIX";
+const APP_VERSION_TITLE: &str = "Verselyr v0.2.5-alpha";
 const HUD_IDLE_DELAY: Duration = Duration::from_millis(3500);
 const HUD_FADE_MS: u64 = 280;
 

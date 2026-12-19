@@ -1,4 +1,4 @@
-name: Release Linux Packages
+name: Release Packages
 
 on:
   push:
@@ -153,8 +153,52 @@ jobs:
           BACKEND: ${{ matrix.backend }}
         run: bash packaging/appimage/smoke_test.sh "dist/$APPIMAGE" "$BACKEND"
 
+  build-windows:
+    runs-on: windows-latest
+    outputs:
+      zip_windows: ${{ steps.package.outputs.zip_windows }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-libepoxy
+            mingw-w64-ucrt-x86_64-pango
+            mingw-w64-ucrt-x86_64-cairo
+            mingw-w64-ucrt-x86_64-librsvg
+            mingw-w64-ucrt-x86_64-adwaita-icon-theme
+      - name: Install Rust GNU toolchain
+        shell: pwsh
+        run: rustup default stable-x86_64-pc-windows-gnu
+      - name: Test and package Windows portable ZIP
+        id: package
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          $env:PATH = "C:\msys64\ucrt64\bin;$env:USERPROFILE\.cargo\bin;$env:PATH"
+          $env:PKG_CONFIG_PATH = "C:\msys64\ucrt64\lib\pkgconfig"
+          cargo test --locked --workspace --target x86_64-pc-windows-gnu
+          .\packaging\windows\build_windows.ps1 -ReleaseTag $env:RELEASE_TAG -MsysRoot "C:\msys64\ucrt64" -OutDir "dist"
+          $clean = $env:RELEASE_TAG.TrimStart("v")
+          $base = ($clean -split "-")[0]
+          "zip_windows=verselyr-$base-x86_64-windows.zip" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v5
+        with:
+          name: windows-packages
+          path: dist/${{ steps.package.outputs.zip_windows }}
+          if-no-files-found: error
+
   publish:
-    needs: [build, build-rpm, build-arm64, smoke]
+    needs: [build, build-rpm, build-arm64, build-windows, smoke]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -171,7 +215,11 @@ jobs:
         with:
           name: arm64-packages
           path: dist
-      - name: Publish all Linux packages
+      - uses: actions/download-artifact@v5
+        with:
+          name: windows-packages
+          path: dist
+      - name: Publish all release packages
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -182,15 +230,16 @@ jobs:
           TARBALL: ${{ needs.build.outputs.tarball }}
           DEB_ARM64: ${{ needs.build-arm64.outputs.deb_arm64 }}
           TARBALL_ARM64: ${{ needs.build-arm64.outputs.tarball_arm64 }}
+          ZIP_WINDOWS: ${{ needs.build-windows.outputs.zip_windows }}
         shell: bash
         run: |
           cd dist
-          sha256sum "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" "$DEB_ARM64" "$TARBALL_ARM64" > SHA256SUMS.txt
+          sha256sum "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" "$DEB_ARM64" "$TARBALL_ARM64" "$ZIP_WINDOWS" > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" --clobber "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" "$DEB_ARM64" "$TARBALL_ARM64" SHA256SUMS.txt
+            gh release upload "$RELEASE_TAG" --clobber "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" "$DEB_ARM64" "$TARBALL_ARM64" "$ZIP_WINDOWS" SHA256SUMS.txt
           else
             options=(--verify-tag --generate-notes --title "Verselyr $RELEASE_TAG")
             if [[ "$RELEASE_TAG" == *-* ]]; then options+=(--prerelease); fi
-            gh release create "$RELEASE_TAG" "${options[@]}" "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" "$DEB_ARM64" "$TARBALL_ARM64" SHA256SUMS.txt
+            gh release create "$RELEASE_TAG" "${options[@]}" "$APPIMAGE" "$DEB" "$RPM" "$TARBALL" "$DEB_ARM64" "$TARBALL_ARM64" "$ZIP_WINDOWS" SHA256SUMS.txt
           fi

@@ -41,6 +41,13 @@ This is a **proposed discussion roadmap**, not a release commitment or a dated s
 - [x] Reliable 3.5-second idle HUD fade and collapse across Wayland/X11 GTK 4 renderers
 - [x] Revamped Bootloader-styled multi-page website (`docs/index.html`, `docs/styles.html`, `docs/install.html`)
 
+## Shipped in v0.2.5-alpha
+
+- [x] Native Windows 10/11 x86_64 port with portable ZIP packaging (bundled GTK 4, Pango, Cairo, GLib, GDK-Pixbuf, Adwaita)
+- [x] Windows SMTC media sync with timeline interpolation, cached album art thumbnails, and Core Audio per-app volume (`ISimpleAudioVolume`)
+- [x] Native WASAPI loopback 5-band audio reactivity and WGL/OpenGL 3.3 Core shader loading
+- [x] Windows-aware First-Time Setup screen and automated `windows-latest` CI + release workflow
+
 ## Packaging in development
 
 | Route | Current repository status |

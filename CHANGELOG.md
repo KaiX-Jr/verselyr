@@ -6,6 +6,16 @@ Notable changes to Verselyr, organized by release. For downloads and release-spe
 
 ---
 
+## [v0.2.5-alpha](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.5-alpha) · 2026-12-19
+
+**Alpha · Native Windows 10/11 port · SMTC & Core Audio · WASAPI loopback · Portable ZIP**
+
+### Highlights
+- **Windows Media Sync (SMTC) & Per-App Volume (`mpris/windows_backend.rs`)**: Added native `GlobalSystemMediaTransportControls` session tracking with timeline interpolation, cached thumbnail artwork extraction, transport/seek commands, reverse-DNS/MSIX app ID formatting, and per-app session volume control via `ISimpleAudioVolume`.
+- **WASAPI Loopback Audio Reactivity (`ambience.rs`)**: Shared `BandAnalyzer::process_samples` across Linux (`parec`) and native Windows Core Audio loopback (`IAudioClient` / `IAudioCaptureClient`, IEEE float32 & PCM s16le).
+- **WGL / OpenGL 3.3 Core Proc Loader (`backgrounds.rs`)**: Added `wglGetProcAddress` with sentinel validation plus `opengl32.dll` and `libEGL.dll` fallback so all 7 GLSL 3.3 shaders run natively on Windows.
+- **Windows Setup Check, Path Hardening & Packaging**: Added Windows-native checks in `setup.rs`, Windows env roots and `\\?\` verbatim prefix normalization in `palette.rs`, `windows_subsystem = "windows"` for release GUI builds, `packaging/windows/build_windows.ps1` (62 bundled MSYS2 UCRT64 DLLs + schemas + icons), and `windows-latest` CI/release workflows.
+
 ## [v0.2.4-HOTFIX](https://github.com/KaiX-Jr/verselyr/releases/tag/v0.2.4-HOTFIX) · 2026-12-07
 
 **Hotfix · Instrumental & intro visualizer · 3.5s idle HUD hide fix · Installer ClickFix fix**

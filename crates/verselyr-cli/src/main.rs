@@ -30,7 +30,7 @@ struct Cli {
 enum Commands {
     /// Play the built-in demo track word-by-word in the terminal
     Demo,
-    /// Watch active MPRIS2 players (Spotify, mpv, etc.) and render synced lyrics
+    /// Watch active media players (MPRIS2 on Linux, SMTC on Windows) and render synced lyrics
     Watch,
     /// Query NetEase YRC + LRCLIB directly for a track
     Lookup {
@@ -306,7 +306,11 @@ async fn run_watch() -> Result<(), Box<dyn std::error::Error>> {
                     player_name: None,
                     metadata_readable: false,
                     track_summary: None,
-                    lyrics_status: "No playing or paused MPRIS2 player found".into(),
+                    lyrics_status: if cfg!(target_os = "windows") {
+                        "No playing or paused SMTC media session found".into()
+                    } else {
+                        "No playing or paused MPRIS2 player found".into()
+                    },
                     nudge_ms: 0,
                 };
             }

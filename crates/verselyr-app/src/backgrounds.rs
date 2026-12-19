@@ -21,6 +21,45 @@ extern "C" {
     fn eglGetProcAddress(procname: *const c_char) -> *const c_void;
 }
 
+#[cfg(target_os = "windows")]
+fn load_windows_gl_proc(name: &str) -> *const c_void {
+    use windows::core::PCSTR;
+    use windows::Win32::Graphics::OpenGL::wglGetProcAddress;
+    use windows::Win32::System::LibraryLoader::{GetModuleHandleA, GetProcAddress};
+
+    let Ok(cname) = CString::new(name) else {
+        return std::ptr::null();
+    };
+    let pcstr = PCSTR(cname.as_ptr().cast());
+
+    // SAFETY: Caller invokes this only while GTK's GLArea has made its OpenGL context current.
+    unsafe {
+        if let Some(p) = wglGetProcAddress(pcstr) {
+            let addr = p as usize;
+            // Per Microsoft docs, 1, 2, 3, and -1 are sentinel failure values from wglGetProcAddress.
+            if addr != 0 && addr != 1 && addr != 2 && addr != 3 && addr != usize::MAX {
+                return p as *const c_void;
+            }
+        }
+        if let Ok(opengl32) = GetModuleHandleA(windows::core::s!("opengl32.dll")) {
+            if let Some(p) = GetProcAddress(opengl32, pcstr) {
+                return p as *const c_void;
+            }
+        }
+        if let Ok(egl) = GetModuleHandleA(windows::core::s!("libEGL.dll")) {
+            if let Some(egl_get_proc) = GetProcAddress(egl, windows::core::s!("eglGetProcAddress")) {
+                let func: extern "system" fn(*const c_char) -> *const c_void =
+                    std::mem::transmute(egl_get_proc);
+                let p = func(cname.as_ptr());
+                if !p.is_null() {
+                    return p;
+                }
+            }
+        }
+        std::ptr::null()
+    }
+}
+
 const QUAD_VERT: &str = r#"#version 330 core
 in vec2 aPos;
 out vec2 vUv;
@@ -646,7 +685,11 @@ impl GlStage {
                     };
                     eglGetProcAddress(cname.as_ptr())
                 }
-                #[cfg(not(target_os = "linux"))]
+                #[cfg(target_os = "windows")]
+                {
+                    load_windows_gl_proc(name)
+                }
+                #[cfg(not(any(target_os = "linux", target_os = "windows")))]
                 {
                     let _ = name;
                     std::ptr::null()

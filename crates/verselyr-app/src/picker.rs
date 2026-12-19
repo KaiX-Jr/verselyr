@@ -72,11 +72,13 @@ impl PlayerBrand {
         let low = bus_name.to_ascii_lowercase();
         if low.contains("spotify") {
             Self::Spotify
-        } else if low.contains("cider") || low.contains("apple") || low.contains("music") && !low.contains("youtube") {
+        } else if low.contains("cider") || low.contains("apple") || low.contains("zunemusic") || (low.contains("music") && !low.contains("youtube")) {
             Self::AppleMusic
         } else if low.contains("chromium")
             || low.contains("chrome")
             || low.contains("firefox")
+            || low.contains("msedge")
+            || low.contains("edge")
             || low.contains("brave")
             || low.contains("vivaldi")
             || low.contains("ytm")
@@ -89,28 +91,91 @@ impl PlayerBrand {
     }
 
     pub fn display_name(bus_name: &str) -> String {
+        let low_full = bus_name.to_ascii_lowercase();
+        if low_full.contains("spotify") {
+            return "Spotify".to_string();
+        }
+        if low_full.contains("applemusic") {
+            return "Apple Music".to_string();
+        }
+        if low_full.contains("cider") {
+            return "Apple Music (Cider)".to_string();
+        }
+        if low_full.contains("youtube-music") || low_full.contains("ytmusic") || low_full.contains("pear-desktop") {
+            return "YouTube Music".to_string();
+        }
+        if low_full.contains("zunemusic") || low_full.contains("microsoft.media.player") {
+            return "Windows Media Player".to_string();
+        }
+        if low_full.contains("msedge") || low_full.contains("microsoftedge") {
+            return "Microsoft Edge".to_string();
+        }
+        if low_full.contains("chromium") {
+            return "Chromium".to_string();
+        }
+        if low_full.contains("chrome") {
+            return "Google Chrome".to_string();
+        }
+        if low_full.contains("firefox") {
+            return "Firefox".to_string();
+        }
+        if low_full.contains("brave") {
+            return "Brave".to_string();
+        }
+        if low_full.contains("vlc") {
+            return "VLC".to_string();
+        }
+        if low_full.contains("mpv") {
+            return "mpv".to_string();
+        }
+        if low_full.contains("playerctld") {
+            return "System Player (playerctld)".to_string();
+        }
         let raw = bus_name
             .strip_prefix("org.mpris.MediaPlayer2.")
             .unwrap_or(bus_name);
-        let head = raw.split('.').next().unwrap_or(raw);
-        let low = head.to_ascii_lowercase();
-        match low.as_str() {
-            "spotify" => "Spotify".to_string(),
-            "cider" => "Apple Music (Cider)".to_string(),
-            "chromium" => "Chromium".to_string(),
-            "chrome" | "google-chrome" => "Google Chrome".to_string(),
-            "firefox" => "Firefox".to_string(),
-            "brave" => "Brave".to_string(),
-            "vlc" => "VLC".to_string(),
-            "mpv" => "mpv".to_string(),
-            "playerctld" => "System Player (playerctld)".to_string(),
-            _ => {
-                let mut chars = head.chars();
+        let core = if let Some((pkg, entry)) = raw.split_once('!') {
+            if entry.eq_ignore_ascii_case("app") {
+                pkg.split('_').next().unwrap_or(pkg)
+            } else {
+                entry
+            }
+        } else {
+            raw
+        };
+        let core = core.strip_suffix(".exe").unwrap_or(core);
+        let seg = {
+            let parts: Vec<&str> = core.split('.').filter(|s| !s.is_empty()).collect();
+            let is_rdns = parts.len() >= 2
+                && matches!(
+                    parts[0].to_ascii_lowercase().as_str(),
+                    "com" | "org" | "net" | "io" | "dev" | "app" | "xyz" | "co" | "me"
+                );
+            if raw.contains('!') || is_rdns {
+                parts.last().copied().unwrap_or(core)
+            } else {
+                parts.first().copied().unwrap_or(core)
+            }
+        };
+        let cleaned = seg
+            .strip_suffix("-desktop")
+            .or_else(|| seg.strip_suffix("-app"))
+            .unwrap_or(seg);
+        let words: Vec<String> = cleaned
+            .split(['-', '_'])
+            .filter(|w| !w.is_empty())
+            .map(|w| {
+                let mut chars = w.chars();
                 match chars.next() {
                     Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
-                    None => "Media Player".to_string(),
+                    None => String::new(),
                 }
-            }
+            })
+            .collect();
+        if words.is_empty() {
+            "Media Player".to_string()
+        } else {
+            words.join(" ")
         }
     }
 }
@@ -751,7 +816,11 @@ pub fn spawn_picker_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender
                     monitor = MprisMonitor::connect().await.ok();
                 }
                 let Some(mon) = &monitor else {
-                    state.lock().unwrap().checklist.lyrics_status = "Session D-Bus unavailable".into();
+                    #[cfg(target_os = "windows")]
+                    let msg = "Windows media control (SMTC) unavailable";
+                    #[cfg(not(target_os = "windows"))]
+                    let msg = "Session D-Bus unavailable";
+                    state.lock().unwrap().checklist.lyrics_status = msg.into();
                     continue;
                 };
 
@@ -763,7 +832,11 @@ pub fn spawn_picker_engine(state: Arc<Mutex<AppState>>) -> mpsc::UnboundedSender
                     artwork.cancel();
                     let mut guard = state.lock().unwrap();
                     guard.players.clear();
-                    guard.clear_player("Session D-Bus unavailable", now);
+                    #[cfg(target_os = "windows")]
+                    let msg = "Windows media control (SMTC) unavailable";
+                    #[cfg(not(target_os = "windows"))]
+                    let msg = "Session D-Bus unavailable";
+                    guard.clear_player(msg, now);
                     continue;
                 };
 
@@ -920,6 +993,29 @@ mod tests {
         assert_eq!(PlayerBrand::from_bus("org.mpris.MediaPlayer2.cider"), PlayerBrand::AppleMusic);
         assert_eq!(PlayerBrand::from_bus("org.mpris.MediaPlayer2.chromium.instance12"), PlayerBrand::Browser);
         assert_eq!(PlayerBrand::display_name("org.mpris.MediaPlayer2.spotify"), "Spotify");
+        assert_eq!(
+            PlayerBrand::from_bus("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"),
+            PlayerBrand::Spotify
+        );
+        assert_eq!(
+            PlayerBrand::display_name("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"),
+            "Spotify"
+        );
+        assert_eq!(
+            PlayerBrand::from_bus("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App"),
+            PlayerBrand::AppleMusic
+        );
+        assert_eq!(
+            PlayerBrand::display_name("AppleInc.AppleMusicWin_nzyj5cx40ttqa!App"),
+            "Apple Music"
+        );
+        assert_eq!(PlayerBrand::from_bus("msedge.exe"), PlayerBrand::Browser);
+        assert_eq!(PlayerBrand::display_name("msedge.exe"), "Microsoft Edge");
+        assert_eq!(PlayerBrand::display_name("com.lastwave.lastwave-desktop"), "Lastwave");
+        assert_eq!(
+            PlayerBrand::display_name("Facebook.InstagramBeta_8xx8rvfyw5nnt!App"),
+            "InstagramBeta"
+        );
     }
 
     #[test]

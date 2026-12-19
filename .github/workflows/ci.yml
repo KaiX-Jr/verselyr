@@ -1,4 +1,4 @@
-name: Linux tests
+name: CI
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  test-linux:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -20,3 +20,31 @@ jobs:
           rustup update stable
       - name: Test the workspace
         run: cargo +stable test --locked --workspace
+
+  test-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-libepoxy
+            mingw-w64-ucrt-x86_64-pango
+            mingw-w64-ucrt-x86_64-cairo
+      - name: Install Rust GNU toolchain
+        shell: pwsh
+        run: |
+          rustup default stable-x86_64-pc-windows-gnu
+          rustup component add clippy
+      - name: Test the workspace on Windows
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\msys64\ucrt64\bin;$env:USERPROFILE\.cargo\bin;$env:PATH"
+          $env:PKG_CONFIG_PATH = "C:\msys64\ucrt64\lib\pkgconfig"
+          cargo test --locked --workspace --target x86_64-pc-windows-gnu

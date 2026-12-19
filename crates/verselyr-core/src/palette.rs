@@ -98,8 +98,12 @@ pub async fn fetch_artwork_data(_client: &Client, url: &str) -> Option<ArtworkDa
 fn artwork_http_client() -> &'static Client {
     static ARTWORK_CLIENT: OnceLock<Client> = OnceLock::new();
     ARTWORK_CLIENT.get_or_init(|| {
+        #[cfg(target_os = "windows")]
+        const UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Verselyr/0.2";
+        #[cfg(not(target_os = "windows"))]
+        const UA: &str = "Mozilla/5.0 (X11; Linux x86_64) Verselyr/0.1";
         Client::builder()
-            .user_agent("Mozilla/5.0 (X11; Linux x86_64) Verselyr/0.1")
+            .user_agent(UA)
             .redirect(Policy::none())
             .timeout(Duration::from_secs(8))
             .build()
@@ -141,19 +145,26 @@ fn is_safe_local_art_path(canon: &Path) -> bool {
     for comp in canon.components() {
         if let Component::Normal(name) = comp {
             if let Some(s) = name.to_str() {
-                if FORBIDDEN_DIRS.contains(&s) {
+                let lower = s.to_ascii_lowercase();
+                if FORBIDDEN_DIRS.contains(&lower.as_str()) {
                     return false;
                 }
             }
         }
     }
 
-    let mut allowed_roots: Vec<PathBuf> = vec![
-        std::env::temp_dir(),
-        PathBuf::from("/tmp"),
-        PathBuf::from("/var/tmp"),
-    ];
-    for env_key in ["HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_RUNTIME_DIR"] {
+    let mut allowed_roots: Vec<PathBuf> = vec![std::env::temp_dir()];
+    #[cfg(not(target_os = "windows"))]
+    {
+        allowed_roots.push(PathBuf::from("/tmp"));
+        allowed_roots.push(PathBuf::from("/var/tmp"));
+    }
+    #[cfg(target_os = "windows")]
+    let env_keys = ["USERPROFILE", "LOCALAPPDATA", "APPDATA", "TEMP", "TMP"];
+    #[cfg(not(target_os = "windows"))]
+    let env_keys = ["HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_RUNTIME_DIR"];
+
+    for env_key in env_keys {
         if let Ok(val) = std::env::var(env_key) {
             if !val.is_empty() {
                 allowed_roots.push(PathBuf::from(val));
@@ -163,8 +174,29 @@ fn is_safe_local_art_path(canon: &Path) -> bool {
 
     allowed_roots.into_iter().any(|root| {
         let canon_root = std::fs::canonicalize(&root).unwrap_or(root);
-        canon.starts_with(&canon_root)
+        #[cfg(target_os = "windows")]
+        {
+            strip_windows_verbatim(canon)
+                .starts_with(strip_windows_verbatim(&canon_root))
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            canon.starts_with(&canon_root)
+        }
     })
+}
+
+#[cfg(target_os = "windows")]
+fn strip_windows_verbatim(path: &Path) -> PathBuf {
+    let raw = path.to_string_lossy();
+    let stripped = raw
+        .strip_prefix(r"\\?\")
+        .filter(|rest| {
+            let bytes = rest.as_bytes();
+            bytes.len() >= 3 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' && bytes[2] == b'\\'
+        })
+        .unwrap_or(&raw);
+    PathBuf::from(stripped.to_ascii_lowercase())
 }
 
 fn validate_remote_artwork_url(url: &Url) -> Option<(&str, u16)> {
@@ -870,9 +902,20 @@ mod tests {
         let allowed = Url::parse("https://i.scdn.co/image/ab67616d0000b273abcd").unwrap();
         assert_eq!(validate_remote_artwork_url(&allowed), Some(("i.scdn.co", 443)));
 
-        assert!(!is_safe_local_art_path(Path::new("/etc/passwd")));
-        assert!(!is_safe_local_art_path(Path::new("/proc/self/environ")));
-        assert!(!is_safe_local_art_path(Path::new("/home/user/.ssh/id_rsa")));
-        assert!(is_safe_local_art_path(Path::new("/tmp/verselyr-cover.jpg")));
+        #[cfg(not(target_os = "windows"))]
+        {
+            assert!(!is_safe_local_art_path(Path::new("/etc/passwd")));
+            assert!(!is_safe_local_art_path(Path::new("/proc/self/environ")));
+            assert!(!is_safe_local_art_path(Path::new("/home/user/.ssh/id_rsa")));
+            assert!(is_safe_local_art_path(Path::new("/tmp/verselyr-cover.jpg")));
+        }
+        #[cfg(target_os = "windows")]
+        {
+            assert!(!is_safe_local_art_path(Path::new(r"C:\Windows\System32\drivers\etc\hosts")));
+            let ssh_art = std::env::temp_dir().join(".SSH").join("id_rsa");
+            assert!(!is_safe_local_art_path(&ssh_art));
+            let safe_art = std::env::temp_dir().join("verselyr-cover.jpg");
+            assert!(is_safe_local_art_path(&safe_art));
+        }
     }
 }
