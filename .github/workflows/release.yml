@@ -162,6 +162,7 @@ jobs:
         with:
           ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
       - uses: msys2/setup-msys2@v2
+        id: msys2
         with:
           msystem: UCRT64
           update: true
@@ -184,10 +185,13 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          $env:PATH = "C:\msys64\ucrt64\bin;$env:USERPROFILE\.cargo\bin;$env:PATH"
-          $env:PKG_CONFIG_PATH = "C:\msys64\ucrt64\lib\pkgconfig"
+          $msysRoot = Join-Path "${{ steps.msys2.outputs.msys2-location }}" "ucrt64"
+          $env:PATH = "$msysRoot\bin;$env:USERPROFILE\.cargo\bin;$env:PATH"
+          $env:PKG_CONFIG_PATH = "$msysRoot\lib\pkgconfig"
+          $env:PKG_CONFIG = "$msysRoot\bin\pkg-config.exe"
+          $env:CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER = "$msysRoot\bin\gcc.exe"
           cargo test --locked --workspace --target x86_64-pc-windows-gnu
-          .\packaging\windows\build_windows.ps1 -ReleaseTag $env:RELEASE_TAG -MsysRoot "C:\msys64\ucrt64" -OutDir "dist"
+          .\packaging\windows\build_windows.ps1 -ReleaseTag $env:RELEASE_TAG -MsysRoot $msysRoot -OutDir "dist"
           $clean = $env:RELEASE_TAG.TrimStart("v")
           $base = ($clean -split "-")[0]
           "zip_windows=verselyr-$base-x86_64-windows.zip" >> $env:GITHUB_OUTPUT
